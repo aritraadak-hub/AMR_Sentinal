@@ -73,6 +73,19 @@ export type DataQualityStatus =
   | "flagged"
   | "excluded";
 
+export type ReportedMeasureType =
+  | "resistant"
+  | "susceptible"
+  | "intermediate"
+  | "non_susceptible";
+
+export type ExtractionMethod =
+  | "manual_verified"
+  | "pdf_table_verified"
+  | "api_ingested"
+  | "automated_unverified"
+  | "legacy_import";
+
 export interface Database {
   public: {
     Tables: {
@@ -177,6 +190,8 @@ export interface Database {
           gram_status: GramStatus | null;
           ncbi_taxon_id: number | null;
           who_priority_tier: WhoPriorityTier | null;
+          is_phenotype_subset: boolean;
+          parent_organism_id: string | null;
           description: string | null;
           is_published: boolean;
           created_at: string;
@@ -191,6 +206,8 @@ export interface Database {
           gram_status?: GramStatus | null;
           ncbi_taxon_id?: number | null;
           who_priority_tier?: WhoPriorityTier | null;
+          is_phenotype_subset?: boolean;
+          parent_organism_id?: string | null;
           description?: string | null;
           is_published?: boolean;
           created_at?: string;
@@ -205,12 +222,22 @@ export interface Database {
           gram_status?: GramStatus | null;
           ncbi_taxon_id?: number | null;
           who_priority_tier?: WhoPriorityTier | null;
+          is_phenotype_subset?: boolean;
+          parent_organism_id?: string | null;
           description?: string | null;
           is_published?: boolean;
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "organisms_parent_organism_id_fkey";
+            columns: ["parent_organism_id"];
+            isOneToOne: false;
+            referencedRelation: "organisms";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       antibiotics: {
         Row: {
@@ -395,21 +422,40 @@ export interface Database {
           country_id: string;
           organism_id: string;
           antibiotic_id: string;
-          surveillance_year: number;
+          surveillance_year: number | null;
+          period_start_year: number | null;
+          period_end_year: number | null;
+          period_label: string | null;
+          reported_measure_type: ReportedMeasureType | null;
           specimen_category: string | null;
+          specimen_scope: string | null;
           care_setting: string | null;
+          subnational_region: string | null;
           age_group: string | null;
+          stratification_label: string | null;
           number_tested: number | null;
+          reported_numerator: number | null;
+          reported_percentage: number | null;
+          /** PostgreSQL generated column; read-only */
+          derived_reported_percentage: number | null;
           number_resistant: number | null;
           number_intermediate: number | null;
           number_susceptible: number | null;
+          number_non_susceptible: number | null;
           reported_resistance_pct: number | null;
           /** PostgreSQL generated column; read-only */
           resistance_percentage: number | null;
           breakpoint_standard: string | null;
           breakpoint_version: string | null;
           data_quality_status: DataQualityStatus;
+          publication_eligible: boolean;
           quality_flags: string[];
+          source_report_name: string | null;
+          source_table_ref: string | null;
+          pdf_page: number | null;
+          printed_page: string | null;
+          extraction_method: ExtractionMethod | null;
+          source_footnote: string | null;
           source_row_ref: string | null;
           provenance_notes: string | null;
           metadata: Json;
@@ -449,19 +495,36 @@ export interface Database {
           country_id?: string;
           organism_id?: string;
           antibiotic_id?: string;
-          surveillance_year?: number;
+          surveillance_year?: number | null;
+          period_start_year?: number | null;
+          period_end_year?: number | null;
+          period_label?: string | null;
+          reported_measure_type?: ReportedMeasureType | null;
           specimen_category?: string | null;
+          specimen_scope?: string | null;
           care_setting?: string | null;
+          subnational_region?: string | null;
           age_group?: string | null;
+          stratification_label?: string | null;
           number_tested?: number | null;
+          reported_numerator?: number | null;
+          reported_percentage?: number | null;
           number_resistant?: number | null;
           number_intermediate?: number | null;
           number_susceptible?: number | null;
+          number_non_susceptible?: number | null;
           reported_resistance_pct?: number | null;
           breakpoint_standard?: string | null;
           breakpoint_version?: string | null;
           data_quality_status?: DataQualityStatus;
+          publication_eligible?: boolean;
           quality_flags?: string[];
+          source_report_name?: string | null;
+          source_table_ref?: string | null;
+          pdf_page?: number | null;
+          printed_page?: string | null;
+          extraction_method?: ExtractionMethod | null;
+          source_footnote?: string | null;
           source_row_ref?: string | null;
           provenance_notes?: string | null;
           metadata?: Json;
@@ -505,7 +568,7 @@ export interface Database {
       published_resistance_observations: {
         Row: {
           id: string;
-          surveillance_year: number;
+          surveillance_year: number | null;
           specimen_category: string | null;
           care_setting: string | null;
           age_group: string | null;
@@ -546,6 +609,70 @@ export interface Database {
         };
         Relationships: [];
       };
+      published_surveillance_observations: {
+        Row: {
+          id: string;
+          surveillance_year: number | null;
+          period_start_year: number | null;
+          period_end_year: number | null;
+          period_label: string | null;
+          reported_measure_type: ReportedMeasureType | null;
+          number_tested: number | null;
+          reported_numerator: number | null;
+          reported_percentage: number | null;
+          derived_reported_percentage: number | null;
+          number_resistant: number | null;
+          number_intermediate: number | null;
+          number_susceptible: number | null;
+          number_non_susceptible: number | null;
+          reported_resistance_pct: number | null;
+          resistance_percentage: number | null;
+          specimen_category: string | null;
+          specimen_scope: string | null;
+          care_setting: string | null;
+          subnational_region: string | null;
+          age_group: string | null;
+          stratification_label: string | null;
+          breakpoint_standard: string | null;
+          breakpoint_version: string | null;
+          data_quality_status: DataQualityStatus;
+          publication_eligible: boolean;
+          quality_flags: string[];
+          source_report_name: string | null;
+          source_table_ref: string | null;
+          pdf_page: number | null;
+          printed_page: string | null;
+          extraction_method: ExtractionMethod | null;
+          source_footnote: string | null;
+          source_row_ref: string | null;
+          provenance_notes: string | null;
+          country_id: string;
+          country_iso3: string;
+          country_name: string;
+          region_id: string | null;
+          region_code: string | null;
+          region_name: string | null;
+          organism_id: string;
+          organism_code: string;
+          organism_name: string;
+          is_phenotype_subset: boolean;
+          parent_organism_id: string | null;
+          antibiotic_id: string;
+          antibiotic_code: string;
+          antibiotic_name: string;
+          antibiotic_class: string | null;
+          aware_category: AwareCategory | null;
+          dataset_id: string;
+          dataset_slug: string;
+          dataset_title: string;
+          dataset_version: string;
+          data_source_id: string;
+          data_source_code: string;
+          data_source_name: string;
+          data_source_acronym: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: Record<string, never>;
     Enums: Record<string, never>;
@@ -563,3 +690,5 @@ export type ResistanceObservationRow =
   Database["public"]["Tables"]["resistance_observations"]["Row"];
 export type PublishedResistanceObservationRow =
   Database["public"]["Views"]["published_resistance_observations"]["Row"];
+export type PublishedSurveillanceObservationRow =
+  Database["public"]["Views"]["published_surveillance_observations"]["Row"];
