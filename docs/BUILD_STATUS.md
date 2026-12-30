@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 4.11 — Automated Browser QA Complete (`44/44` Playwright Chrome Checks Passed; 2 Visual Bugs Fixed)**
+Current Phase: **Phase 4.12 — Final UI Polish Complete (`45/45` Production Browser Checks Passed; 0 Console Errors)**
 
 ## Phase Overview
 
@@ -27,9 +27,10 @@ Current Phase: **Phase 4.11 — Automated Browser QA Complete (`44/44` Playwrigh
 | Phase 4.6 (Sign-Off) | Authentication Decision Sign-Off (D1–D8) | Complete — all 8 decisions approved ([report](PHASE_04_06_DECISION_SIGNOFF.md)) |
 | Phase 4.7 (Readiness) | Implementation Readiness Review | Complete — D1–D8 consistent; 5 safeguards & M1–M6 checklist ready ([report](PHASE_04_07_READINESS_REVIEW.md)) |
 | Phase 4.8 (QA Closure) | UI Visual QA Closure | Complete — 2 final polish fixes ([report](PHASE_04_08_UI_QA_CLOSURE.md)) |
-| Phase 4.9 (Manual QA) | Manual UI QA Preparation | Complete — checklist superseded by Phase 4.11 Playwright run ([report](PHASE_04_09_MANUAL_UI_QA.md)) |
+| Phase 4.9 (Manual QA) | Manual UI QA Preparation | Complete — checklist superseded by Phase 4.11/4.12 Playwright runs ([report](PHASE_04_09_MANUAL_UI_QA.md)) |
 | Phase 4.10 (Local UI) | Local UI Verification | Complete — lint/typecheck/build passed ([report](PHASE_04_10_LOCAL_UI_VERIFICATION.md)) |
-| Phase 4.11 (Browser QA) | Playwright Headless Chrome QA | Complete — **`44/44` checks passed**, 2 visual bugs fixed, 13 screenshots saved ([report](PHASE_04_11_BROWSER_QA_REPORT.md)) |
+| Phase 4.11 (Browser QA) | Playwright Headless Chrome QA | Complete — `44/44` checks passed, 2 visual bugs fixed ([report](PHASE_04_11_BROWSER_QA_REPORT.md)) |
+| Phase 4.12 (UI Polish) | Final UI Polish (`icon.svg` + Prod Preview) | Complete — **`45/45` prod checks passed**, `0` console errors, `0` 404s ([report](PHASE_04_12_FINAL_UI_POLISH.md)) |
 | Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
