@@ -1,0 +1,4 @@
+check_name,result
+Generated percentage column,PASS
+Temporary dataset cleanup,PASS
+Temporary source cleanup,PASS
