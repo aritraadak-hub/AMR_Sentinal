@@ -1,0 +1,26 @@
+column_name,data_type,udt_name,is_nullable,is_generated
+id,uuid,uuid,NO,NEVER
+dataset_id,uuid,uuid,NO,NEVER
+country_id,uuid,uuid,NO,NEVER
+organism_id,uuid,uuid,NO,NEVER
+antibiotic_id,uuid,uuid,NO,NEVER
+surveillance_year,smallint,int2,NO,NEVER
+specimen_category,text,text,YES,NEVER
+care_setting,text,text,YES,NEVER
+age_group,text,text,YES,NEVER
+number_tested,integer,int4,YES,NEVER
+number_resistant,integer,int4,YES,NEVER
+number_intermediate,integer,int4,YES,NEVER
+number_susceptible,integer,int4,YES,NEVER
+reported_resistance_pct,numeric,numeric,YES,NEVER
+resistance_percentage,numeric,numeric,YES,ALWAYS
+breakpoint_standard,text,text,YES,NEVER
+breakpoint_version,text,text,YES,NEVER
+data_quality_status,text,text,NO,NEVER
+quality_flags,ARRAY,_text,NO,NEVER
+source_row_ref,text,text,YES,NEVER
+provenance_notes,text,text,YES,NEVER
+metadata,jsonb,jsonb,NO,NEVER
+is_published,boolean,bool,NO,NEVER
+created_at,timestamp with time zone,timestamptz,NO,NEVER
+updated_at,timestamp with time zone,timestamptz,NO,NEVER
