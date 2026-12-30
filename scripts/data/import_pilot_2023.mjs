@@ -376,10 +376,10 @@ export function generateStagedSqlBundle(prepared) {
   lines.push("  v_bad_polarity integer;");
   lines.push("BEGIN");
   lines.push("  SELECT count(*),");
-  lines.push("         count(*) FILTER (WHERE is_published = true),");
-  lines.push("         count(*) FILTER (WHERE publication_eligible = true),");
-  lines.push("         count(*) FILTER (WHERE data_quality_status <> 'pending'),");
-  lines.push("         count(*) FILTER (WHERE reported_measure_type <> 'resistant' AND (number_resistant IS NOT NULL OR reported_resistance_pct IS NOT NULL))");
+  lines.push("         count(*) FILTER (WHERE ro.is_published = true),");
+  lines.push("         count(*) FILTER (WHERE ro.publication_eligible = true),");
+  lines.push("         count(*) FILTER (WHERE ro.data_quality_status <> 'pending'),");
+  lines.push("         count(*) FILTER (WHERE ro.reported_measure_type <> 'resistant' AND (ro.number_resistant IS NOT NULL OR ro.reported_resistance_pct IS NOT NULL))");
   lines.push("  INTO v_total, v_published, v_eligible, v_non_pending, v_bad_polarity");
   lines.push("  FROM public.resistance_observations ro");
   lines.push("  JOIN public.datasets d ON d.id = ro.dataset_id");

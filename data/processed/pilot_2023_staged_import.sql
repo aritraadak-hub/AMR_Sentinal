@@ -5046,10 +5046,10 @@ DECLARE
   v_bad_polarity integer;
 BEGIN
   SELECT count(*),
-         count(*) FILTER (WHERE is_published = true),
-         count(*) FILTER (WHERE publication_eligible = true),
-         count(*) FILTER (WHERE data_quality_status <> 'pending'),
-         count(*) FILTER (WHERE reported_measure_type <> 'resistant' AND (number_resistant IS NOT NULL OR reported_resistance_pct IS NOT NULL))
+         count(*) FILTER (WHERE ro.is_published = true),
+         count(*) FILTER (WHERE ro.publication_eligible = true),
+         count(*) FILTER (WHERE ro.data_quality_status <> 'pending'),
+         count(*) FILTER (WHERE ro.reported_measure_type <> 'resistant' AND (ro.number_resistant IS NOT NULL OR ro.reported_resistance_pct IS NOT NULL))
   INTO v_total, v_published, v_eligible, v_non_pending, v_bad_polarity
   FROM public.resistance_observations ro
   JOIN public.datasets d ON d.id = ro.dataset_id

@@ -110,6 +110,15 @@ test("staged SQL bundle is atomic, idempotent, deterministic, and strictly unpub
   assert.ok(sql.includes("ON CONFLICT DO NOTHING;"));
   assert.ok(sql.includes("Expected exactly 164 staged rows"));
   assert.equal((sql.match(/INSERT INTO public\.resistance_observations/g) || []).length, 164);
+  assert.ok(sql.includes("FILTER (WHERE ro.is_published = true)"));
+  assert.ok(sql.includes("FILTER (WHERE ro.publication_eligible = true)"));
+  assert.ok(sql.includes("FILTER (WHERE ro.data_quality_status <> 'pending')"));
+  assert.ok(
+    sql.includes(
+      "FILTER (WHERE ro.reported_measure_type <> 'resistant' AND (ro.number_resistant IS NOT NULL OR ro.reported_resistance_pct IS NOT NULL))"
+    )
+  );
+  assert.ok(!sql.includes("FILTER (WHERE is_published = true)"));
   assert.ok(!sql.includes("true,\n  'pending'"));
   // Generated columns must never appear in INSERT column list
   assert.ok(!/INSERT INTO public\.resistance_observations[\s\S]*?\bderived_reported_percentage\b[\s\S]*?SELECT/.test(sql));

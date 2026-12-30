@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 04.8 — Pilot Data Import Preparation (Ready for Approval)**
+Current Phase: **Phase 04.9 — Pilot Import SQL Correction (`42702` Fixed; Ready for Manual Retry)**
 
 ## Phase Overview
 
@@ -16,7 +16,8 @@ Current Phase: **Phase 04.8 — Pilot Data Import Preparation (Ready for Approva
 | Phase 04.5 | Database Preparation & Staged Pilot Import | Complete ([report](PHASE_04_05_REPORT.md)) |
 | Phase 04.6 | Live Supabase Preflight & Pilot Verification Prep | Complete ([report](PHASE_04_06_REPORT.md)) |
 | Phase 04.7 | Controlled Migration `0005` | Manually applied & confirmed live read-only (`organisms`/`resistance_observations` v2 cols + both views `HTTP 200`) |
-| Phase 04.8 | Pilot Data Import Preparation | Complete ([report](PHASE_04_08_REPORT.md); `164` staged rows audited, dry-run verified, read-only verify SQL ready; **awaiting approval before live import**) |
+| Phase 04.8 | Pilot Data Import Preparation | Complete ([report](PHASE_04_08_REPORT.md)) |
+| Phase 04.9 | Pilot Import SQL Fix (`42702` ambiguous `is_published`) | Complete ([report](PHASE_04_09_REPORT.md); `ro.` qualifiers added in Section 7, `22/22` tests passed; ready for manual retry) |
 | Phase 4 | Authentication & Role Management | Not started |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
