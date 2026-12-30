@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 4.12 — Final UI Polish Complete (`45/45` Production Browser Checks Passed; 0 Console Errors)**
+Current Phase: **Phase 5.1 — Scientific Dashboard Foundation Complete (`26/26` Prod Browser Checks Passed; Synthetic Demo Only)**
 
 ## Phase Overview
 
@@ -30,7 +30,8 @@ Current Phase: **Phase 4.12 — Final UI Polish Complete (`45/45` Production Bro
 | Phase 4.9 (Manual QA) | Manual UI QA Preparation | Complete — checklist superseded by Phase 4.11/4.12 Playwright runs ([report](PHASE_04_09_MANUAL_UI_QA.md)) |
 | Phase 4.10 (Local UI) | Local UI Verification | Complete — lint/typecheck/build passed ([report](PHASE_04_10_LOCAL_UI_VERIFICATION.md)) |
 | Phase 4.11 (Browser QA) | Playwright Headless Chrome QA | Complete — `44/44` checks passed, 2 visual bugs fixed ([report](PHASE_04_11_BROWSER_QA_REPORT.md)) |
-| Phase 4.12 (UI Polish) | Final UI Polish (`icon.svg` + Prod Preview) | Complete — **`45/45` prod checks passed**, `0` console errors, `0` 404s ([report](PHASE_04_12_FINAL_UI_POLISH.md)) |
+| Phase 4.12 (UI Polish) | Final UI Polish (`icon.svg` + Prod Preview) | Complete — `45/45` prod checks passed, `0` console errors, `0` 404s ([report](PHASE_04_12_FINAL_UI_POLISH.md)) |
+| Phase 5.1 (Dashboard) | Scientific Dashboard Foundation | Complete — synthetic demo only, **`26/26` prod checks passed**, `0` console errors ([report](PHASE_05_01_DASHBOARD_FOUNDATION.md)) |
 | Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |

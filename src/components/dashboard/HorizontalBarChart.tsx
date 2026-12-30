@@ -1,0 +1,63 @@
+"use client";
+
+import type { CategoryAggregate } from "@/lib/mock/dashboard-demo";
+
+interface HorizontalBarChartProps {
+  items: CategoryAggregate[];
+  barColorClass?: string;
+  caption: string;
+  unitLabel?: string;
+}
+
+/**
+ * Accessible horizontal bar chart for organism and antibiotic distributions.
+ * Uses pure semantic HTML/CSS bars with crisp tabular-nums alignment.
+ */
+export function HorizontalBarChart({
+  items,
+  barColorClass = "bg-primary",
+  caption,
+  unitLabel = "% demo",
+}: HorizontalBarChartProps) {
+  return (
+    <figure className="space-y-4">
+      <ul className="space-y-3.5" aria-label={caption}>
+        {items.map((item) => {
+          const widthPct = Math.max(0, Math.min(100, item.meanPct));
+          return (
+            <li key={item.label} className="space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                <span className="font-medium text-forest">{item.label}</span>
+                <span className="font-mono text-foreground/80 tabular-nums">
+                  <strong className="font-semibold text-forest">
+                    {item.meanPct.toFixed(1)}%
+                  </strong>{" "}
+                  <span className="text-[11px] text-foreground/55">
+                    {unitLabel} · n={item.testedTotal.toLocaleString()}
+                  </span>
+                </span>
+              </div>
+              <div
+                className="h-2.5 w-full overflow-hidden rounded-full border border-border bg-background"
+                role="progressbar"
+                aria-label={`${item.label}: ${item.meanPct.toFixed(1)}%`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={item.meanPct}
+              >
+                <div
+                  className={`h-full rounded-full transition-[width] duration-300 ${barColorClass}`}
+                  style={{ width: `${widthPct}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <figcaption className="border-t border-border pt-3 text-xs leading-relaxed text-foreground/65">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
