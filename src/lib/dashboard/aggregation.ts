@@ -383,6 +383,40 @@ export function countByMeasureType(
   return counts;
 }
 
+export interface FilterOptionCounts {
+  regions: Record<string, number>;
+  organisms: Record<string, number>;
+  antibiotics: Record<string, number>;
+  years: Record<number, number>;
+}
+
+/**
+ * Computes per-option record counts within the currently selected measurement
+ * mode so researchers can spot empty strata before clicking.
+ */
+export function getFilterOptionCounts(
+  rows: SurveillanceRecord[],
+  measureType: MeasureType
+): FilterOptionCounts {
+  const counts: FilterOptionCounts = {
+    regions: {},
+    organisms: {},
+    antibiotics: {},
+    years: {},
+  };
+
+  for (const row of rows) {
+    if (row.measureType !== measureType) continue;
+    counts.regions[row.region] = (counts.regions[row.region] ?? 0) + 1;
+    counts.organisms[row.organism] = (counts.organisms[row.organism] ?? 0) + 1;
+    counts.antibiotics[row.antibiotic] =
+      (counts.antibiotics[row.antibiotic] ?? 0) + 1;
+    counts.years[row.year] = (counts.years[row.year] ?? 0) + 1;
+  }
+
+  return counts;
+}
+
 export function resetDashboardFilters(
   minYear: number,
   maxYear: number,

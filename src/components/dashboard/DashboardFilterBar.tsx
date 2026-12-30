@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { MeasurementModeSelector } from "@/components/dashboard/MeasurementModeSelector";
 import {
   DEMO_ANTIBIOTICS,
@@ -9,6 +9,7 @@ import {
   DEMO_YEARS,
   MEASURE_MODE_META,
   type DashboardFilters,
+  type FilterOptionCounts,
   type MeasureType,
 } from "@/lib/mock/dashboard-demo";
 import { cn } from "@/lib/cn";
@@ -20,11 +21,19 @@ interface DashboardFilterBarProps {
   onChange: (next: DashboardFilters) => void;
   onMeasureTypeChange: (next: MeasureType) => void;
   modeCounts: Record<MeasureType, number>;
+  optionCounts: FilterOptionCounts;
   onReset: () => void;
   previewMode: DashboardPreviewMode;
   onPreviewModeChange: (mode: DashboardPreviewMode) => void;
   matchCount: number;
   modeTotalCount: number;
+}
+
+interface ActiveChip {
+  key: string;
+  label: string;
+  removeLabel: string;
+  onRemove: () => void;
 }
 
 const PREVIEW_MODES: Array<{ id: DashboardPreviewMode; label: string }> = [
@@ -39,6 +48,7 @@ export function DashboardFilterBar({
   onChange,
   onMeasureTypeChange,
   modeCounts,
+  optionCounts,
   onReset,
   previewMode,
   onPreviewModeChange,
@@ -47,14 +57,49 @@ export function DashboardFilterBar({
 }: DashboardFilterBarProps) {
   const minYear = DEMO_YEARS[0];
   const maxYear = DEMO_YEARS[4];
-  const hasActiveFilters = Boolean(
-    filters.region ||
-      filters.organism ||
-      filters.antibiotic ||
-      filters.yearStart !== minYear ||
-      filters.yearEnd !== maxYear
-  );
+  const isYearFiltered =
+    filters.yearStart !== minYear || filters.yearEnd !== maxYear;
+  const yearSpan = filters.yearEnd - filters.yearStart + 1;
   const modeMeta = MEASURE_MODE_META[filters.measureType];
+
+  const activeChips: ActiveChip[] = [];
+  if (filters.region) {
+    activeChips.push({
+      key: "region",
+      label: `Region: ${filters.region}`,
+      removeLabel: `Remove region filter: ${filters.region}`,
+      onRemove: () => onChange({ ...filters, region: "" }),
+    });
+  }
+  if (isYearFiltered) {
+    const yearLabel =
+      filters.yearStart === filters.yearEnd
+        ? `Year: ${filters.yearStart}`
+        : `Years: ${filters.yearStart}–${filters.yearEnd}`;
+    activeChips.push({
+      key: "years",
+      label: yearLabel,
+      removeLabel: `Reset year filter to ${minYear}–${maxYear}`,
+      onRemove: () =>
+        onChange({ ...filters, yearStart: minYear, yearEnd: maxYear }),
+    });
+  }
+  if (filters.organism) {
+    activeChips.push({
+      key: "organism",
+      label: `Organism: ${filters.organism}`,
+      removeLabel: `Remove organism filter: ${filters.organism}`,
+      onRemove: () => onChange({ ...filters, organism: "" }),
+    });
+  }
+  if (filters.antibiotic) {
+    activeChips.push({
+      key: "antibiotic",
+      label: `Antibiotic: ${filters.antibiotic}`,
+      removeLabel: `Remove antibiotic filter: ${filters.antibiotic}`,
+      onRemove: () => onChange({ ...filters, antibiotic: "" }),
+    });
+  }
 
   return (
     <section
@@ -67,7 +112,7 @@ export function DashboardFilterBar({
         counts={modeCounts}
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_0.8fr_1.45fr_1.1fr]">
         <div>
           <label
             htmlFor="dash-region"
@@ -81,12 +126,12 @@ export function DashboardFilterBar({
             onChange={(event) =>
               onChange({ ...filters, region: event.target.value })
             }
-            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground"
           >
-            <option value="">All regions</option>
+            <option value="">All regions ({modeTotalCount})</option>
             {DEMO_REGIONS.map((region) => (
               <option key={region} value={region}>
-                {region}
+                {region} ({optionCounts.regions[region] ?? 0})
               </option>
             ))}
           </select>
@@ -101,6 +146,7 @@ export function DashboardFilterBar({
           </label>
           <select
             id="dash-year-start"
+            aria-describedby="dash-year-summary"
             value={filters.yearStart}
             onChange={(event) => {
               const nextStart = Number(event.target.value);
@@ -110,11 +156,11 @@ export function DashboardFilterBar({
                 yearEnd: Math.max(nextStart, filters.yearEnd),
               });
             }}
-            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground tabular-nums"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums"
           >
             {DEMO_YEARS.map((year) => (
               <option key={year} value={year}>
-                {year}
+                {year} ({optionCounts.years[year] ?? 0})
               </option>
             ))}
           </select>
@@ -129,6 +175,7 @@ export function DashboardFilterBar({
           </label>
           <select
             id="dash-year-end"
+            aria-describedby="dash-year-summary"
             value={filters.yearEnd}
             onChange={(event) => {
               const nextEnd = Number(event.target.value);
@@ -138,11 +185,11 @@ export function DashboardFilterBar({
                 yearStart: Math.min(filters.yearStart, nextEnd),
               });
             }}
-            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground tabular-nums"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums"
           >
             {DEMO_YEARS.map((year) => (
               <option key={year} value={year}>
-                {year}
+                {year} ({optionCounts.years[year] ?? 0})
               </option>
             ))}
           </select>
@@ -161,12 +208,12 @@ export function DashboardFilterBar({
             onChange={(event) =>
               onChange({ ...filters, organism: event.target.value })
             }
-            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground"
           >
-            <option value="">All organisms</option>
+            <option value="">All organisms ({modeTotalCount})</option>
             {DEMO_ORGANISMS.map((org) => (
               <option key={org} value={org}>
-                {org}
+                {org} ({optionCounts.organisms[org] ?? 0})
               </option>
             ))}
           </select>
@@ -185,17 +232,55 @@ export function DashboardFilterBar({
             onChange={(event) =>
               onChange({ ...filters, antibiotic: event.target.value })
             }
-            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground"
           >
-            <option value="">All agents</option>
+            <option value="">All agents ({modeTotalCount})</option>
             {DEMO_ANTIBIOTICS.map((abx) => (
               <option key={abx} value={abx}>
-                {abx}
+                {abx} ({optionCounts.antibiotics[abx] ?? 0})
               </option>
             ))}
           </select>
         </div>
       </div>
+
+      {/* Screen-reader & compact year range context */}
+      <p id="dash-year-summary" className="sr-only">
+        Selected year window: {filters.yearStart} to {filters.yearEnd} (
+        {yearSpan} year{yearSpan === 1 ? "" : "s"}).
+      </p>
+
+      {/* Active filter indicator chips */}
+      {activeChips.length > 0 ? (
+        <div
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2"
+          aria-label="Active filters"
+        >
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-forest">
+            Active ({activeChips.length}):
+          </span>
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.onRemove}
+              aria-label={chip.removeLabel}
+              className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-light-green/70 px-2.5 py-0.5 text-xs font-medium text-forest transition-colors hover:border-primary/60 hover:bg-light-green"
+            >
+              <span>{chip.label}</span>
+              <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={onReset}
+            className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-primary hover:bg-surface hover:text-forest"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            Clear all (keep {modeMeta.shortLabel})
+          </button>
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
@@ -230,23 +315,21 @@ export function DashboardFilterBar({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {hasActiveFilters ? (
-            <button
-              type="button"
-              onClick={onReset}
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-forest"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              Reset filters
-            </button>
-          ) : null}
-          <p className="text-xs text-foreground/65 tabular-nums" role="status">
-            {previewMode === "demo"
-              ? `Showing ${matchCount} of ${modeTotalCount} synthetic ${modeMeta.shortCode} records`
-              : `Previewing ${previewMode} state`}
-          </p>
-        </div>
+        <p
+          className="text-xs text-foreground/65 tabular-nums"
+          role="status"
+          aria-live="polite"
+        >
+          {previewMode === "demo"
+            ? `${
+                activeChips.length > 0
+                  ? `${activeChips.length} active filter${
+                      activeChips.length === 1 ? "" : "s"
+                    } · `
+                  : ""
+              }Showing ${matchCount} of ${modeTotalCount} synthetic ${modeMeta.shortCode} records`
+            : `Previewing ${previewMode} state`}
+        </p>
       </div>
     </section>
   );

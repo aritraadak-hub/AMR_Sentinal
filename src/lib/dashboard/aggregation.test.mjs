@@ -9,6 +9,7 @@ import {
   computeWeightedSummary,
   countByMeasureType,
   filterObservations,
+  getFilterOptionCounts,
   resetDashboardFilters,
   resolveHiddenSeriesIds,
 } from "./aggregation.ts";
@@ -204,5 +205,20 @@ describe("Phase 5.4 Multi-Mode Scientific Dashboard Aggregation", () => {
       resolveHiddenSeriesIds(["Org Alpha", "Org Beta"], ["Org Alpha", "Stale"]),
       ["Org Alpha"]
     );
+  });
+
+  it("computes mode-scoped option counts strictly isolated by measurement type", () => {
+    const rCounts = getFilterOptionCounts(SAMPLE_ROWS, "resistant");
+    assert.equal(rCounts.regions["Region A"], 3);
+    assert.equal(rCounts.regions["Region B"], 1);
+    assert.equal(rCounts.organisms["Org Alpha"], 4);
+    assert.equal(rCounts.organisms["Org Beta"], undefined);
+    assert.equal(rCounts.years[2022], 2);
+
+    const iCounts = getFilterOptionCounts(SAMPLE_ROWS, "intermediate");
+    assert.equal(iCounts.regions["Region B"], 1);
+    assert.equal(iCounts.regions["Region A"], undefined);
+    assert.equal(iCounts.organisms["Org Beta"], 1);
+    assert.equal(iCounts.years[2023], 1);
   });
 });

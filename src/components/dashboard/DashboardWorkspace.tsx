@@ -33,6 +33,7 @@ import {
   computeWeightedSummary,
   countByMeasureType,
   filterDemoObservations,
+  getFilterOptionCounts,
   resetDashboardFilters,
   resolveHiddenSeriesIds,
   type DashboardFilters,
@@ -53,6 +54,10 @@ export function DashboardWorkspace() {
   const modeMeta = MEASURE_MODE_META[filters.measureType];
   const modeCounts = useMemo(() => countByMeasureType(DEMO_OBSERVATIONS), []);
   const modeTotalCount = modeCounts[filters.measureType];
+  const optionCounts = useMemo(
+    () => getFilterOptionCounts(DEMO_OBSERVATIONS, filters.measureType),
+    [filters.measureType]
+  );
 
   const filtered = useMemo(
     () => filterDemoObservations(DEMO_OBSERVATIONS, filters),
@@ -157,6 +162,7 @@ export function DashboardWorkspace() {
         onChange={handleFiltersChange}
         onMeasureTypeChange={handleMeasureTypeChange}
         modeCounts={modeCounts}
+        optionCounts={optionCounts}
         onReset={resetAll}
         previewMode={previewMode}
         onPreviewModeChange={setPreviewMode}
@@ -301,7 +307,7 @@ export function DashboardWorkspace() {
                 onClick={resetAll}
                 className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-light-green/50"
               >
-                Reset dashboard preview
+                Clear filters (keep {modeMeta.shortLabel})
               </button>
             )
           }
