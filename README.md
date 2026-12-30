@@ -4,7 +4,7 @@
 
 AMR Sentinel is a research-grade web platform intended for academic antimicrobial resistance (AMR) surveillance, scientific visualization, and research paper preparation.
 
-> **Status:** Phase 2 — UI/UX Design System & Application Shell complete. No database schemas, authentication, cron jobs, real data ingestion, charting, or mapping libraries have been implemented yet.
+> **Status:** Phase 3 — Database Foundation implemented (Supabase PostgreSQL migrations, RLS policies, typed server client, and read-only health check). No live Supabase project, external AMR datasets, authentication, cron jobs, or dashboards are connected yet.
 
 ## Tech Stack
 
@@ -12,6 +12,7 @@ AMR Sentinel is a research-grade web platform intended for academic antimicrobia
 - **Language:** TypeScript `5.9.3` (strict mode)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`)
 - **Icons:** `lucide-react`
+- **Database Client:** `@supabase/supabase-js` (server-side typed client & health verification; migrations in `supabase/migrations/`)
 - **Linting:** ESLint `9.39.5` (Next.js Core Web Vitals + TypeScript flat config)
 - **Planned Infrastructure (Future Phases):**
   - Supabase (PostgreSQL, Auth, Storage, Supabase Cron)
@@ -96,6 +97,9 @@ npm run start       # Serve the production build locally
 
 - [Project Specification](docs/PROJECT_SPEC.md)
 - [Build Status](docs/BUILD_STATUS.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [Supabase Setup Guide](docs/SUPABASE_SETUP.md)
 - [UI Design System](docs/UI_DESIGN_SYSTEM.md)
 - [Phase 1 Report](docs/PHASE_01_REPORT.md)
 - [Phase 2 Report](docs/PHASE_02_REPORT.md)
+- [Phase 3 Report](docs/PHASE_03_REPORT.md)

@@ -1,0 +1,565 @@
+/**
+ * AMR Sentinel — Supabase PostgreSQL Database Type Definitions
+ *
+ * Matches migrations:
+ *   - 20261230000001_initial_amr_schema.sql
+ *   - 20261230000002_indexes_and_constraints.sql
+ *   - 20261230000003_rls_and_security.sql
+ *
+ * When a live Supabase project is configured, you can regenerate or verify
+ * these types with:
+ *   supabase gen types typescript --project-id <ref> > src/lib/supabase/database.types.ts
+ */
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type RegionScheme = "who" | "un_m49" | "world_bank" | "custom";
+
+export type TaxonomicRank =
+  | "species"
+  | "genus"
+  | "group"
+  | "complex"
+  | "serovar"
+  | "other";
+
+export type GramStatus =
+  | "gram_positive"
+  | "gram_negative"
+  | "acid_fast"
+  | "atypical"
+  | "fungal"
+  | "other";
+
+export type WhoPriorityTier = "critical" | "high" | "medium";
+
+export type AwareCategory =
+  | "access"
+  | "watch"
+  | "reserve"
+  | "not_classified";
+
+export type DataSourceType =
+  | "international_agency"
+  | "national_surveillance"
+  | "academic_consortium"
+  | "peer_reviewed_study"
+  | "institutional_repository"
+  | "other";
+
+export type DatasetStatus =
+  | "draft"
+  | "validating"
+  | "validated"
+  | "published"
+  | "archived"
+  | "deprecated";
+
+export type ValidationStatus =
+  | "pending"
+  | "passed"
+  | "passed_with_warnings"
+  | "failed";
+
+export type DataQualityStatus =
+  | "pending"
+  | "verified"
+  | "flagged"
+  | "excluded";
+
+export interface Database {
+  public: {
+    Tables: {
+      regions: {
+        Row: {
+          id: string;
+          code: string;
+          name: string;
+          scheme: RegionScheme;
+          parent_region_id: string | null;
+          description: string | null;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          name: string;
+          scheme?: RegionScheme;
+          parent_region_id?: string | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          name?: string;
+          scheme?: RegionScheme;
+          parent_region_id?: string | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "regions_parent_region_id_fkey";
+            columns: ["parent_region_id"];
+            isOneToOne: false;
+            referencedRelation: "regions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      countries: {
+        Row: {
+          id: string;
+          iso3_code: string;
+          iso2_code: string | null;
+          numeric_code: string | null;
+          name: string;
+          official_name: string | null;
+          region_id: string | null;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          iso3_code: string;
+          iso2_code?: string | null;
+          numeric_code?: string | null;
+          name: string;
+          official_name?: string | null;
+          region_id?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          iso3_code?: string;
+          iso2_code?: string | null;
+          numeric_code?: string | null;
+          name?: string;
+          official_name?: string | null;
+          region_id?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "countries_region_id_fkey";
+            columns: ["region_id"];
+            isOneToOne: false;
+            referencedRelation: "regions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      organisms: {
+        Row: {
+          id: string;
+          code: string;
+          scientific_name: string;
+          common_name: string | null;
+          taxonomic_rank: TaxonomicRank;
+          gram_status: GramStatus | null;
+          ncbi_taxon_id: number | null;
+          who_priority_tier: WhoPriorityTier | null;
+          description: string | null;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          scientific_name: string;
+          common_name?: string | null;
+          taxonomic_rank?: TaxonomicRank;
+          gram_status?: GramStatus | null;
+          ncbi_taxon_id?: number | null;
+          who_priority_tier?: WhoPriorityTier | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          scientific_name?: string;
+          common_name?: string | null;
+          taxonomic_rank?: TaxonomicRank;
+          gram_status?: GramStatus | null;
+          ncbi_taxon_id?: number | null;
+          who_priority_tier?: WhoPriorityTier | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      antibiotics: {
+        Row: {
+          id: string;
+          code: string;
+          name: string;
+          antibiotic_class: string | null;
+          subclass: string | null;
+          atc_code: string | null;
+          aware_category: AwareCategory | null;
+          who_essential: boolean | null;
+          description: string | null;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          name: string;
+          antibiotic_class?: string | null;
+          subclass?: string | null;
+          atc_code?: string | null;
+          aware_category?: AwareCategory | null;
+          who_essential?: boolean | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          name?: string;
+          antibiotic_class?: string | null;
+          subclass?: string | null;
+          atc_code?: string | null;
+          aware_category?: AwareCategory | null;
+          who_essential?: boolean | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      data_sources: {
+        Row: {
+          id: string;
+          code: string;
+          name: string;
+          acronym: string | null;
+          source_type: DataSourceType;
+          official_url: string | null;
+          license_name: string | null;
+          license_url: string | null;
+          citation_template: string | null;
+          description: string | null;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          name: string;
+          acronym?: string | null;
+          source_type: DataSourceType;
+          official_url?: string | null;
+          license_name?: string | null;
+          license_url?: string | null;
+          citation_template?: string | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          name?: string;
+          acronym?: string | null;
+          source_type?: DataSourceType;
+          official_url?: string | null;
+          license_name?: string | null;
+          license_url?: string | null;
+          citation_template?: string | null;
+          description?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      datasets: {
+        Row: {
+          id: string;
+          data_source_id: string;
+          slug: string;
+          title: string;
+          version: string;
+          description: string | null;
+          source_url: string | null;
+          license_name: string | null;
+          citation_text: string | null;
+          coverage_start_year: number | null;
+          coverage_end_year: number | null;
+          status: DatasetStatus;
+          validation_status: ValidationStatus;
+          validation_notes: string | null;
+          checksum_sha256: string | null;
+          record_count: number | null;
+          ingested_at: string | null;
+          published_at: string | null;
+          is_published: boolean;
+          metadata: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          data_source_id: string;
+          slug: string;
+          title: string;
+          version: string;
+          description?: string | null;
+          source_url?: string | null;
+          license_name?: string | null;
+          citation_text?: string | null;
+          coverage_start_year?: number | null;
+          coverage_end_year?: number | null;
+          status?: DatasetStatus;
+          validation_status?: ValidationStatus;
+          validation_notes?: string | null;
+          checksum_sha256?: string | null;
+          record_count?: number | null;
+          ingested_at?: string | null;
+          published_at?: string | null;
+          is_published?: boolean;
+          metadata?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          data_source_id?: string;
+          slug?: string;
+          title?: string;
+          version?: string;
+          description?: string | null;
+          source_url?: string | null;
+          license_name?: string | null;
+          citation_text?: string | null;
+          coverage_start_year?: number | null;
+          coverage_end_year?: number | null;
+          status?: DatasetStatus;
+          validation_status?: ValidationStatus;
+          validation_notes?: string | null;
+          checksum_sha256?: string | null;
+          record_count?: number | null;
+          ingested_at?: string | null;
+          published_at?: string | null;
+          is_published?: boolean;
+          metadata?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "datasets_data_source_id_fkey";
+            columns: ["data_source_id"];
+            isOneToOne: false;
+            referencedRelation: "data_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      resistance_observations: {
+        Row: {
+          id: string;
+          dataset_id: string;
+          country_id: string;
+          organism_id: string;
+          antibiotic_id: string;
+          surveillance_year: number;
+          specimen_category: string | null;
+          care_setting: string | null;
+          age_group: string | null;
+          number_tested: number | null;
+          number_resistant: number | null;
+          number_intermediate: number | null;
+          number_susceptible: number | null;
+          reported_resistance_pct: number | null;
+          /** PostgreSQL generated column; read-only */
+          resistance_percentage: number | null;
+          breakpoint_standard: string | null;
+          breakpoint_version: string | null;
+          data_quality_status: DataQualityStatus;
+          quality_flags: string[];
+          source_row_ref: string | null;
+          provenance_notes: string | null;
+          metadata: Json;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          dataset_id: string;
+          country_id: string;
+          organism_id: string;
+          antibiotic_id: string;
+          surveillance_year: number;
+          specimen_category?: string | null;
+          care_setting?: string | null;
+          age_group?: string | null;
+          number_tested?: number | null;
+          number_resistant?: number | null;
+          number_intermediate?: number | null;
+          number_susceptible?: number | null;
+          reported_resistance_pct?: number | null;
+          breakpoint_standard?: string | null;
+          breakpoint_version?: string | null;
+          data_quality_status?: DataQualityStatus;
+          quality_flags?: string[];
+          source_row_ref?: string | null;
+          provenance_notes?: string | null;
+          metadata?: Json;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          dataset_id?: string;
+          country_id?: string;
+          organism_id?: string;
+          antibiotic_id?: string;
+          surveillance_year?: number;
+          specimen_category?: string | null;
+          care_setting?: string | null;
+          age_group?: string | null;
+          number_tested?: number | null;
+          number_resistant?: number | null;
+          number_intermediate?: number | null;
+          number_susceptible?: number | null;
+          reported_resistance_pct?: number | null;
+          breakpoint_standard?: string | null;
+          breakpoint_version?: string | null;
+          data_quality_status?: DataQualityStatus;
+          quality_flags?: string[];
+          source_row_ref?: string | null;
+          provenance_notes?: string | null;
+          metadata?: Json;
+          is_published?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resistance_observations_dataset_id_fkey";
+            columns: ["dataset_id"];
+            isOneToOne: false;
+            referencedRelation: "datasets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "resistance_observations_country_id_fkey";
+            columns: ["country_id"];
+            isOneToOne: false;
+            referencedRelation: "countries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "resistance_observations_organism_id_fkey";
+            columns: ["organism_id"];
+            isOneToOne: false;
+            referencedRelation: "organisms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "resistance_observations_antibiotic_id_fkey";
+            columns: ["antibiotic_id"];
+            isOneToOne: false;
+            referencedRelation: "antibiotics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      published_resistance_observations: {
+        Row: {
+          id: string;
+          surveillance_year: number;
+          specimen_category: string | null;
+          care_setting: string | null;
+          age_group: string | null;
+          number_tested: number | null;
+          number_resistant: number | null;
+          number_intermediate: number | null;
+          number_susceptible: number | null;
+          reported_resistance_pct: number | null;
+          resistance_percentage: number | null;
+          breakpoint_standard: string | null;
+          breakpoint_version: string | null;
+          data_quality_status: DataQualityStatus;
+          quality_flags: string[];
+          source_row_ref: string | null;
+          provenance_notes: string | null;
+          country_id: string;
+          country_iso3: string;
+          country_name: string;
+          region_id: string | null;
+          region_code: string | null;
+          region_name: string | null;
+          organism_id: string;
+          organism_code: string;
+          organism_name: string;
+          antibiotic_id: string;
+          antibiotic_code: string;
+          antibiotic_name: string;
+          antibiotic_class: string | null;
+          aware_category: AwareCategory | null;
+          dataset_id: string;
+          dataset_slug: string;
+          dataset_title: string;
+          dataset_version: string;
+          data_source_id: string;
+          data_source_code: string;
+          data_source_name: string;
+          data_source_acronym: string | null;
+        };
+        Relationships: [];
+      };
+    };
+    Functions: Record<string, never>;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+}
+
+export type RegionRow = Database["public"]["Tables"]["regions"]["Row"];
+export type CountryRow = Database["public"]["Tables"]["countries"]["Row"];
+export type OrganismRow = Database["public"]["Tables"]["organisms"]["Row"];
+export type AntibioticRow = Database["public"]["Tables"]["antibiotics"]["Row"];
+export type DataSourceRow = Database["public"]["Tables"]["data_sources"]["Row"];
+export type DatasetRow = Database["public"]["Tables"]["datasets"]["Row"];
+export type ResistanceObservationRow =
+  Database["public"]["Tables"]["resistance_observations"]["Row"];
+export type PublishedResistanceObservationRow =
+  Database["public"]["Views"]["published_resistance_observations"]["Row"];

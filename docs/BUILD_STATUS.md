@@ -1,63 +1,58 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 2 — UI/UX Design System & Application Shell**
+Current Phase: **Phase 3 — Database Foundation**
 
 ## Phase Overview
 
 | Phase | Name | Status |
 | --- | --- | --- |
 | Phase 1 | Project Foundation | Complete ([report](PHASE_01_REPORT.md)) |
-| Phase 2 | Core UI Shell & Design System | Complete (awaiting user approval for Phase 3) |
-| Phase 3 | Data Architecture & Supabase Integration | Not started |
+| Phase 2 | Core UI Shell & Design System | Complete ([report](PHASE_02_REPORT.md)) |
+| Phase 3 | Database Foundation (Supabase PostgreSQL) | Complete (awaiting user approval & live Supabase setup) |
 | Phase 4 | Authentication & Role Management | Not started |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
 | Phase 8 | QA, Security Hardening & Vercel Deployment | Not started |
 
-## Phase 1 Checklist
+## Phase 1–2 Summary
 
-- [x] Initialize clean Next.js App Router project (`src/` directory) with compatible stable versions
-- [x] Configure TypeScript strict mode (`tsconfig.json`)
-- [x] Configure ESLint flat config (`eslint.config.mjs`)
-- [x] Configure Tailwind CSS v4 (`postcss.config.mjs`, `src/app/globals.css`)
-- [x] Establish all 8 global design tokens
-- [x] Create minimal homepage with project name and full scientific title
-- [x] Create `.env.example`, `.gitignore`, `README.md`, `docs/PROJECT_SPEC.md`, `docs/BUILD_STATUS.md`
-- [x] Initialize local Git repository (`main` branch; no remote configured, no commits pushed)
-- [x] Run ESLint, TypeScript checks, production build, and dev server verification
-- [x] Archive Phase 1 report to `docs/PHASE_01_REPORT.md`
+- **Phase 1:** Next.js `16.5.3` App Router, TypeScript strict mode, Tailwind CSS v4, ESLint 9, design tokens, `.env.example`, `.gitignore`, local Git init (`main`).
+- **Phase 2:** `lucide-react`, original `BrandMark` SVG, collapsible desktop sidebar, accessible mobile drawer, header/breadcrumbs, 9 route foundations, reusable UI primitives, `docs/UI_DESIGN_SYSTEM.md`. (Note: interactive Chrome QA remains unexecuted because remote debugging is disabled in this environment.)
 
-## Phase 2 Checklist
+## Phase 3 Checklist
 
-- [x] Install `lucide-react` icon library (no charting, mapping, or database packages added)
-- [x] Create original scientific SVG brand mark (`BrandMark`)
-- [x] Create reusable application shell (`AppShell`, `AppSidebar`, `AppHeader`, `MobileNavigation`)
-- [x] Implement collapsible desktop sidebar and accessible mobile navigation drawer
-- [x] Implement grouped navigation across all 9 required routes
-- [x] Create reusable UI primitives (`Breadcrumbs`, `PageHeader`, `SectionCard`, `MetricCard`, `EmptyState`, `LoadingState`, `ErrorState`, `FilterBar`, `DataTable`)
-- [x] Build Overview homepage (`/`) with brand identity, actions, capabilities, methodology intro, provenance section, and development notice
-- [x] Build page foundations for `/dashboard`, `/map`, `/explorer`, `/trends`, `/datasets`, `/research`, `/methodology`, and `/about`
-- [x] Add route-level `loading.tsx`, `error.tsx`, and `not-found.tsx`
-- [x] Ensure em dash (`—`) display for unavailable KPI metrics and zero fabricated scientific data
-- [x] Add accessibility enhancements (skip link, focus-visible outlines, ARIA semantics, Escape dismissal, `prefers-reduced-motion`)
-- [x] Create `docs/UI_DESIGN_SYSTEM.md` and update `docs/PROJECT_SPEC.md`, `docs/BUILD_STATUS.md`, and `README.md`
+- [x] Check local database tooling (`supabase`, `psql`, `docker`, `pg_isready` not installed; no `.env.local`)
+- [x] Install minimal Supabase dependency (`@supabase/supabase-js`)
+- [x] Create version-controlled SQL migrations under `supabase/migrations/`:
+  - [x] `20261230000001_initial_amr_schema.sql` (7 core tables, constraints, generated `resistance_percentage`, `updated_at` trigger)
+  - [x] `20261230000002_indexes_and_constraints.sql` (unique natural key index, FK/filter/partial/GIN indexes)
+  - [x] `20261230000003_rls_and_security.sql` (RLS enabled, write revokes, public read-only policies, `security_invoker` view)
+- [x] Create server-side Supabase integration under `src/lib/supabase/`:
+  - [x] `database.types.ts`
+  - [x] `env.ts`
+  - [x] `server.ts`
+  - [x] `health.ts`
+- [x] Create read-only database health route (`src/app/api/health/database/route.ts`)
+- [x] Update `.env.example` (placeholders only), `docs/DATABASE_SCHEMA.md`, `docs/SUPABASE_SETUP.md`, `docs/PROJECT_SPEC.md`, and `README.md`
 - [x] Run `npm run lint`, `npm run typecheck`, and `npm run build` (all exited with code `0`; 0 errors, 0 warnings)
-- [x] Verify all 9 application routes (`HTTP 200`, `MISSING=0`) and nonexistent route (`HTTP 404`) against the production server
-- [ ] Interactive visual browser testing (not executed — Chrome remote debugging not enabled; see `docs/PHASE_02_REPORT.md`)
-- [x] Generate `docs/PHASE_02_REPORT.md`
+- [x] Verify `/api/health/database` unconfigured response locally (`HTTP 503`, `status: "not_configured"`, `Cache-Control: no-store, max-age=0`) and verify `/` and `/dashboard` return `HTTP 200`
+- [ ] Live migration execution against Supabase PostgreSQL (pending user-provisioned Supabase project; no local `supabase`/`psql`/`docker` available)
+- [x] Generate `docs/PHASE_03_REPORT.md`
 
-## Explicit Exclusions in Phase 2
+## Explicit Exclusions in Phase 3
 
-- No Supabase integration or database migrations
-- No authentication or admin controls
-- No cron jobs or real data ingestion
-- No charting, mapping, or database libraries installed
-- No GitHub remote push or Vercel deployment
+- No fabricated scientific data or seed datasets inserted
+- No external AMR dataset ingestion
+- No UI redesign or dashboard data binding
+- No authentication, role tables, or public admin interface
+- No Supabase Cron jobs
+- No production deployment or GitHub push
 
-## Remaining Tasks Before Phase 3
+## Remaining Manual Steps Before Phase 4
 
-1. Complete Phase 2 validation and review `docs/PHASE_02_REPORT.md`.
-2. Receive explicit user approval to begin Phase 3.
-3. Confirm Supabase project provisioning and target dataset schema scope for Phase 3.
+1. Provision a Supabase project and configure `.env.local` following `docs/SUPABASE_SETUP.md`.
+2. Apply all 3 SQL migrations in order and verify via Security Advisor and `GET /api/health/database`.
+3. Test RLS enforcement with real `anon` and unpublished draft rows in a development Supabase project.
+4. Review `docs/PHASE_03_REPORT.md` and approve proceeding to Phase 4.

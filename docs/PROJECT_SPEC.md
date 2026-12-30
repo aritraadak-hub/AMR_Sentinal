@@ -1,7 +1,7 @@
 # AMR Sentinel — Project Specification
 
 **Full Name:** Antimicrobial Resistance Surveillance and Intelligence Platform  
-**Version:** 0.2.0 (Phase 2 — UI/UX & Application Shell)  
+**Version:** 0.3.0 (Phase 3 — Database Foundation)  
 **Purpose:** Academic research, scientific visualization, and research paper preparation.
 
 ## 1. Vision & Scope
@@ -20,9 +20,10 @@ AMR Sentinel is a fresh, research-grade web platform built to support transparen
 | Language | TypeScript (strict mode) | Phase 1 |
 | Styling & Design System | Tailwind CSS v4 with CSS custom properties | Phase 1–2 |
 | UI Iconography | `lucide-react` | Phase 2 |
+| Supabase Client | `@supabase/supabase-js` | Phase 3 |
 | Code Quality | ESLint (`eslint-config-next` flat config) | Phase 1 |
 | Version Control | Git / GitHub | Phase 1 (local Git init); remote push upon approval |
-| Database | Supabase PostgreSQL | Future phase |
+| Database | Supabase PostgreSQL (`supabase/migrations/`) | Phase 3 (schema & client foundation; remote setup pending) |
 | Authentication | Supabase Auth | Future phase |
 | Object Storage | Supabase Storage | Future phase |
 | Scheduled Ingestion / Jobs | Supabase Cron | Future phase |
@@ -58,6 +59,14 @@ AMR Sentinel is a fresh, research-grade web platform built to support transparen
 - Complete route foundations for `/`, `/dashboard`, `/map`, `/explorer`, `/trends`, `/datasets`, `/research`, `/methodology`, and `/about`, plus `loading.tsx`, `error.tsx`, and `not-found.tsx`.
 - Documented design system reference in `docs/UI_DESIGN_SYSTEM.md`.
 - No database tables, authentication flows, cron jobs, charting/mapping libraries, API integrations, or fabricated scientific data.
+
+### Phase 3 — Database Foundation
+- Version-controlled SQL migrations under `supabase/migrations/` for `regions`, `countries`, `organisms`, `antibiotics`, `data_sources`, `datasets`, and `resistance_observations`, plus the security-invoker view `published_resistance_observations`.
+- Aggregate surveillance design only (no patient-level records), strict `NULL` preservation, automatic generated `resistance_percentage` derivation from counts with fallback to `reported_resistance_pct`, and `ON DELETE RESTRICT` integrity rules.
+- Row Level Security (RLS) enabled on all 7 tables with explicit write revocation for `anon`/`authenticated` and public read-only access strictly limited to explicitly published records (and verified observations inside published datasets).
+- Server-only typed Supabase integration in `src/lib/supabase/` (`database.types.ts`, `env.ts`, `server.ts`, `health.ts`) and read-only connectivity endpoint `GET /api/health/database`.
+- Setup and schema guides in `docs/DATABASE_SCHEMA.md` and `docs/SUPABASE_SETUP.md`.
+- Live Supabase project provisioning and migration execution remain manual steps pending user setup.
 
 ## 5. Planned Features & Future Phases
 
