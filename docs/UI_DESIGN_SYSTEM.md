@@ -54,7 +54,7 @@ Defined in `src/app/globals.css` (both `:root` custom properties and Tailwind CS
 ## 4. Layout & Navigation Shell
 
 - **Desktop (`lg` and above):**
-  - Fixed-height sticky left sidebar (`AppSidebar`), default width `260px`, collapsible to `72px`.
+  - Fixed-height sticky left sidebar (`AppSidebar`), default width `264px`, collapsible to `76px`.
   - Sticky top header (`AppHeader`, `h-16`) showing the current route title, semantic `Breadcrumbs`, and a restrained `Under Development` badge.
   - Main content container: centered `max-w-7xl` with responsive padding (`px-4 py-6 sm:px-6 lg:px-8 lg:py-8`).
 - **Tablet & Mobile (below `lg`):**

@@ -371,7 +371,7 @@ export function ReviewWorkspace() {
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-forest">
                       {row.sourceRowRef}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="min-w-[210px] px-4 py-3">
                       <div className="font-medium italic text-forest">
                         {row.organismName}
                       </div>
@@ -400,7 +400,7 @@ export function ReviewWorkspace() {
                       </span>
                       {isSmallN ? (
                         <span
-                          className="ml-1.5 inline-flex items-center rounded border border-amber-300 bg-amber-50 px-1 py-0.5 text-[10px] font-sans font-medium text-amber-900"
+                          className="ml-1.5 inline-flex items-center whitespace-nowrap rounded border border-amber-300 bg-amber-50 px-1 py-0.5 font-sans text-[10px] font-medium text-amber-900"
                           title="Small denominator (n < 30)"
                         >
                           n&lt;30

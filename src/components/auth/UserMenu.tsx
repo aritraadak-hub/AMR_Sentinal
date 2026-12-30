@@ -21,9 +21,19 @@ export function UserMenu() {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
+
+    const getFocusableItems = () =>
+      Array.from(
+        menuRef.current?.querySelectorAll<HTMLElement>(
+          '[role="menuitem"]:not([disabled])'
+        ) ?? []
+      );
+
+    getFocusableItems()[0]?.focus();
 
     function handlePointerDown(event: MouseEvent) {
       if (
@@ -36,8 +46,36 @@ export function UserMenu() {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         setOpen(false);
         triggerRef.current?.focus();
+        return;
+      }
+
+      const items = getFocusableItems();
+      if (items.length === 0) return;
+      const currentIndex = items.indexOf(
+        document.activeElement as HTMLElement
+      );
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        const nextIndex =
+          currentIndex >= 0 ? (currentIndex + 1) % items.length : 0;
+        items[nextIndex]?.focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        const prevIndex =
+          currentIndex >= 0
+            ? (currentIndex - 1 + items.length) % items.length
+            : items.length - 1;
+        items[prevIndex]?.focus();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        items[0]?.focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        items[items.length - 1]?.focus();
       }
     }
 
@@ -82,6 +120,7 @@ export function UserMenu() {
 
       {open ? (
         <div
+          ref={menuRef}
           role="menu"
           aria-label="Account preview menu"
           className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-border bg-surface p-2 shadow-[0_8px_24px_-4px_rgba(20,83,45,0.12)]"

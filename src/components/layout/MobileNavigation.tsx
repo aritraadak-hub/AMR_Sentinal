@@ -25,6 +25,7 @@ export function MobileNavigation({
 }: MobileNavigationProps) {
   const pathname = usePathname();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +37,27 @@ export function MobileNavigation({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusables = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
       }
     }
 
@@ -68,7 +89,10 @@ export function MobileNavigation({
       />
 
       {/* Drawer panel */}
-      <div className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col border-r border-border bg-surface shadow-lg">
+      <div
+        ref={panelRef}
+        className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col border-r border-border bg-surface shadow-lg"
+      >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
           <Link
             href="/"

@@ -39,6 +39,7 @@ export function ProvenanceDrawer({
   returnFocusRef,
 }: ProvenanceDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!observation) return;
@@ -50,7 +51,27 @@ export function ProvenanceDrawer({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusables = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
       }
     }
 
@@ -82,7 +103,10 @@ export function ProvenanceDrawer({
       />
 
       {/* Drawer panel */}
-      <div className="relative z-10 flex h-full w-full max-w-[520px] flex-col border-l border-border bg-surface shadow-xl">
+      <div
+        ref={panelRef}
+        className="relative z-10 flex h-full w-full max-w-[520px] flex-col border-l border-border bg-surface shadow-xl"
+      >
         {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="min-w-0">
@@ -218,25 +242,27 @@ export function ProvenanceDrawer({
             </h3>
             <dl className="space-y-2.5 rounded-lg border border-border bg-background/50 p-3.5 text-xs">
               <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
-                <dt className="text-foreground/65">Dataset</dt>
-                <dd className="font-mono text-forest">{observation.datasetSlug}</dd>
+                <dt className="shrink-0 text-foreground/65">Dataset</dt>
+                <dd className="min-w-0 break-all font-mono text-forest sm:text-right">
+                  {observation.datasetSlug}
+                </dd>
               </div>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
-                <dt className="text-foreground/65">Source Report</dt>
-                <dd className="text-forest sm:text-right">
+                <dt className="shrink-0 text-foreground/65">Source Report</dt>
+                <dd className="min-w-0 break-words text-forest sm:text-right">
                   {observation.sourceReportName}
                 </dd>
               </div>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
-                <dt className="text-foreground/65">Table &amp; Pages</dt>
-                <dd className="font-mono text-forest">
+                <dt className="shrink-0 text-foreground/65">Table &amp; Pages</dt>
+                <dd className="min-w-0 break-words font-mono text-forest sm:text-right">
                   {observation.sourceTableRef} · PDF p.{observation.pdfPage}{" "}
                   (print p.{observation.printedPage})
                 </dd>
               </div>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
-                <dt className="text-foreground/65">Stratum</dt>
-                <dd className="text-forest sm:text-right">
+                <dt className="shrink-0 text-foreground/65">Stratum</dt>
+                <dd className="min-w-0 break-words text-forest sm:text-right">
                   {observation.stratumLabel}
                 </dd>
               </div>

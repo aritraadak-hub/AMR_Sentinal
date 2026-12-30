@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Info, Save } from "lucide-react";
 import type { MockUserProfile } from "@/lib/mock/auth-preview";
+import { cn } from "@/lib/cn";
 
 interface AccountProfileFormProps {
   initialProfile: MockUserProfile;
@@ -15,6 +16,7 @@ export function AccountProfileForm({
   const [institution, setInstitution] = useState(initialProfile.institution);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [displayNameInvalid, setDisplayNameInvalid] = useState(false);
 
   const isDirty =
     displayName !== initialProfile.displayName ||
@@ -26,10 +28,12 @@ export function AccountProfileForm({
     setErrorMessage(null);
 
     if (displayName.trim().length < 2) {
+      setDisplayNameInvalid(true);
       setErrorMessage("Display name must be at least 2 characters.");
       return;
     }
 
+    setDisplayNameInvalid(false);
     setStatusMessage(
       "UI preview only: profile changes are not saved to any database in Phase 4.2."
     );
@@ -103,9 +107,30 @@ export function AccountProfileForm({
           onChange={(event) => {
             setDisplayName(event.target.value);
             if (statusMessage) setStatusMessage(null);
+            if (displayNameInvalid) {
+              setDisplayNameInvalid(false);
+              setErrorMessage(null);
+            }
           }}
-          className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground transition-colors hover:border-primary/50"
+          aria-invalid={displayNameInvalid ? "true" : undefined}
+          aria-describedby={
+            displayNameInvalid ? "account-display-name-error" : undefined
+          }
+          className={cn(
+            "h-10 w-full rounded-lg border bg-surface px-3 text-sm text-foreground transition-colors",
+            displayNameInvalid
+              ? "border-rose-400"
+              : "border-border hover:border-primary/50"
+          )}
         />
+        {displayNameInvalid ? (
+          <p
+            id="account-display-name-error"
+            className="mt-1 text-xs text-rose-800"
+          >
+            Display name must be at least 2 characters.
+          </p>
+        ) : null}
       </div>
 
       <div>

@@ -124,7 +124,10 @@ export function LoginForm() {
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
-              if (emailInvalid) setEmailInvalid(false);
+              if (emailInvalid) {
+                setEmailInvalid(false);
+                setErrorMessage(null);
+              }
             }}
             aria-invalid={emailInvalid ? "true" : undefined}
             aria-describedby={emailInvalid ? "login-email-error" : undefined}
@@ -168,7 +171,10 @@ export function LoginForm() {
                 value={password}
                 onChange={(event) => {
                   setPassword(event.target.value);
-                  if (passwordInvalid) setPasswordInvalid(false);
+                  if (passwordInvalid) {
+                    setPasswordInvalid(false);
+                    setErrorMessage(null);
+                  }
                 }}
                 aria-invalid={passwordInvalid ? "true" : undefined}
                 aria-describedby={
