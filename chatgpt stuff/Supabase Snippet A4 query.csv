@@ -1,2 +1,8 @@
-total_obs,published_obs,null_year_obs,rows_with_r_values
-0,0,0,0
+tablename,policyname,cmd,roles
+antibiotics,antibiotics_select_published,SELECT,"{anon,authenticated}"
+countries,countries_select_published,SELECT,"{anon,authenticated}"
+data_sources,data_sources_select_published,SELECT,"{anon,authenticated}"
+datasets,datasets_select_published,SELECT,"{anon,authenticated}"
+organisms,organisms_select_published,SELECT,"{anon,authenticated}"
+regions,regions_select_published,SELECT,"{anon,authenticated}"
+resistance_observations,resistance_observations_select_published,SELECT,"{anon,authenticated}"
