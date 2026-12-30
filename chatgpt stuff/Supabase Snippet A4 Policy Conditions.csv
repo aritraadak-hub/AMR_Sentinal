@@ -1,0 +1,10 @@
+schemaname,tablename,policyname,permissive,roles,cmd,qual,with_check
+public,antibiotics,antibiotics_select_published,PERMISSIVE,"{anon,authenticated}",SELECT,(is_published = true),null
+public,countries,countries_select_published,PERMISSIVE,"{anon,authenticated}",SELECT,(is_published = true),null
+public,data_sources,data_sources_select_published,PERMISSIVE,"{anon,authenticated}",SELECT,(is_published = true),null
+public,datasets,datasets_select_published,PERMISSIVE,"{anon,authenticated}",SELECT,((is_published = true) AND (status = 'published'::text)),null
+public,organisms,organisms_select_published,PERMISSIVE,"{anon,authenticated}",SELECT,(is_published = true),null
+public,regions,regions_select_published,PERMISSIVE,"{anon,authenticated}",SELECT,(is_published = true),null
+public,resistance_observations,resistance_observations_select_published,PERMISSIVE,"{anon,authenticated}",SELECT,"((is_published = true) AND (data_quality_status = 'verified'::text) AND (EXISTS ( SELECT 1
+   FROM datasets d
+  WHERE ((d.id = resistance_observations.dataset_id) AND (d.is_published = true) AND (d.status = 'published'::text)))))",null
