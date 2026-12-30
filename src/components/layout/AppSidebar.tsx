@@ -59,22 +59,22 @@ export function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarProps) {
       {/* Grouped navigation */}
       <nav
         aria-label="Main navigation"
-        className="flex-1 overflow-y-auto px-3 py-4"
+        className="flex-1 overflow-y-auto px-3 py-2.5"
       >
-        <div className="space-y-5">
+        <div className="space-y-3">
           {NAV_GROUPS.map((group) => (
             <div key={group.id}>
               {!collapsed ? (
-                <h2 className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground/55">
+                <h2 className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-foreground/55">
                   {group.label}
                 </h2>
               ) : (
                 <div
-                  className="mx-auto mb-2 h-px w-6 bg-border"
+                  className="mx-auto mb-1.5 h-px w-6 bg-border"
                   aria-hidden="true"
                 />
               )}
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {group.items.map((item) => {
                   const isActive =
                     item.href === "/"
@@ -89,7 +89,7 @@ export function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarProps) {
                         aria-current={isActive ? "page" : undefined}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                          "group flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
                           collapsed && "justify-center px-0",
                           isActive
                             ? "bg-light-green text-forest"
@@ -121,9 +121,9 @@ export function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarProps) {
       </nav>
 
       {/* Footer account preview & collapse toggle */}
-      <div className="shrink-0 space-y-2 border-t border-border p-3">
+      <div className="shrink-0 space-y-1.5 border-t border-border p-2.5">
         {!collapsed ? (
-          <div className="rounded-lg border border-border bg-background p-2.5">
+          <div className="rounded-lg border border-border bg-background p-2">
             <Link
               href="/account"
               aria-current={pathname === "/account" ? "page" : undefined}

@@ -197,7 +197,7 @@ export function ReviewWorkspace() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Ref, organism, agent, stratum..."
+              placeholder="Ref, organism, agent..."
               className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-sm text-foreground placeholder:text-foreground/45"
             />
           </div>

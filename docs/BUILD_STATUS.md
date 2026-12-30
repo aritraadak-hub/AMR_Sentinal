@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 4.10 — Local UI Verification Complete (Static/Build Passed; Browser Untested Due to DevToolsActivePort ENOENT)**
+Current Phase: **Phase 4.11 — Automated Browser QA Complete (`44/44` Playwright Chrome Checks Passed; 2 Visual Bugs Fixed)**
 
 ## Phase Overview
 
@@ -21,14 +21,15 @@ Current Phase: **Phase 4.10 — Local UI Verification Complete (Static/Build Pas
 | Phase 04.10 | Pilot Import Closure & Phase 4 Plan | Complete ([report](PHASE_04_10_REPORT.md); **`164`** rows live & verified unpublished: `160` S + `4` I, `0` leaks/dups/outliers, `5/5` constraints `ACTIVE_VALIDATED`) |
 | Phase 4.1 | Authentication UI Planning | Complete — planning only ([report](PHASE_04_01_REPORT.md)) |
 | Phase 4.2 (Auth UI) | Authentication & Curation UI Foundation | Complete — presentation-only mock preview ([report](PHASE_04_02_AUTH_UI_REPORT.md)) |
-| Phase 4.3 (UI QA) | Authentication & Curation UI Visual QA | Complete — code audit + 7 a11y/layout fixes; automated browser QA blocked by Chrome `DevToolsActivePort` ENOENT ([report](PHASE_04_03_UI_QA_REPORT.md)) |
+| Phase 4.3 (UI QA) | Authentication & Curation UI Visual QA | Complete — code audit + 7 a11y/layout fixes ([report](PHASE_04_03_UI_QA_REPORT.md)) |
 | Phase 4.4 (Auth Arch) | Live Auth Infrastructure & RBAC Planning | Complete — planning only ([report](PHASE_04_04_AUTH_ARCHITECTURE_REPORT.md)) |
 | Phase 4.5 (Auth Schema) | Authentication Schema Documentation | Complete — documentation only ([report](PHASE_04_05_AUTH_SCHEMA_REVIEW.md)) |
 | Phase 4.6 (Sign-Off) | Authentication Decision Sign-Off (D1–D8) | Complete — all 8 decisions approved ([report](PHASE_04_06_DECISION_SIGNOFF.md)) |
 | Phase 4.7 (Readiness) | Implementation Readiness Review | Complete — D1–D8 consistent; 5 safeguards & M1–M6 checklist ready ([report](PHASE_04_07_READINESS_REVIEW.md)) |
-| Phase 4.8 (QA Closure) | UI Visual QA Closure | Complete — 2 final polish fixes (`9/9` total); lint/typecheck/build passed; manual browser check deferred ([report](PHASE_04_08_UI_QA_CLOSURE.md)) |
-| Phase 4.9 (Manual QA) | Manual UI QA Preparation | Checklist ready — browser tests remain untested ([report](PHASE_04_09_MANUAL_UI_QA.md)) |
-| Phase 4.10 (Local UI) | Local UI Verification | Complete — lint/typecheck/build passed; browser checks blocked by `DevToolsActivePort` ENOENT ([report](PHASE_04_10_LOCAL_UI_VERIFICATION.md)) |
+| Phase 4.8 (QA Closure) | UI Visual QA Closure | Complete — 2 final polish fixes ([report](PHASE_04_08_UI_QA_CLOSURE.md)) |
+| Phase 4.9 (Manual QA) | Manual UI QA Preparation | Complete — checklist superseded by Phase 4.11 Playwright run ([report](PHASE_04_09_MANUAL_UI_QA.md)) |
+| Phase 4.10 (Local UI) | Local UI Verification | Complete — lint/typecheck/build passed ([report](PHASE_04_10_LOCAL_UI_VERIFICATION.md)) |
+| Phase 4.11 (Browser QA) | Playwright Headless Chrome QA | Complete — **`44/44` checks passed**, 2 visual bugs fixed, 13 screenshots saved ([report](PHASE_04_11_BROWSER_QA_REPORT.md)) |
 | Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
