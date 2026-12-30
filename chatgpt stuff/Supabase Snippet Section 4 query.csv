@@ -1,0 +1,4 @@
+tablename,policyname,cmd,roles,qual
+resistance_observations,resistance_observations_select_published,SELECT,"{anon,authenticated}","((is_published = true) AND (publication_eligible = true) AND (data_quality_status = 'verified'::text) AND (reported_measure_type IS NOT NULL) AND (EXISTS ( SELECT 1
+   FROM datasets d
+  WHERE ((d.id = resistance_observations.dataset_id) AND (d.is_published = true) AND (d.status = 'published'::text)))))"

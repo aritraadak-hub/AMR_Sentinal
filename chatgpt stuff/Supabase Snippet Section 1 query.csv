@@ -1,0 +1,26 @@
+table_name,column_name,data_type,is_nullable,column_default,is_generated,generation_expression
+organisms,is_phenotype_subset,boolean,NO,false,NEVER,null
+organisms,parent_organism_id,uuid,YES,null,NEVER,null
+resistance_observations,surveillance_year,smallint,YES,null,NEVER,null
+resistance_observations,reported_measure_type,text,YES,null,NEVER,null
+resistance_observations,number_non_susceptible,integer,YES,null,NEVER,null
+resistance_observations,reported_numerator,integer,YES,null,NEVER,null
+resistance_observations,reported_percentage,numeric,YES,null,NEVER,null
+resistance_observations,period_start_year,smallint,YES,null,NEVER,null
+resistance_observations,period_end_year,smallint,YES,null,NEVER,null
+resistance_observations,period_label,text,YES,null,NEVER,null
+resistance_observations,subnational_region,text,YES,null,NEVER,null
+resistance_observations,stratification_label,text,YES,null,NEVER,null
+resistance_observations,specimen_scope,text,YES,null,NEVER,null
+resistance_observations,source_report_name,text,YES,null,NEVER,null
+resistance_observations,source_table_ref,text,YES,null,NEVER,null
+resistance_observations,pdf_page,integer,YES,null,NEVER,null
+resistance_observations,printed_page,text,YES,null,NEVER,null
+resistance_observations,extraction_method,text,YES,null,NEVER,null
+resistance_observations,source_footnote,text,YES,null,NEVER,null
+resistance_observations,publication_eligible,boolean,NO,false,NEVER,null
+resistance_observations,derived_reported_percentage,numeric,YES,null,ALWAYS,"
+CASE
+    WHEN ((number_tested IS NOT NULL) AND (number_tested > 0) AND (reported_numerator IS NOT NULL)) THEN round((((reported_numerator)::numeric / (number_tested)::numeric) * (100)::numeric), 3)
+    ELSE reported_percentage
+END"

@@ -1,0 +1,19 @@
+table_name,constraint_name,constraint_type,definition
+organisms,organisms_no_self_parent,c,CHECK (((parent_organism_id IS NULL) OR (parent_organism_id <> id)))
+organisms,organisms_parent_organism_id_fkey,f,FOREIGN KEY (parent_organism_id) REFERENCES organisms(id) ON DELETE RESTRICT
+resistance_observations,obs_extraction_method_check,c,"CHECK (((extraction_method IS NULL) OR (extraction_method = ANY (ARRAY['manual_verified'::text, 'pdf_table_verified'::text, 'api_ingested'::text, 'automated_unverified'::text, 'legacy_import'::text]))))"
+resistance_observations,obs_measure_polarity_isolation,c,CHECK (((reported_measure_type IS NULL) OR (reported_measure_type = 'resistant'::text) OR ((number_resistant IS NULL) AND (reported_resistance_pct IS NULL))))
+resistance_observations,obs_number_non_susceptible_non_negative,c,CHECK (((number_non_susceptible IS NULL) OR (number_non_susceptible >= 0)))
+resistance_observations,obs_pdf_page_positive,c,CHECK (((pdf_page IS NULL) OR (pdf_page > 0)))
+resistance_observations,obs_period_end_year_check,c,CHECK (((period_end_year IS NULL) OR ((period_end_year >= 1900) AND (period_end_year <= 2100))))
+resistance_observations,obs_period_range_check,c,CHECK (((period_start_year IS NULL) OR (period_end_year IS NULL) OR (period_end_year >= period_start_year)))
+resistance_observations,obs_period_start_year_check,c,CHECK (((period_start_year IS NULL) OR ((period_start_year >= 1900) AND (period_start_year <= 2100))))
+resistance_observations,obs_publication_gate,c,CHECK (((is_published = false) OR ((publication_eligible = true) AND (data_quality_status = 'verified'::text) AND (reported_measure_type IS NOT NULL))))
+resistance_observations,obs_reported_measure_type_check,c,"CHECK (((reported_measure_type IS NULL) OR (reported_measure_type = ANY (ARRAY['resistant'::text, 'susceptible'::text, 'intermediate'::text, 'non_susceptible'::text]))))"
+resistance_observations,obs_reported_numerator_lte_tested,c,CHECK (((number_tested IS NULL) OR (reported_numerator IS NULL) OR (reported_numerator <= number_tested)))
+resistance_observations,obs_reported_numerator_non_negative,c,CHECK (((reported_numerator IS NULL) OR (reported_numerator >= 0)))
+resistance_observations,obs_reported_percentage_range,c,CHECK (((reported_percentage IS NULL) OR ((reported_percentage >= (0)::numeric) AND (reported_percentage <= (100)::numeric))))
+resistance_observations,obs_specimen_scope_not_blank,c,CHECK (((specimen_scope IS NULL) OR (btrim(specimen_scope) <> ''::text)))
+resistance_observations,obs_stratification_label_not_blank,c,CHECK (((stratification_label IS NULL) OR (btrim(stratification_label) <> ''::text)))
+resistance_observations,obs_subnational_region_not_blank,c,CHECK (((subnational_region IS NULL) OR (btrim(subnational_region) <> ''::text)))
+resistance_observations,obs_year_or_period_required,c,CHECK (((surveillance_year IS NOT NULL) OR ((period_start_year IS NOT NULL) AND (period_end_year IS NOT NULL))))
