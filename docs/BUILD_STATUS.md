@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 5.1 — Scientific Dashboard Foundation Complete (`26/26` Prod Browser Checks Passed; Synthetic Demo Only)**
+Current Phase: **Phase 5.2 — Scientific Dashboard Validation Complete (`6/6` Tests, `8/8` Prod Browser Checks Passed)**
 
 ## Phase Overview
 
@@ -31,7 +31,8 @@ Current Phase: **Phase 5.1 — Scientific Dashboard Foundation Complete (`26/26`
 | Phase 4.10 (Local UI) | Local UI Verification | Complete — lint/typecheck/build passed ([report](PHASE_04_10_LOCAL_UI_VERIFICATION.md)) |
 | Phase 4.11 (Browser QA) | Playwright Headless Chrome QA | Complete — `44/44` checks passed, 2 visual bugs fixed ([report](PHASE_04_11_BROWSER_QA_REPORT.md)) |
 | Phase 4.12 (UI Polish) | Final UI Polish (`icon.svg` + Prod Preview) | Complete — `45/45` prod checks passed, `0` console errors, `0` 404s ([report](PHASE_04_12_FINAL_UI_POLISH.md)) |
-| Phase 5.1 (Dashboard) | Scientific Dashboard Foundation | Complete — synthetic demo only, **`26/26` prod checks passed**, `0` console errors ([report](PHASE_05_01_DASHBOARD_FOUNDATION.md)) |
+| Phase 5.1 (Dashboard) | Scientific Dashboard Foundation | Complete — synthetic demo only, `26/26` prod checks passed ([report](PHASE_05_01_DASHBOARD_FOUNDATION.md)) |
+| Phase 5.2 (Validation) | Scientific Dashboard Validation & Refinement | Complete — weighted math, AST vs isolates, null zero-denom, stale readout & legend fixes, **`6/6` tests + `8/8` prod checks passed** ([report](PHASE_05_02_SCIENTIFIC_VALIDATION.md)) |
 | Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |

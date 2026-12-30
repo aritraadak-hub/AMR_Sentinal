@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 import {
   Activity,
   BarChart3,
-  Globe,
+  BookOpen,
+  FlaskConical,
   Info,
   Microscope,
-  Pill,
 } from "lucide-react";
 import {
   DashboardFilterBar,
@@ -28,35 +28,37 @@ import {
   aggregateByOrganism,
   aggregateByRegion,
   aggregateTrendByOrganism,
+  computeWeightedSummary,
   filterDemoObservations,
+  resetDashboardFilters,
+  resolveHiddenSeriesIds,
   type DashboardFilters,
 } from "@/lib/mock/dashboard-demo";
 
-const DEFAULT_FILTERS: DashboardFilters = {
-  region: "",
-  organism: "",
-  antibiotic: "",
-  yearStart: DEMO_YEARS[0],
-  yearEnd: DEMO_YEARS[4],
-};
+const DEFAULT_FILTERS: DashboardFilters = resetDashboardFilters(
+  DEMO_YEARS[0],
+  DEMO_YEARS[4]
+);
 
 const REGION_COLUMNS: DataTableColumn[] = [
   { key: "region", label: "Demo Region" },
   { key: "observations", label: "Demo Obs.", align: "right" },
-  { key: "tested", label: "Tested Isolates (Demo)", align: "right" },
-  { key: "resistant", label: "Resistant Count (Demo)", align: "right" },
-  { key: "meanPct", label: "Weighted % R (Demo)", align: "right" },
+  { key: "asts", label: "ASTs (Demo)", align: "right" },
+  { key: "resistant", label: "Resistant ASTs (Demo)", align: "right" },
+  { key: "weightedPct", label: "Weighted % R (Demo)", align: "right" },
 ];
 
 export function DashboardWorkspace() {
   const [filters, setFilters] = useState<DashboardFilters>(DEFAULT_FILTERS);
   const [previewMode, setPreviewMode] = useState<DashboardPreviewMode>("demo");
+  const [hiddenSeriesIds, setHiddenSeriesIds] = useState<string[]>([]);
 
   const filtered = useMemo(
     () => filterDemoObservations(DEMO_OBSERVATIONS, filters),
     [filters]
   );
 
+  const summary = useMemo(() => computeWeightedSummary(filtered), [filtered]);
   const organismAgg = useMemo(() => aggregateByOrganism(filtered), [filtered]);
   const antibioticAgg = useMemo(
     () => aggregateByAntibiotic(filtered),
@@ -68,14 +70,35 @@ export function DashboardWorkspace() {
     [filtered]
   );
 
-  const uniqueRegions = regionAgg.length;
-  const uniqueOrganisms = organismAgg.length;
-  const uniqueAntibiotics = antibioticAgg.length;
+  // Never leave a filtered single-organism view blank due to stale hidden legend state
+  const effectiveHiddenIds = useMemo(
+    () =>
+      resolveHiddenSeriesIds(
+        trendSeries.map((s) => s.id),
+        hiddenSeriesIds
+      ),
+    [hiddenSeriesIds, trendSeries]
+  );
 
   const showUnavailableMetrics = previewMode !== "demo" || filtered.length === 0;
 
+  function handleFiltersChange(next: DashboardFilters) {
+    setFilters(next);
+    if (previewMode === "empty") setPreviewMode("demo");
+    if (next.organism !== filters.organism) {
+      setHiddenSeriesIds([]);
+    }
+  }
+
+  function handleToggleSeries(id: string) {
+    setHiddenSeriesIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
   function resetAll() {
-    setFilters(DEFAULT_FILTERS);
+    setFilters(resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4]));
+    setHiddenSeriesIds([]);
     setPreviewMode("demo");
   }
 
@@ -95,19 +118,16 @@ export function DashboardWorkspace() {
             Synthetic Demonstration Data Only — Not Real Scientific Findings.
           </strong>{" "}
           All charts, counts, and regional labels below are deterministic
-          placeholders for Phase 5.1 layout verification. No live database
-          queries are executed, and all 164 verified 2023 pilot observations
-          remain staged, pending, and unpublished in Supabase.
+          placeholders for Phase 5.2 validation. No live database queries are
+          executed, and all 164 verified 2023 pilot observations remain staged,
+          pending, and unpublished in Supabase.
         </p>
       </div>
 
       {/* Filters & UI state switcher */}
       <DashboardFilterBar
         filters={filters}
-        onChange={(next) => {
-          setFilters(next);
-          if (previewMode === "empty") setPreviewMode("demo");
-        }}
+        onChange={handleFiltersChange}
         onReset={resetAll}
         previewMode={previewMode}
         onPreviewModeChange={setPreviewMode}
@@ -115,7 +135,7 @@ export function DashboardWorkspace() {
         totalCount={DEMO_OBSERVATIONS.length}
       />
 
-      {/* Summary KPI strip */}
+      {/* Summary KPI strip — explicitly separates observations, ASTs, and unique isolates */}
       <section aria-labelledby="kpi-heading" className="space-y-3">
         <h2
           id="kpi-heading"
@@ -125,46 +145,52 @@ export function DashboardWorkspace() {
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
-            label="Demo Regions"
-            value={showUnavailableMetrics ? null : uniqueRegions}
-            icon={<Globe className="h-4 w-4" />}
-            note={
-              showUnavailableMetrics
-                ? "Unavailable in current view state"
-                : "Synthetic geographic buckets"
-            }
-          />
-          <MetricCard
-            label="Demo Organisms"
-            value={showUnavailableMetrics ? null : uniqueOrganisms}
-            icon={<Microscope className="h-4 w-4" />}
-            note={
-              showUnavailableMetrics
-                ? "Unavailable in current view state"
-                : "Placeholder organism series"
-            }
-          />
-          <MetricCard
-            label="Demo Antibiotics"
-            value={showUnavailableMetrics ? null : uniqueAntibiotics}
-            icon={<Pill className="h-4 w-4" />}
-            note={
-              showUnavailableMetrics
-                ? "Unavailable in current view state"
-                : "Placeholder antimicrobial agents"
-            }
-          />
-          <MetricCard
             label="Demo Observations"
             value={
-              showUnavailableMetrics ? null : filtered.length.toLocaleString()
+              showUnavailableMetrics
+                ? null
+                : summary.observationCount.toLocaleString()
             }
             icon={<Activity className="h-4 w-4" />}
             note={
               showUnavailableMetrics
                 ? "Unavailable in current view state"
-                : `${filters.yearStart}–${filters.yearEnd} synthetic R-series only`
+                : `${filters.yearStart}–${filters.yearEnd} aggregate rows (synthetic)`
             }
+          />
+          <MetricCard
+            label="ASTs Tested (Demo)"
+            value={
+              showUnavailableMetrics ? null : summary.astCount.toLocaleString()
+            }
+            icon={<FlaskConical className="h-4 w-4" />}
+            note={
+              showUnavailableMetrics
+                ? "Unavailable in current view state"
+                : "Susceptibility tests — not unique isolates"
+            }
+          />
+          <MetricCard
+            label="Weighted % R (Demo)"
+            value={
+              showUnavailableMetrics || summary.weightedPct === null
+                ? null
+                : `${summary.weightedPct.toFixed(1)}%`
+            }
+            icon={<BarChart3 className="h-4 w-4" />}
+            note={
+              showUnavailableMetrics
+                ? "Unavailable in current view state"
+                : summary.weightedPct === null
+                ? "Zero denominator — shown as —"
+                : "Pooled Σ resistant / Σ ASTs × 100"
+            }
+          />
+          <MetricCard
+            label="Unique Isolates"
+            value={null}
+            icon={<Microscope className="h-4 w-4" />}
+            note="Unavailable — aggregate data is not deduplicated"
           />
         </div>
       </section>
@@ -217,11 +243,13 @@ export function DashboardWorkspace() {
           {/* Longitudinal trend chart */}
           <SectionCard
             title="Synthetic Resistance Trend Over Time (% R Demo)"
-            description="Illustrative multi-series trajectory across selected years and filters. Measure polarity is isolated to synthetic resistant (R) values — never derived from susceptibility."
+            description="Weighted trajectory across selected years and filters. Measure polarity is isolated to synthetic resistant (R) values — never derived from susceptibility."
           >
             <ResistanceTrendChart
               series={trendSeries}
-              caption={`Figure 1 (Synthetic Demo). Weighted synthetic percentage resistant by demo organism, ${filters.yearStart}–${filters.yearEnd}. Not real surveillance data.`}
+              hiddenSeriesIds={effectiveHiddenIds}
+              onToggleSeries={handleToggleSeries}
+              caption={`Figure 1 (Synthetic Demo). Pooled weighted percentage resistant (Σ resistant / Σ ASTs × 100) by demo organism, ${filters.yearStart}–${filters.yearEnd}. Years with zero denominators render as gaps (—). Not real surveillance data.`}
             />
           </SectionCard>
 
@@ -229,23 +257,23 @@ export function DashboardWorkspace() {
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <SectionCard
               title="Organism Distribution (Synthetic Demo)"
-              description="Weighted synthetic resistant percentage grouped by placeholder organism."
+              description="Pooled weighted resistant percentage grouped by placeholder organism."
             >
               <HorizontalBarChart
                 items={organismAgg}
                 barColorClass="bg-forest"
-                caption="Figure 2 (Synthetic Demo). Ranked by weighted synthetic % resistant. Total denominators reflect placeholder isolate counts only."
+                caption="Figure 2 (Synthetic Demo). Weighted % resistant = Σ resistant / Σ ASTs × 100. Denominators represent susceptibility tests across included agents, not unique isolates."
               />
             </SectionCard>
 
             <SectionCard
               title="Antibiotic Distribution (Synthetic Demo)"
-              description="Weighted synthetic resistant percentage grouped by placeholder antimicrobial agent."
+              description="Pooled weighted resistant percentage grouped by placeholder antimicrobial agent."
             >
               <HorizontalBarChart
                 items={antibioticAgg}
                 barColorClass="bg-primary"
-                caption="Figure 3 (Synthetic Demo). Ranked by weighted synthetic % resistant across selected demo regions and years."
+                caption="Figure 3 (Synthetic Demo). Weighted % resistant across selected demo regions and years. Zero denominators render as —, never 0.0%."
               />
             </SectionCard>
           </div>
@@ -279,18 +307,83 @@ export function DashboardWorkspace() {
                     {row.observationCount.toLocaleString()}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-foreground tabular-nums">
-                    {row.testedTotal.toLocaleString()}
+                    {row.astCount.toLocaleString()}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-foreground tabular-nums">
-                    {row.resistantTotal.toLocaleString()}
+                    {row.resistantCount.toLocaleString()}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-semibold text-forest tabular-nums">
-                    {row.meanPct.toFixed(1)}%
+                    {row.weightedPct === null
+                      ? "—"
+                      : `${row.weightedPct.toFixed(1)}%`}
                   </td>
                 </tr>
               ))}
             </DataTable>
           </section>
+
+          {/* Scientific methodology & metric definition notes */}
+          <SectionCard
+            title="Scientific Methodology & Metric Definitions"
+            description="Calculation rules enforced across dashboard summaries and future live surveillance queries."
+          >
+            <dl className="grid grid-cols-1 gap-4 text-xs leading-relaxed text-foreground/80 md:grid-cols-2">
+              <div className="rounded-lg border border-border bg-background/50 p-3.5">
+                <dt className="flex items-center gap-1.5 font-semibold text-forest">
+                  <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  Weighted Resistance Percentage
+                </dt>
+                <dd className="mt-1.5">
+                  Always pooled using{" "}
+                  <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-forest">
+                    sum(resistantCount) / sum(testedCount) × 100
+                  </code>
+                  , never an unweighted average of row percentages. Rows with
+                  zero or invalid denominators are excluded from pooling.
+                </dd>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-3.5">
+                <dt className="font-semibold text-forest">
+                  Observations vs. ASTs vs. Unique Isolates
+                </dt>
+                <dd className="mt-1.5">
+                  <strong>Observations</strong> count aggregate rows;{" "}
+                  <strong>ASTs</strong> sum drug–organism susceptibility test
+                  denominators. Because one isolate is often tested against
+                  multiple agents, <strong>Unique Isolates</strong> remains{" "}
+                  <span className="font-mono font-semibold text-forest">—</span>{" "}
+                  unless explicitly deduplicated at source.
+                </dd>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-3.5">
+                <dt className="font-semibold text-forest">
+                  Zero Denominators &amp; Missing Values
+                </dt>
+                <dd className="mt-1.5">
+                  When <code className="font-mono text-[11px]">testedCount</code>{" "}
+                  equals <code className="font-mono text-[11px]">0</code> or is
+                  missing, percentages render as{" "}
+                  <span className="font-mono font-semibold text-forest">—</span>{" "}
+                  (and trend lines break cleanly) rather than displaying a
+                  misleading <code className="font-mono text-[11px]">0.0%</code>.
+                </dd>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-3.5">
+                <dt className="font-semibold text-forest">
+                  Measure Polarity Isolation
+                </dt>
+                <dd className="mt-1.5">
+                  Future live views keep{" "}
+                  <code className="font-mono text-[11px]">R</code>,{" "}
+                  <code className="font-mono text-[11px]">S</code>,{" "}
+                  <code className="font-mono text-[11px]">I</code>, and{" "}
+                  <code className="font-mono text-[11px]">non_susceptible</code>{" "}
+                  explicitly separated. Resistance is never computed as{" "}
+                  <code className="font-mono text-[11px]">100 − % S</code>.
+                </dd>
+              </div>
+            </dl>
+          </SectionCard>
         </>
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { CategoryAggregate } from "@/lib/mock/dashboard-demo";
+import type { CategoryAggregate } from "@/lib/dashboard/aggregation";
 
 interface HorizontalBarChartProps {
   items: CategoryAggregate[];
@@ -11,44 +11,68 @@ interface HorizontalBarChartProps {
 
 /**
  * Accessible horizontal bar chart for organism and antibiotic distributions.
- * Uses pure semantic HTML/CSS bars with crisp tabular-nums alignment.
+ * Renders "—" (never 0.0%) whenever denominator AST count is zero.
  */
 export function HorizontalBarChart({
   items,
   barColorClass = "bg-primary",
   caption,
-  unitLabel = "% demo",
+  unitLabel = "% R (demo)",
 }: HorizontalBarChartProps) {
   return (
     <figure className="space-y-4">
       <ul className="space-y-3.5" aria-label={caption}>
         {items.map((item) => {
-          const widthPct = Math.max(0, Math.min(100, item.meanPct));
+          const hasValue = item.weightedPct !== null;
+          const widthPct = hasValue
+            ? Math.max(0, Math.min(100, item.weightedPct ?? 0))
+            : 0;
+
           return (
             <li key={item.label} className="space-y-1.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
                 <span className="font-medium text-forest">{item.label}</span>
                 <span className="font-mono text-foreground/80 tabular-nums">
-                  <strong className="font-semibold text-forest">
-                    {item.meanPct.toFixed(1)}%
-                  </strong>{" "}
-                  <span className="text-[11px] text-foreground/55">
-                    {unitLabel} · n={item.testedTotal.toLocaleString()}
-                  </span>
+                  {hasValue ? (
+                    <>
+                      <strong className="font-semibold text-forest">
+                        {item.weightedPct?.toFixed(1)}%
+                      </strong>{" "}
+                      <span className="text-[11px] text-foreground/55">
+                        {unitLabel} · {item.resistantCount.toLocaleString()}/
+                        {item.astCount.toLocaleString()} ASTs
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-foreground/60">
+                      — (zero denominator)
+                    </span>
+                  )}
                 </span>
               </div>
               <div
                 className="h-2.5 w-full overflow-hidden rounded-full border border-border bg-background"
                 role="progressbar"
-                aria-label={`${item.label}: ${item.meanPct.toFixed(1)}%`}
+                aria-label={
+                  hasValue
+                    ? `${item.label}: ${item.weightedPct?.toFixed(1)}%`
+                    : `${item.label}: unavailable`
+                }
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={item.meanPct}
+                aria-valuenow={hasValue ? (item.weightedPct ?? undefined) : undefined}
+                aria-valuetext={
+                  hasValue
+                    ? `${item.weightedPct?.toFixed(1)}% (${item.resistantCount} of ${item.astCount} ASTs)`
+                    : "Unavailable (zero denominator)"
+                }
               >
-                <div
-                  className={`h-full rounded-full transition-[width] duration-300 ${barColorClass}`}
-                  style={{ width: `${widthPct}%` }}
-                />
+                {hasValue ? (
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-300 ${barColorClass}`}
+                    style={{ width: `${widthPct}%` }}
+                  />
+                ) : null}
               </div>
             </li>
           );
