@@ -1,0 +1,506 @@
+{
+  "description": "The drug panel and the specimen columns each NARS-Net edition prints, per organism. Both axes change independently and both matter: between the 2019 and 2020 editions the E. coli drug panel is identical while the pooled specimen column disappears, so an edition-over-edition comparison of a pooled figure would be comparing a printed column against one that is no longer printed. The 2021 edition moves both axes at once: the drug panels grow from 9 to 17 for E. coli and 8 to 9 for S. aureus, and the pooled and PA+OSBF columns give way to pus_aspirate and osbf reported separately, so no 2021 specimen column has the same membership as any 2020 one. ONE THING IN THE SERIES APPEARS, DISAPPEARS AND RETURNS. Checked across all nine editions, on both axes and both organisms: of the 41 drugs and specimen columns, 40 are printed over one unbroken run of editions and one is not -- E. coli cefuroxime, printed in 2021 and 2022, absent from 2023 and 2024, printed again in 2025. Through the 2024 edition the unbroken-run claim held for all 41; the 2025 edition is what broke it. The changes below compare consecutive editions only, and that still describes the whole of what moves, because a gap surfaces as a drop and a later re-addition: cefuroxime appears as a drop at 2022->2023 and an addition at 2024->2025. What a consecutive comparison does not tell you is that those two entries are the same drug returning rather than two unrelated panel edits, so that is said here. The test test_exactly_one_panel_member_has_a_gap_in_its_run pins this one gap instead of forbidding all of them, so a second gap, or an extraction fault that dropped a drug from an edition, still fails there. Two drugs run for a single edition -- E. coli ceftazidime in 2017 and S. aureus vancomycin in 2018 -- and neither returns.",
+  "attribution": "Derived from the publicly available annual reports of two independent Indian national AMR surveillance networks: ICMR-AMRSN (2017-2024) and NCDC NARS-Net (2017-2025). The two are published here as parallel series and are never pooled. Independent, unofficial analysis - not endorsed by or affiliated with ICMR or NCDC.",
+  "generated": "2026-10-10",
+  "panel": {
+    "Escherichia coli": {
+      "2017": {
+        "antibiotics": [
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "ceftazidime",
+          "ciprofloxacin",
+          "ertapenem",
+          "imipenem"
+        ],
+        "specimens": [
+          "blood",
+          "blood+urine+pus_aspirate+osbf",
+          "urine"
+        ]
+      },
+      "2018": {
+        "antibiotics": [
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "ciprofloxacin",
+          "cotrimoxazole",
+          "ertapenem",
+          "imipenem",
+          "nitrofurantoin"
+        ],
+        "specimens": [
+          "blood",
+          "blood+urine+pus_aspirate+osbf",
+          "pus_aspirate+osbf",
+          "urine"
+        ]
+      },
+      "2019": {
+        "antibiotics": [
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "ciprofloxacin",
+          "colistin",
+          "cotrimoxazole",
+          "ertapenem",
+          "imipenem",
+          "nitrofurantoin"
+        ],
+        "specimens": [
+          "blood",
+          "blood+urine+pus_aspirate+osbf",
+          "pus_aspirate+osbf",
+          "urine"
+        ]
+      },
+      "2020": {
+        "antibiotics": [
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "ciprofloxacin",
+          "colistin",
+          "cotrimoxazole",
+          "ertapenem",
+          "imipenem",
+          "nitrofurantoin"
+        ],
+        "specimens": [
+          "blood",
+          "pus_aspirate+osbf",
+          "urine"
+        ]
+      },
+      "2021": {
+        "antibiotics": [
+          "amikacin",
+          "amoxicillin-clavulanate",
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "cefuroxime",
+          "ciprofloxacin",
+          "colistin",
+          "cotrimoxazole",
+          "doxycycline",
+          "ertapenem",
+          "fosfomycin",
+          "gentamicin",
+          "imipenem",
+          "meropenem",
+          "nitrofurantoin",
+          "piperacillin-tazobactam"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate",
+          "urine"
+        ]
+      },
+      "2022": {
+        "antibiotics": [
+          "amikacin",
+          "amoxicillin-clavulanate",
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "cefuroxime",
+          "ciprofloxacin",
+          "colistin",
+          "cotrimoxazole",
+          "doxycycline",
+          "ertapenem",
+          "fosfomycin",
+          "gentamicin",
+          "imipenem",
+          "meropenem",
+          "nitrofurantoin",
+          "piperacillin-tazobactam"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate",
+          "urine"
+        ]
+      },
+      "2023": {
+        "antibiotics": [
+          "amikacin",
+          "amoxicillin-clavulanate",
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "ceftriaxone",
+          "ciprofloxacin",
+          "colistin",
+          "cotrimoxazole",
+          "doxycycline",
+          "ertapenem",
+          "fosfomycin",
+          "gentamicin",
+          "imipenem",
+          "meropenem",
+          "nitrofurantoin",
+          "piperacillin-tazobactam"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate",
+          "urine"
+        ]
+      },
+      "2024": {
+        "antibiotics": [
+          "amikacin",
+          "amoxicillin-clavulanate",
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "ceftriaxone",
+          "ciprofloxacin",
+          "colistin",
+          "cotrimoxazole",
+          "doxycycline",
+          "ertapenem",
+          "fosfomycin",
+          "gentamicin",
+          "imipenem",
+          "meropenem",
+          "nitrofurantoin",
+          "piperacillin-tazobactam"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate",
+          "urine"
+        ]
+      },
+      "2025": {
+        "antibiotics": [
+          "amikacin",
+          "amoxicillin-clavulanate",
+          "ampicillin",
+          "cefepime",
+          "cefotaxime",
+          "ceftriaxone",
+          "cefuroxime",
+          "ciprofloxacin",
+          "colistin",
+          "cotrimoxazole",
+          "doxycycline",
+          "ertapenem",
+          "fosfomycin",
+          "gentamicin",
+          "imipenem",
+          "meropenem",
+          "nitrofurantoin",
+          "piperacillin-tazobactam"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate",
+          "urine"
+        ]
+      }
+    },
+    "Staphylococcus aureus": {
+      "2017": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid",
+          "tetracycline"
+        ],
+        "specimens": [
+          "blood",
+          "blood+pus_aspirate+osbf",
+          "pus_aspirate+osbf"
+        ]
+      },
+      "2018": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid",
+          "tetracycline",
+          "vancomycin"
+        ],
+        "specimens": [
+          "blood",
+          "blood+pus_aspirate+osbf",
+          "pus_aspirate+osbf"
+        ]
+      },
+      "2019": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid"
+        ],
+        "specimens": [
+          "blood",
+          "blood+pus_aspirate+osbf",
+          "pus_aspirate+osbf"
+        ]
+      },
+      "2020": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid"
+        ],
+        "specimens": [
+          "blood",
+          "blood+pus_aspirate+osbf",
+          "pus_aspirate+osbf"
+        ]
+      },
+      "2021": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid",
+          "teicoplanin"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate"
+        ]
+      },
+      "2022": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid",
+          "teicoplanin"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate"
+        ]
+      },
+      "2023": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid",
+          "teicoplanin"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate"
+        ]
+      },
+      "2024": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid",
+          "teicoplanin"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate"
+        ]
+      },
+      "2025": {
+        "antibiotics": [
+          "cefoxitin",
+          "ciprofloxacin",
+          "clindamycin",
+          "cotrimoxazole",
+          "doxycycline",
+          "erythromycin",
+          "gentamicin",
+          "linezolid",
+          "teicoplanin"
+        ],
+        "specimens": [
+          "blood",
+          "osbf",
+          "pus_aspirate"
+        ]
+      }
+    }
+  },
+  "changes": [
+    {
+      "organism": "Escherichia coli",
+      "from_edition": 2017,
+      "to_edition": 2018,
+      "antibiotics_added": [
+        "cotrimoxazole",
+        "nitrofurantoin"
+      ],
+      "antibiotics_removed": [
+        "ceftazidime"
+      ],
+      "specimen_columns_added": [
+        "pus_aspirate+osbf"
+      ],
+      "specimen_columns_removed": []
+    },
+    {
+      "organism": "Escherichia coli",
+      "from_edition": 2018,
+      "to_edition": 2019,
+      "antibiotics_added": [
+        "colistin"
+      ],
+      "antibiotics_removed": [],
+      "specimen_columns_added": [],
+      "specimen_columns_removed": []
+    },
+    {
+      "organism": "Escherichia coli",
+      "from_edition": 2019,
+      "to_edition": 2020,
+      "antibiotics_added": [],
+      "antibiotics_removed": [],
+      "specimen_columns_added": [],
+      "specimen_columns_removed": [
+        "blood+urine+pus_aspirate+osbf"
+      ]
+    },
+    {
+      "organism": "Escherichia coli",
+      "from_edition": 2020,
+      "to_edition": 2021,
+      "antibiotics_added": [
+        "amikacin",
+        "amoxicillin-clavulanate",
+        "cefuroxime",
+        "doxycycline",
+        "fosfomycin",
+        "gentamicin",
+        "meropenem",
+        "piperacillin-tazobactam"
+      ],
+      "antibiotics_removed": [],
+      "specimen_columns_added": [
+        "osbf",
+        "pus_aspirate"
+      ],
+      "specimen_columns_removed": [
+        "pus_aspirate+osbf"
+      ]
+    },
+    {
+      "organism": "Escherichia coli",
+      "from_edition": 2022,
+      "to_edition": 2023,
+      "antibiotics_added": [
+        "ceftriaxone"
+      ],
+      "antibiotics_removed": [
+        "cefuroxime"
+      ],
+      "specimen_columns_added": [],
+      "specimen_columns_removed": []
+    },
+    {
+      "organism": "Escherichia coli",
+      "from_edition": 2024,
+      "to_edition": 2025,
+      "antibiotics_added": [
+        "cefuroxime"
+      ],
+      "antibiotics_removed": [],
+      "specimen_columns_added": [],
+      "specimen_columns_removed": []
+    },
+    {
+      "organism": "Staphylococcus aureus",
+      "from_edition": 2017,
+      "to_edition": 2018,
+      "antibiotics_added": [
+        "vancomycin"
+      ],
+      "antibiotics_removed": [],
+      "specimen_columns_added": [],
+      "specimen_columns_removed": []
+    },
+    {
+      "organism": "Staphylococcus aureus",
+      "from_edition": 2018,
+      "to_edition": 2019,
+      "antibiotics_added": [],
+      "antibiotics_removed": [
+        "tetracycline",
+        "vancomycin"
+      ],
+      "specimen_columns_added": [],
+      "specimen_columns_removed": []
+    },
+    {
+      "organism": "Staphylococcus aureus",
+      "from_edition": 2020,
+      "to_edition": 2021,
+      "antibiotics_added": [
+        "teicoplanin"
+      ],
+      "antibiotics_removed": [],
+      "specimen_columns_added": [
+        "osbf",
+        "pus_aspirate"
+      ],
+      "specimen_columns_removed": [
+        "blood+pus_aspirate+osbf",
+        "pus_aspirate+osbf"
+      ]
+    }
+  ]
+}

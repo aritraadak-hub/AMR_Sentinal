@@ -1,0 +1,64 @@
+{
+  "description": "Same (organism, antibiotic, specimen, year) reported with different percentages by different NARS-Net editions.",
+  "note": "No NARS-Net edition reprints a retrospective multi-year TABLE. The check below compares table-derived rows that share an (organism, antibiotic, specimen, year) key, no key is covered by more than one edition's tables, and so it is empty across all nine editions. That much was established during the V3 investigation and still holds. What that investigation did not look at, because it scoped the question to tables, is that these editions also carry multi-year trend FIGURES, and those do restate prior-year values. One appears in the 2020 edition and they appear in every edition from 2022 onward; the 2021 edition has none. Only one of them restates a quantity this dataset holds: Trends of Linezolid resistant S. aureus isolated from blood, carried by the 2022, 2023, 2024 and 2025 editions. The others plot MRSA, VRE, ESBL and carbapenemase proportions, which are phenotype measures no row here carries, so for those no comparison is possible rather than no disagreement found. Reading that one figure turned up three disagreements, recorded under figure_restatements. They are kept out of this list, and out of narsnet_trends.csv, because a value read off a plotted data label is not a value read out of a ruled table and the difference should not be flattened: see the reading_method field. So an empty revisions list is NOT evidence that no revision occurred. It means no retrospective table exists to compare, and that the figures have to be read instead. rc_revisions.json is still empty for a structural reason that does stand on the AMRSN side; this file is no longer the same case.",
+  "attribution": "Derived from the publicly available annual reports of two independent Indian national AMR surveillance networks: ICMR-AMRSN (2017-2024) and NCDC NARS-Net (2017-2025). The two are published here as parallel series and are never pooled. Independent, unofficial analysis - not endorsed by or affiliated with ICMR or NCDC.",
+  "generated": "2026-10-10",
+  "count": 0,
+  "revisions": [],
+  "figure_restatements_description": "Prior-year values restated by a multi-year trend FIGURE where the restatement disagrees with what this dataset holds. Separate from revisions above, which compares table-derived rows only. Hand-recorded from the plotted data labels, never parsed: each entry carries the figure it was read from and how it was read. Not written into narsnet_trends.csv, because a label read off a chart is weaker provenance than a cell read out of a ruled table and the two must not be flattened together.",
+  "figure_restatements_count": 3,
+  "figure_restatements": [
+    {
+      "organism": "Staphylococcus aureus",
+      "antibiotic": "linezolid",
+      "specimen": "blood",
+      "year": 2023,
+      "field": "resistant_pct",
+      "class": "intra_edition_table_vs_figure",
+      "dataset_value": 0.0,
+      "dataset_source": "2023 edition, Table 6",
+      "restated_value": 0.2,
+      "restated_first_in": 2023,
+      "restated_source": "2023 edition, Figure 8 (Trends of Linezolid resistant S. aureus isolated from blood, 2018 to 2023)",
+      "also_restated_by": [
+        "2025 edition, Figure 17"
+      ],
+      "reading_method": "Read from printed data labels on a plotted figure, not from a ruled table. Labels were paired to year ticks by x-centre using pdfplumber extract_words: bar labels fell within 0.5pt of their tick centre and percentage labels at a uniform 15.6-21.7pt right offset. No ruling, sub-header or grid constrains these values, so they carry weaker provenance than any figure in narsnet_trends.csv.",
+      "explanation": "Not a cross-edition revision at all: the 2023 edition disagrees with itself. Its Table 6 prints 0 for this cell with a 95% CI of 0.1-0.4, an interval that excludes its own point estimate -- the row already carries ci_excludes_point_estimate for exactly that. Its own Figure 8 prints 0.2, which falls inside that interval. The table is what narsnet_trends.csv holds, because the table is the source of record for a cell; the figure is recorded here because it is the same edition stating a different number for the same quantity. The 2025 edition's 0.20 agrees with the 2023 figure, not the 2023 table, so it restates nothing new."
+    },
+    {
+      "organism": "Staphylococcus aureus",
+      "antibiotic": "linezolid",
+      "specimen": "blood",
+      "year": 2023,
+      "field": "tested_n",
+      "class": "cross_edition_denominator",
+      "dataset_value": 4896,
+      "dataset_source": "2023 edition, Table 6",
+      "restated_value": 4892,
+      "restated_first_in": 2024,
+      "restated_source": "2024 edition, Figure 17 (Trends of Linezolid resistant Staphylococcus aureus isolated from blood, 2018 to 2024)",
+      "also_restated_by": [
+        "2025 edition, Figure 17"
+      ],
+      "reading_method": "Read from printed data labels on a plotted figure, not from a ruled table. Labels were paired to year ticks by x-centre using pdfplumber extract_words: bar labels fell within 0.5pt of their tick centre and percentage labels at a uniform 15.6-21.7pt right offset. No ruling, sub-header or grid constrains these values, so they carry weaker provenance than any figure in narsnet_trends.csv.",
+      "explanation": "UNEXPLAINED. Four isolates fewer than the 2023 edition printed, first appearing in the 2024 edition and repeated unchanged in 2025. The 2025 edition footnotes its linezolid figure with CLSI breakpoint for 2023-25 were considered for analysis of linezolid resistance in S.aureus, and that note cannot account for this: a breakpoint reclassifies isolates between susceptible and resistant, it does not change how many were tested, and the 4892 was already in print a year before the note appeared. The 2025 edition's data-handling sections describe deduplication and cleaning for its own reporting period only and state nothing about re-analysing earlier years; its deduplication removed 6.9% of isolates, where this is 0.08% of 4896. No other explanation was found in the document. Recorded as unexplained rather than filed under the breakpoint note."
+    },
+    {
+      "organism": "Staphylococcus aureus",
+      "antibiotic": "linezolid",
+      "specimen": "blood",
+      "year": 2024,
+      "field": "resistant_pct",
+      "class": "cross_edition_percentage",
+      "dataset_value": 0.06,
+      "dataset_source": "2024 edition, Table 6",
+      "restated_value": 0.08,
+      "restated_first_in": 2025,
+      "restated_source": "2025 edition, Figure 17 (Trends of Linezolid resistant Staphylococcus aureus isolated from blood, 2018 to 2025)",
+      "also_restated_by": [],
+      "reading_method": "Read from printed data labels on a plotted figure, not from a ruled table. Labels were paired to year ticks by x-centre using pdfplumber extract_words: bar labels fell within 0.5pt of their tick centre and percentage labels at a uniform 15.6-21.7pt right offset. No ruling, sub-header or grid constrains these values, so they carry weaker provenance than any figure in narsnet_trends.csv.",
+      "explanation": "The one disagreement for which the 2025 edition is the first source, and the one its own footnote accounts for: CLSI breakpoint for 2023-25 were considered for analysis of linezolid resistance in S.aureus. A breakpoint change reclassifying isolates is a sufficient explanation for a percentage moving while its denominator does not, and the denominator here does not move -- both editions print 6282. The 2018 to 2022 points of the same figure are identical to what this dataset holds, which is consistent with a re-analysis bounded to 2023 onward."
+    }
+  ]
+}
