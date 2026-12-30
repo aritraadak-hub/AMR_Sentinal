@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 4.6 — Authentication Decision Sign-Off Complete (D1–D8 Approved; Ready to Draft Migration `0006`)**
+Current Phase: **Phase 4.7 — Implementation Readiness Review Complete (Ready for M1 Migration `0006` Draft Approval)**
 
 ## Phase Overview
 
@@ -25,7 +25,8 @@ Current Phase: **Phase 4.6 — Authentication Decision Sign-Off Complete (D1–D
 | Phase 4.4 (Auth Arch) | Live Auth Infrastructure & RBAC Planning | Complete — planning only ([report](PHASE_04_04_AUTH_ARCHITECTURE_REPORT.md)) |
 | Phase 4.5 (Auth Schema) | Authentication Schema Documentation | Complete — documentation only ([report](PHASE_04_05_AUTH_SCHEMA_REVIEW.md)) |
 | Phase 4.6 (Sign-Off) | Authentication Decision Sign-Off (D1–D8) | Complete — all 8 decisions approved ([report](PHASE_04_06_DECISION_SIGNOFF.md)) |
-| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — ready to draft Migration `0006` upon approval |
+| Phase 4.7 (Readiness) | Implementation Readiness Review | Complete — D1–D8 consistent; 5 safeguards & M1–M6 checklist ready ([report](PHASE_04_07_READINESS_REVIEW.md)) |
+| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
