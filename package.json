@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "data:clean-india": "node scripts/data/clean_amr_india.mjs",
-    "data:test-india": "node --test scripts/data/clean_amr_india.test.mjs"
+    "data:test-india": "node --test scripts/data/clean_amr_india.test.mjs",
+    "data:validate-043": "node scripts/data/validate_phase043.mjs",
+    "data:test-043": "node --test scripts/data/validate_phase043.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

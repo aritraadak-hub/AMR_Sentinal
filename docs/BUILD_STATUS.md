@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 04.2 — Data Cleaning and Standardization**
+Current Phase: **Phase 04.3 — Scientific Data Validation**
 
 ## Phase Overview
 
@@ -10,8 +10,9 @@ Current Phase: **Phase 04.2 — Data Cleaning and Standardization**
 | Phase 1 | Project Foundation | Complete ([report](PHASE_01_REPORT.md)) |
 | Phase 2 | Core UI Shell & Design System | Complete ([report](PHASE_02_REPORT.md)) |
 | Phase 3 | Database Foundation (Supabase PostgreSQL) | Complete ([report](PHASE_03_REPORT.md); migration 0004 manually executed in Supabase) |
-| Phase 04.2 | Data Cleaning & Standardization | Complete ([report](PHASE_04_02_REPORT.md); awaiting approval for Phase 04.3) |
-| Phase 04.3 | Reference Data Preparation & Database Import | Not started |
+| Phase 04.2 | Data Cleaning & Standardization | Complete ([report](PHASE_04_02_REPORT.md)) |
+| Phase 04.3 | Scientific Data Validation | Complete ([report](PHASE_04_03_REPORT.md); **0 rows import-ready** — systemic S/I→R inversion & shifts confirmed in source PDF) |
+| Phase 04.4 / Import | Schema Enhancement & Clean PDF Re-Extraction | Not started (awaiting approval) |
 | Phase 4 | Authentication & Role Management | Not started |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
