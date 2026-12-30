@@ -1,13 +1,16 @@
 import {
   BookOpen,
+  ClipboardCheck,
   Database,
   FileCheck2,
   Globe,
   Home,
   Info,
   LayoutDashboard,
+  LogIn,
   Table2,
   TrendingUp,
+  User,
 } from "lucide-react";
 import type { NavIconKey } from "@/config/navigation";
 
@@ -36,5 +39,11 @@ export function NavIcon({ name, className }: NavIconProps) {
       return <FileCheck2 className={className} aria-hidden="true" />;
     case "info":
       return <Info className={className} aria-hidden="true" />;
+    case "clipboard-check":
+      return <ClipboardCheck className={className} aria-hidden="true" />;
+    case "user":
+      return <User className={className} aria-hidden="true" />;
+    case "log-in":
+      return <LogIn className={className} aria-hidden="true" />;
   }
 }

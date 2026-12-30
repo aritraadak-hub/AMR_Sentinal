@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { UserMenu } from "@/components/auth/UserMenu";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import {
   getBreadcrumbsForPathname,
@@ -48,15 +49,15 @@ export function AppHeader({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-light-green px-2.5 py-1 text-xs font-medium text-forest">
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="hidden items-center gap-1.5 rounded-full border border-border bg-light-green px-2.5 py-1 text-xs font-medium text-forest sm:inline-flex">
           <span
             className="h-1.5 w-1.5 rounded-full bg-emerald"
             aria-hidden="true"
           />
-          <span className="hidden sm:inline">{SITE_CONFIG.phase.statusBadge}</span>
-          <span className="sm:hidden">Preview</span>
+          <span>{SITE_CONFIG.phase.statusBadge}</span>
         </span>
+        <UserMenu />
       </div>
     </header>
   );

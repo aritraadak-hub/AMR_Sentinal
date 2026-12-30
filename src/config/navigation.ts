@@ -7,7 +7,10 @@ export type NavIconKey =
   | "database"
   | "book-open"
   | "file-check"
-  | "info";
+  | "info"
+  | "clipboard-check"
+  | "user"
+  | "log-in";
 
 export interface NavItem {
   label: string;
@@ -124,21 +127,54 @@ export const NAV_GROUPS: NavGroup[] = [
       },
     ],
   },
+  {
+    id: "curation",
+    label: "Curation (Preview)",
+    items: [
+      {
+        label: "Review Workspace",
+        href: "/review",
+        icon: "clipboard-check",
+        shortDescription:
+          "Presentation-only staging review layout using mock preview records.",
+        group: "Curation",
+      },
+    ],
+  },
+];
+
+const SECONDARY_ROUTE_ITEMS: NavItem[] = [
+  {
+    label: "Account Profile",
+    href: "/account",
+    icon: "user",
+    shortDescription: "Mock account profile and read-only role preview.",
+    group: "Account",
+  },
+  {
+    label: "Sign In",
+    href: "/login",
+    icon: "log-in",
+    shortDescription: "Presentation-only sign-in preview.",
+    group: "Account",
+  },
 ];
 
 export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(
   (group) => group.items
 );
 
+const ALL_KNOWN_ITEMS: NavItem[] = [...ALL_NAV_ITEMS, ...SECONDARY_ROUTE_ITEMS];
+
 export function getNavItemByPathname(pathname: string): NavItem {
-  const exact = ALL_NAV_ITEMS.find((item) => item.href === pathname);
+  const exact = ALL_KNOWN_ITEMS.find((item) => item.href === pathname);
   if (exact) return exact;
 
   const normalized =
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
       : pathname;
-  const matched = ALL_NAV_ITEMS.find((item) => item.href === normalized);
+  const matched = ALL_KNOWN_ITEMS.find((item) => item.href === normalized);
   if (matched) return matched;
 
   return {
@@ -160,7 +196,7 @@ export function getBreadcrumbsForPathname(pathname: string): BreadcrumbItem[] {
     return [{ label: "AMR Sentinel" }, { label: "Overview" }];
   }
 
-  const item = ALL_NAV_ITEMS.find((entry) => entry.href === normalized);
+  const item = ALL_KNOWN_ITEMS.find((entry) => entry.href === normalized);
   if (!item) {
     return [{ label: "AMR Sentinel", href: "/" }, { label: "Page Not Found" }];
   }

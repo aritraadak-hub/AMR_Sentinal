@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LogIn, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { RoleBadge } from "@/components/auth/RoleBadge";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { NAV_GROUPS } from "@/config/navigation";
 import { SITE_CONFIG } from "@/config/site";
+import { MOCK_CURRENT_USER } from "@/lib/mock/auth-preview";
 import { cn } from "@/lib/cn";
 
 interface AppSidebarProps {
@@ -118,22 +120,55 @@ export function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarProps) {
         </div>
       </nav>
 
-      {/* Footer status & collapse toggle */}
-      <div className="shrink-0 border-t border-border p-3">
+      {/* Footer account preview & collapse toggle */}
+      <div className="shrink-0 space-y-2 border-t border-border p-3">
         {!collapsed ? (
-          <div className="mb-2.5 rounded-lg border border-border bg-background px-3 py-2.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-forest">
+          <div className="rounded-lg border border-border bg-background p-2.5">
+            <Link
+              href="/account"
+              aria-current={pathname === "/account" ? "page" : undefined}
+              className="flex items-center gap-2.5 rounded-md p-1 transition-colors hover:bg-surface"
+            >
               <span
-                className="h-2 w-2 shrink-0 rounded-full bg-emerald"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-light-green text-[11px] font-semibold text-forest"
                 aria-hidden="true"
-              />
-              <span>{SITE_CONFIG.phase.statusBadge}</span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-foreground/65">
-              UI shell active. Datasets and backend services not yet connected.
-            </p>
+              >
+                {MOCK_CURRENT_USER.initials}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-forest">
+                  {MOCK_CURRENT_USER.displayName}
+                </p>
+                <div className="mt-0.5 flex items-center gap-1.5">
+                  <RoleBadge
+                    role={MOCK_CURRENT_USER.roles[0] ?? "viewer"}
+                    className="px-1.5 py-0 text-[10px]"
+                  />
+                  <span className="font-mono text-[9px] text-foreground/55">
+                    MOCK
+                  </span>
+                </div>
+              </div>
+            </Link>
+            <Link
+              href="/login"
+              className="mt-2 flex items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-[11px] font-medium text-forest transition-colors hover:bg-light-green/50"
+            >
+              <LogIn className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              Login Page Preview
+            </Link>
           </div>
-        ) : null}
+        ) : (
+          <Link
+            href="/account"
+            title={`${MOCK_CURRENT_USER.displayName} (Mock)`}
+            aria-label="Account profile preview"
+            aria-current={pathname === "/account" ? "page" : undefined}
+            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-primary/25 bg-light-green text-xs font-semibold text-forest transition-colors hover:border-primary/50"
+          >
+            {MOCK_CURRENT_USER.initials}
+          </Link>
+        )}
         <button
           type="button"
           onClick={onToggleCollapse}
