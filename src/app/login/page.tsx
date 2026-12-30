@@ -51,7 +51,7 @@ export default function LoginPage() {
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Return to platform
           </Link>
-          <span aria-hidden="true" className="text-border">
+          <span aria-hidden="true" className="hidden text-border sm:inline">
             |
           </span>
           <Link href="/account" className="hover:text-forest">

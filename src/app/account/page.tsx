@@ -106,7 +106,7 @@ export default function AccountPage() {
       {/* Role taxonomy reference preview */}
       <SectionCard
         title="Platform Role Taxonomy (Preview Reference)"
-        description="Illustrative badge states for planned viewer, researcher, curator, and admin roles."
+        description="Illustrative badge states. Per Phase 4.6 decision D8, the mock viewer role will be removed during live auth integration, leaving researcher, curator, and admin (anonymous visitors retain public read-only access)."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {ALL_ROLES.map((role) => (
