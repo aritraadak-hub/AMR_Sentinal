@@ -1,0 +1,101 @@
+table_name,column_name,data_type,udt_name,is_nullable,is_generated
+antibiotics,id,uuid,uuid,NO,NEVER
+antibiotics,code,text,text,NO,NEVER
+antibiotics,name,text,text,NO,NEVER
+antibiotics,antibiotic_class,text,text,YES,NEVER
+antibiotics,subclass,text,text,YES,NEVER
+antibiotics,atc_code,text,text,YES,NEVER
+antibiotics,aware_category,text,text,YES,NEVER
+antibiotics,who_essential,boolean,bool,YES,NEVER
+antibiotics,description,text,text,YES,NEVER
+antibiotics,is_published,boolean,bool,NO,NEVER
+antibiotics,created_at,timestamp with time zone,timestamptz,NO,NEVER
+antibiotics,updated_at,timestamp with time zone,timestamptz,NO,NEVER
+countries,id,uuid,uuid,NO,NEVER
+countries,iso3_code,text,text,NO,NEVER
+countries,iso2_code,text,text,YES,NEVER
+countries,numeric_code,text,text,YES,NEVER
+countries,name,text,text,NO,NEVER
+countries,official_name,text,text,YES,NEVER
+countries,region_id,uuid,uuid,YES,NEVER
+countries,is_published,boolean,bool,NO,NEVER
+countries,created_at,timestamp with time zone,timestamptz,NO,NEVER
+countries,updated_at,timestamp with time zone,timestamptz,NO,NEVER
+data_sources,id,uuid,uuid,NO,NEVER
+data_sources,code,text,text,NO,NEVER
+data_sources,name,text,text,NO,NEVER
+data_sources,acronym,text,text,YES,NEVER
+data_sources,source_type,text,text,NO,NEVER
+data_sources,official_url,text,text,YES,NEVER
+data_sources,license_name,text,text,YES,NEVER
+data_sources,license_url,text,text,YES,NEVER
+data_sources,citation_template,text,text,YES,NEVER
+data_sources,description,text,text,YES,NEVER
+data_sources,is_published,boolean,bool,NO,NEVER
+data_sources,created_at,timestamp with time zone,timestamptz,NO,NEVER
+data_sources,updated_at,timestamp with time zone,timestamptz,NO,NEVER
+datasets,id,uuid,uuid,NO,NEVER
+datasets,data_source_id,uuid,uuid,NO,NEVER
+datasets,slug,text,text,NO,NEVER
+datasets,title,text,text,NO,NEVER
+datasets,version,text,text,NO,NEVER
+datasets,description,text,text,YES,NEVER
+datasets,source_url,text,text,YES,NEVER
+datasets,license_name,text,text,YES,NEVER
+datasets,citation_text,text,text,YES,NEVER
+datasets,coverage_start_year,smallint,int2,YES,NEVER
+datasets,coverage_end_year,smallint,int2,YES,NEVER
+datasets,status,text,text,NO,NEVER
+datasets,validation_status,text,text,NO,NEVER
+datasets,validation_notes,text,text,YES,NEVER
+datasets,checksum_sha256,text,text,YES,NEVER
+datasets,record_count,integer,int4,YES,NEVER
+datasets,ingested_at,timestamp with time zone,timestamptz,YES,NEVER
+datasets,published_at,timestamp with time zone,timestamptz,YES,NEVER
+datasets,is_published,boolean,bool,NO,NEVER
+datasets,metadata,jsonb,jsonb,NO,NEVER
+datasets,created_at,timestamp with time zone,timestamptz,NO,NEVER
+datasets,updated_at,timestamp with time zone,timestamptz,NO,NEVER
+organisms,id,uuid,uuid,NO,NEVER
+organisms,code,text,text,NO,NEVER
+organisms,scientific_name,text,text,NO,NEVER
+organisms,common_name,text,text,YES,NEVER
+organisms,taxonomic_rank,text,text,NO,NEVER
+organisms,gram_status,text,text,YES,NEVER
+organisms,ncbi_taxon_id,integer,int4,YES,NEVER
+organisms,who_priority_tier,text,text,YES,NEVER
+organisms,description,text,text,YES,NEVER
+organisms,is_published,boolean,bool,NO,NEVER
+organisms,created_at,timestamp with time zone,timestamptz,NO,NEVER
+organisms,updated_at,timestamp with time zone,timestamptz,NO,NEVER
+regions,id,uuid,uuid,NO,NEVER
+regions,code,text,text,NO,NEVER
+regions,name,text,text,NO,NEVER
+regions,scheme,text,text,NO,NEVER
+regions,parent_region_id,uuid,uuid,YES,NEVER
+regions,description,text,text,YES,NEVER
+regions,is_published,boolean,bool,NO,NEVER
+regions,created_at,timestamp with time zone,timestamptz,NO,NEVER
+regions,updated_at,timestamp with time zone,timestamptz,NO,NEVER
+resistance_observations,id,uuid,uuid,NO,NEVER
+resistance_observations,dataset_id,uuid,uuid,NO,NEVER
+resistance_observations,country_id,uuid,uuid,NO,NEVER
+resistance_observations,organism_id,uuid,uuid,NO,NEVER
+resistance_observations,antibiotic_id,uuid,uuid,NO,NEVER
+resistance_observations,surveillance_year,smallint,int2,NO,NEVER
+resistance_observations,specimen_category,text,text,YES,NEVER
+resistance_observations,care_setting,text,text,YES,NEVER
+resistance_observations,age_group,text,text,YES,NEVER
+resistance_observations,number_tested,integer,int4,YES,NEVER
+resistance_observations,number_resistant,integer,int4,YES,NEVER
+resistance_observations,number_intermediate,integer,int4,YES,NEVER
+resistance_observations,number_susceptible,integer,int4,YES,NEVER
+resistance_observations,reported_resistance_pct,numeric,numeric,YES,NEVER
+resistance_observations,resistance_percentage,numeric,numeric,YES,ALWAYS
+resistance_observations,breakpoint_standard,text,text,YES,NEVER
+resistance_observations,breakpoint_version,text,text,YES,NEVER
+resistance_observations,data_quality_status,text,text,NO,NEVER
+resistance_observations,quality_flags,ARRAY,_text,NO,NEVER
+resistance_observations,source_row_ref,text,text,YES,NEVER
+resistance_observations,provenance_notes,text,text,YES,NEVER
+resistance_observations,metadata,jsonb,jsonb,NO,NEVER
