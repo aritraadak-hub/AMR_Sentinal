@@ -1,0 +1,6 @@
+source_table_ref,reported_measure_type,row_count,suppressed_pct_nulls,small_n_lt_30
+Table 3.7,susceptible,65,1,2
+Table 4.1,intermediate,4,0,0
+Table 4.1,susceptible,32,0,0
+Table 5.1,susceptible,21,4,4
+Table 5.2,susceptible,42,21,25
