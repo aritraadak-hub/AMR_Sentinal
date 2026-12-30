@@ -186,26 +186,42 @@ export function aggregateByRegion(
 export function aggregateTrendByOrganism(
   rows: SurveillanceRecord[]
 ): TrendSeries[] {
-  const years = Array.from(new Set(rows.map((r) => r.year))).sort(
-    (a, b) => a - b
-  );
+  if (rows.length === 0) return [];
+
+  const presentYears = rows.map((r) => r.year);
+  const minYear = Math.min(...presentYears);
+  const maxYear = Math.max(...presentYears);
+
+  // Include every contiguous integer year so missing years emit explicit null gaps
+  // and trend lines NEVER bridge across missing years.
+  const years: number[] = [];
+  for (let y = minYear; y <= maxYear; y++) {
+    years.push(y);
+  }
+
   const organisms = Array.from(new Set(rows.map((r) => r.organism))).sort();
 
   return organisms.map((org, index) => {
-    const points: TrendSeriesPoint[] = [];
-
-    for (const year of years) {
+    const points: TrendSeriesPoint[] = years.map((year) => {
       const subset = rows.filter((r) => r.organism === org && r.year === year);
-      if (subset.length === 0) continue;
+      if (subset.length === 0) {
+        return {
+          year,
+          pct: null,
+          astCount: 0,
+          resistantCount: 0,
+          observationCount: 0,
+        };
+      }
       const summary = computeWeightedSummary(subset);
-      points.push({
+      return {
         year,
         pct: summary.weightedPct,
         astCount: summary.astCount,
         resistantCount: summary.resistantCount,
         observationCount: summary.observationCount,
-      });
-    }
+      };
+    });
 
     return {
       id: org,

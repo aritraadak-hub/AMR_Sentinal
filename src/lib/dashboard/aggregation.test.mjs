@@ -164,6 +164,24 @@ describe("Phase 5.2 Scientific Dashboard Aggregation", () => {
     assert.equal(trends[0].points[0].pct, 40.0);
   });
 
+  it("emits explicit null gaps across missing years so lines never bridge", () => {
+    const gappedRows = [
+      { ...SAMPLE_ROWS[0], id: "G-1", year: 2020, organism: "Org Gap", testedCount: 100, resistantCount: 20 },
+      { ...SAMPLE_ROWS[0], id: "G-2", year: 2023, organism: "Org Gap", testedCount: 100, resistantCount: 50 },
+    ];
+    const trends = aggregateTrendByOrganism(gappedRows);
+    assert.equal(trends.length, 1);
+    assert.deepEqual(
+      trends[0].points.map((p) => ({ year: p.year, pct: p.pct })),
+      [
+        { year: 2020, pct: 20.0 },
+        { year: 2021, pct: null },
+        { year: 2022, pct: null },
+        { year: 2023, pct: 50.0 },
+      ]
+    );
+  });
+
   it("resets filters and prevents stale hidden legend series", () => {
     const reset = resetDashboardFilters(2020, 2024);
     assert.deepEqual(reset, {

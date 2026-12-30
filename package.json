@@ -17,7 +17,7 @@
     "data:test-pilot-2023": "node --test scripts/data/extract_pilot_2023.test.mjs",
     "data:import-pilot-dryrun": "node scripts/data/import_pilot_2023.mjs",
     "data:test-import-045": "node --test scripts/data/import_pilot_2023.test.mjs",
-    "test:dashboard": "node --test src/lib/dashboard/aggregation.test.mjs"
+    "test:dashboard": "node --test src/lib/dashboard/aggregation.test.mjs src/lib/dashboard/adapter.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

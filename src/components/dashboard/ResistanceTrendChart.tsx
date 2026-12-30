@@ -81,21 +81,34 @@ export function ResistanceTrendChart({
     return PAD_TOP + PLOT_H - (clamped / 100) * PLOT_H;
   }
 
-  /** Split continuous runs so null (zero-denominator) points create a gap. */
+  /**
+   * Split continuous runs so BOTH null (zero-denominator) points AND
+   * non-consecutive missing years break the SVG line cleanly.
+   */
   function buildPathSegments(points: TrendSeries["points"]): string[] {
+    const sorted = [...points].sort((a, b) => a.year - b.year);
     const segments: string[] = [];
     let current: string[] = [];
+    let prevYear: number | null = null;
 
-    for (const pt of points) {
+    for (const pt of sorted) {
       if (pt.pct === null) {
         if (current.length > 1) {
           segments.push(current.join(" "));
         }
         current = [];
+        prevYear = null;
         continue;
+      }
+      if (prevYear !== null && pt.year - prevYear > 1) {
+        if (current.length > 1) {
+          segments.push(current.join(" "));
+        }
+        current = [];
       }
       const cmd = current.length === 0 ? "M" : "L";
       current.push(`${cmd} ${getX(pt.year).toFixed(1)} ${getY(pt.pct).toFixed(1)}`);
+      prevYear = pt.year;
     }
 
     if (current.length > 1) {
