@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 5.5 — Dashboard Filters & Visualization Refinement Complete (`13/13` Unit Tests, `9/9` Prod Browser Checks Passed)**
+Current Phase: **Phase 5.6 — Scientific Dashboard QA & Closure Complete (Phases 5.1–5.6 Closed; `13/13` Tests, `17/17` Prod Checks Passed)**
 
 ## Phase Overview
 
@@ -35,7 +35,8 @@ Current Phase: **Phase 5.5 — Dashboard Filters & Visualization Refinement Comp
 | Phase 5.2 (Validation) | Scientific Dashboard Validation & Refinement | Complete — weighted math, AST vs isolates, null zero-denom, stale readout & legend fixes ([report](PHASE_05_02_SCIENTIFIC_VALIDATION.md)) |
 | Phase 5.3 (Readiness) | Scientific Data Integration Readiness | Complete — DB-to-dashboard adapter, missing-year gap fix, pilot field matrix ([report](PHASE_05_03_DATA_INTEGRATION_READINESS.md)) |
 | Phase 5.4 (Modes) | Scientific Measurement Mode Selector (R/S/I/NS) | Complete — strict isolation, empty NS mode, small-`n` & gap badges ([report](PHASE_05_04_MEASUREMENT_MODES.md)) |
-| Phase 5.5 (Filters) | Dashboard Filters & Visualization Refinement | Complete — mode-scoped option counts, active removable chips, mode-preserving reset, **`13/13` tests + `9/9` prod checks passed** ([report](PHASE_05_05_DASHBOARD_FILTERS.md)) |
+| Phase 5.5 (Filters) | Dashboard Filters & Visualization Refinement | Complete — mode-scoped option counts, active removable chips, mode-preserving reset ([report](PHASE_05_05_DASHBOARD_FILTERS.md)) |
+| Phase 5.6 (Closure) | Scientific Dashboard QA & Closure | **CLOSED** — `13/13` tests, **`17/17` prod checks**, `0` defects, `0` console errors ([report](PHASE_05_06_DASHBOARD_CLOSURE.md)) |
 | Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
