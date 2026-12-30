@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 4.5 — Auth Schema Documentation Complete (Awaiting Decision Sign-Off D1–D8)**
+Current Phase: **Phase 4.6 — Authentication Decision Sign-Off Complete (D1–D8 Approved; Ready to Draft Migration `0006`)**
 
 ## Phase Overview
 
@@ -23,8 +23,9 @@ Current Phase: **Phase 4.5 — Auth Schema Documentation Complete (Awaiting Deci
 | Phase 4.2 (Auth UI) | Authentication & Curation UI Foundation | Complete — presentation-only mock preview ([report](PHASE_04_02_AUTH_UI_REPORT.md)) |
 | Phase 4.3 (UI QA) | Authentication & Curation UI Visual QA | Complete — code audit + 7 a11y/layout fixes; automated browser QA blocked by Chrome `DevToolsActivePort` ENOENT ([report](PHASE_04_03_UI_QA_REPORT.md)) |
 | Phase 4.4 (Auth Arch) | Live Auth Infrastructure & RBAC Planning | Complete — planning only ([report](PHASE_04_04_AUTH_ARCHITECTURE_REPORT.md)) |
-| Phase 4.5 (Auth Schema) | Authentication Schema Documentation | Complete — documentation only ([report](PHASE_04_05_AUTH_SCHEMA_REVIEW.md); 13 verification checks & D1–D8 decisions documented) |
-| Phase 4 (Live Auth) | Live Authentication, RBAC & Migration `0006` Implementation | Not started — awaiting D1–D8 sign-off |
+| Phase 4.5 (Auth Schema) | Authentication Schema Documentation | Complete — documentation only ([report](PHASE_04_05_AUTH_SCHEMA_REVIEW.md)) |
+| Phase 4.6 (Sign-Off) | Authentication Decision Sign-Off (D1–D8) | Complete — all 8 decisions approved ([report](PHASE_04_06_DECISION_SIGNOFF.md)) |
+| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — ready to draft Migration `0006` upon approval |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
