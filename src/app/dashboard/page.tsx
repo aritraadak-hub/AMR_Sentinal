@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 export const metadata: Metadata = {
   title: "Global Dashboard (Synthetic Demo)",
   description:
-    "Presentation-only scientific dashboard foundation for AMR Sentinel using clearly labelled synthetic demonstration data.",
+    "Presentation-only scientific dashboard foundation supporting strictly isolated R, S, I, and NS measurement modes using synthetic demo data.",
 };
 
 export default function DashboardPage() {
@@ -17,7 +17,7 @@ export default function DashboardPage() {
         eyebrow="Surveillance"
         badge="Synthetic Demo Preview"
         title="Global Dashboard"
-        description="Interactive scientific dashboard foundation featuring summary indicators, organism and antibiotic distributions, regional filtering, and longitudinal resistance trends."
+        description="Interactive scientific dashboard foundation supporting isolated Resistant (R), Susceptible (S), Intermediate (I), and Non-susceptible (NS) measurement modes."
         actions={
           <Link
             href="/datasets"

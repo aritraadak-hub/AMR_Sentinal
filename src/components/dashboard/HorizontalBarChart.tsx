@@ -6,18 +6,18 @@ interface HorizontalBarChartProps {
   items: CategoryAggregate[];
   barColorClass?: string;
   caption: string;
-  unitLabel?: string;
+  unitLabel: string;
 }
 
 /**
- * Accessible horizontal bar chart for organism and antibiotic distributions.
- * Renders "—" (never 0.0%) whenever denominator AST count is zero.
+ * Accessible horizontal bar chart supporting R, S, I, and NS modes.
+ * Renders "—" (never 0.0%) for zero/missing denominators and flags small n (< 30).
  */
 export function HorizontalBarChart({
   items,
   barColorClass = "bg-primary",
   caption,
-  unitLabel = "% R (demo)",
+  unitLabel,
 }: HorizontalBarChartProps) {
   return (
     <figure className="space-y-4">
@@ -31,7 +31,17 @@ export function HorizontalBarChart({
           return (
             <li key={item.label} className="space-y-1.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                <span className="font-medium text-forest">{item.label}</span>
+                <span className="inline-flex flex-wrap items-center gap-1.5 font-medium text-forest">
+                  <span>{item.label}</span>
+                  {item.smallSampleRows > 0 ? (
+                    <span
+                      className="rounded border border-amber-300 bg-amber-50 px-1 py-0.5 font-sans text-[10px] font-medium text-amber-900"
+                      title={`Contains ${item.smallSampleRows} row(s) with denominator n < 30`}
+                    >
+                      n&lt;30
+                    </span>
+                  ) : null}
+                </span>
                 <span className="font-mono text-foreground/80 tabular-nums">
                   {hasValue ? (
                     <>
@@ -39,13 +49,13 @@ export function HorizontalBarChart({
                         {item.weightedPct?.toFixed(1)}%
                       </strong>{" "}
                       <span className="text-[11px] text-foreground/55">
-                        {unitLabel} · {item.resistantCount.toLocaleString()}/
+                        {unitLabel} · {item.numeratorCount.toLocaleString()}/
                         {item.astCount.toLocaleString()} ASTs
                       </span>
                     </>
                   ) : (
                     <span className="text-foreground/60">
-                      — (zero denominator)
+                      — (zero/missing denominator)
                     </span>
                   )}
                 </span>
@@ -55,16 +65,18 @@ export function HorizontalBarChart({
                 role="progressbar"
                 aria-label={
                   hasValue
-                    ? `${item.label}: ${item.weightedPct?.toFixed(1)}%`
+                    ? `${item.label}: ${item.weightedPct?.toFixed(1)}% ${unitLabel}`
                     : `${item.label}: unavailable`
                 }
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={hasValue ? (item.weightedPct ?? undefined) : undefined}
+                aria-valuenow={
+                  hasValue ? (item.weightedPct ?? undefined) : undefined
+                }
                 aria-valuetext={
                   hasValue
-                    ? `${item.weightedPct?.toFixed(1)}% (${item.resistantCount} of ${item.astCount} ASTs)`
-                    : "Unavailable (zero denominator)"
+                    ? `${item.weightedPct?.toFixed(1)}% ${unitLabel} (${item.numeratorCount} of ${item.astCount} ASTs)`
+                    : "Unavailable (zero or missing denominator)"
                 }
               >
                 {hasValue ? (

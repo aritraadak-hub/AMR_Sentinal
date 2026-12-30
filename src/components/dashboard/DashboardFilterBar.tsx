@@ -1,12 +1,15 @@
 "use client";
 
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { MeasurementModeSelector } from "@/components/dashboard/MeasurementModeSelector";
 import {
   DEMO_ANTIBIOTICS,
   DEMO_ORGANISMS,
   DEMO_REGIONS,
   DEMO_YEARS,
+  MEASURE_MODE_META,
   type DashboardFilters,
+  type MeasureType,
 } from "@/lib/mock/dashboard-demo";
 import { cn } from "@/lib/cn";
 
@@ -15,11 +18,13 @@ export type DashboardPreviewMode = "demo" | "loading" | "empty" | "error";
 interface DashboardFilterBarProps {
   filters: DashboardFilters;
   onChange: (next: DashboardFilters) => void;
+  onMeasureTypeChange: (next: MeasureType) => void;
+  modeCounts: Record<MeasureType, number>;
   onReset: () => void;
   previewMode: DashboardPreviewMode;
   onPreviewModeChange: (mode: DashboardPreviewMode) => void;
   matchCount: number;
-  totalCount: number;
+  modeTotalCount: number;
 }
 
 const PREVIEW_MODES: Array<{ id: DashboardPreviewMode; label: string }> = [
@@ -32,14 +37,16 @@ const PREVIEW_MODES: Array<{ id: DashboardPreviewMode; label: string }> = [
 export function DashboardFilterBar({
   filters,
   onChange,
+  onMeasureTypeChange,
+  modeCounts,
   onReset,
   previewMode,
   onPreviewModeChange,
   matchCount,
-  totalCount,
+  modeTotalCount,
 }: DashboardFilterBarProps) {
   const minYear = DEMO_YEARS[0];
-  const maxYear = DEMO_YEARS[DEMO_YEARS.length - 1];
+  const maxYear = DEMO_YEARS[4];
   const hasActiveFilters = Boolean(
     filters.region ||
       filters.organism ||
@@ -47,12 +54,19 @@ export function DashboardFilterBar({
       filters.yearStart !== minYear ||
       filters.yearEnd !== maxYear
   );
+  const modeMeta = MEASURE_MODE_META[filters.measureType];
 
   return (
     <section
-      aria-label="Dashboard filters and preview controls"
+      aria-label="Dashboard filters and measurement mode"
       className="space-y-4 rounded-xl border border-border bg-surface p-4 shadow-[0_1px_2px_0_rgba(20,83,45,0.04)]"
     >
+      <MeasurementModeSelector
+        value={filters.measureType}
+        onChange={onMeasureTypeChange}
+        counts={modeCounts}
+      />
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <label
@@ -229,7 +243,7 @@ export function DashboardFilterBar({
           ) : null}
           <p className="text-xs text-foreground/65 tabular-nums" role="status">
             {previewMode === "demo"
-              ? `Showing ${matchCount} of ${totalCount} synthetic demo records`
+              ? `Showing ${matchCount} of ${modeTotalCount} synthetic ${modeMeta.shortCode} records`
               : `Previewing ${previewMode} state`}
           </p>
         </div>

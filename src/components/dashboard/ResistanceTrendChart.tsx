@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { TrendSeries } from "@/lib/dashboard/aggregation";
+import type { MeasureType, TrendSeries } from "@/lib/dashboard/aggregation";
+import { MEASURE_MODE_META } from "@/lib/dashboard/aggregation";
 import { cn } from "@/lib/cn";
 
 interface ResistanceTrendChartProps {
+  measureType: MeasureType;
   series: TrendSeries[];
   hiddenSeriesIds: string[];
   onToggleSeries: (id: string) => void;
@@ -14,10 +16,12 @@ interface ResistanceTrendChartProps {
 interface ActivePointState {
   seriesId: string;
   seriesLabel: string;
+  measureType: MeasureType;
   year: number;
   pct: number;
   astCount: number;
-  resistantCount: number;
+  numeratorCount: number;
+  smallSampleRows: number;
   color: string;
 }
 
@@ -32,28 +36,27 @@ const PLOT_H = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
 const Y_TICKS = [0, 25, 50, 75, 100];
 
 /**
- * Zero-dependency, responsive SVG multi-series resistance trend chart.
- * - Derives valid active point dynamically so stale tooltips NEVER persist
- *   across filter changes or hidden legend toggles.
- * - Breaks SVG path cleanly when a point has `pct === null` (zero denominator).
- * - Uses controlled `hiddenSeriesIds` so Reset clears legend state cleanly.
+ * Zero-dependency, responsive SVG multi-series trend chart for isolated
+ * R, S, I, and NS measurement modes.
  */
 export function ResistanceTrendChart({
+  measureType,
   series,
   hiddenSeriesIds,
   onToggleSeries,
   caption,
 }: ResistanceTrendChartProps) {
   const [activePoint, setActivePoint] = useState<ActivePointState | null>(null);
+  const modeMeta = MEASURE_MODE_META[measureType];
 
   const visibleSeries = series.filter((s) => !hiddenSeriesIds.includes(s.id));
   const years = Array.from(
     new Set(series.flatMap((s) => s.points.map((p) => p.year)))
   ).sort((a, b) => a - b);
 
-  // Guard against stale tooltips/readouts whenever filters or legend change
+  // Instant stale-readout guard across measure mode, filter, or legend changes
   const validatedActivePoint: ActivePointState | null = (() => {
-    if (!activePoint) return null;
+    if (!activePoint || activePoint.measureType !== measureType) return null;
     const matchedSeries = visibleSeries.find(
       (item) => item.id === activePoint.seriesId
     );
@@ -81,10 +84,6 @@ export function ResistanceTrendChart({
     return PAD_TOP + PLOT_H - (clamped / 100) * PLOT_H;
   }
 
-  /**
-   * Split continuous runs so BOTH null (zero-denominator) points AND
-   * non-consecutive missing years break the SVG line cleanly.
-   */
   function buildPathSegments(points: TrendSeries["points"]): string[] {
     const sorted = [...points].sort((a, b) => a.year - b.year);
     const segments: string[] = [];
@@ -93,17 +92,13 @@ export function ResistanceTrendChart({
 
     for (const pt of sorted) {
       if (pt.pct === null) {
-        if (current.length > 1) {
-          segments.push(current.join(" "));
-        }
+        if (current.length > 1) segments.push(current.join(" "));
         current = [];
         prevYear = null;
         continue;
       }
       if (prevYear !== null && pt.year - prevYear > 1) {
-        if (current.length > 1) {
-          segments.push(current.join(" "));
-        }
+        if (current.length > 1) segments.push(current.join(" "));
         current = [];
       }
       const cmd = current.length === 0 ? "M" : "L";
@@ -111,21 +106,17 @@ export function ResistanceTrendChart({
       prevYear = pt.year;
     }
 
-    if (current.length > 1) {
-      segments.push(current.join(" "));
-    }
-
+    if (current.length > 1) segments.push(current.join(" "));
     return segments;
   }
 
   return (
     <figure className="relative space-y-4">
-      {/* Series legend toggles */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           className="flex flex-wrap items-center gap-2"
           role="group"
-          aria-label="Toggle trend series visibility"
+          aria-label={`Toggle ${modeMeta.label} trend series visibility`}
         >
           {series.map((item) => {
             const isHidden = hiddenSeriesIds.includes(item.id);
@@ -159,7 +150,6 @@ export function ResistanceTrendChart({
           })}
         </div>
 
-        {/* Accessible live readout strip (zero stale values across filter changes) */}
         <div
           className="min-h-[26px] text-xs text-foreground/75 tabular-nums"
           role="status"
@@ -177,22 +167,26 @@ export function ResistanceTrendChart({
               </span>
               <span>· {validatedActivePoint.year}</span>
               <span className="font-mono font-semibold text-forest">
-                {validatedActivePoint.pct.toFixed(1)}%
+                {validatedActivePoint.pct.toFixed(1)}% {modeMeta.shortCode}
               </span>
               <span className="text-foreground/60">
-                ({validatedActivePoint.resistantCount.toLocaleString()}/
+                ({validatedActivePoint.numeratorCount.toLocaleString()}/
                 {validatedActivePoint.astCount.toLocaleString()} ASTs)
               </span>
+              {validatedActivePoint.smallSampleRows > 0 ? (
+                <span className="rounded border border-amber-300 bg-amber-50 px-1 py-0.5 font-sans text-[10px] font-medium text-amber-900">
+                  n&lt;30
+                </span>
+              ) : null}
             </span>
           ) : (
             <span className="text-foreground/55">
-              Hover or focus a data point to inspect values
+              Hover or focus a {modeMeta.shortCode} point to inspect values
             </span>
           )}
         </div>
       </div>
 
-      {/* Responsive SVG canvas */}
       <div className="w-full overflow-x-auto rounded-lg border border-border bg-background/35 p-2 sm:p-3">
         <svg
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
@@ -200,7 +194,6 @@ export function ResistanceTrendChart({
           aria-label={caption}
           className="h-auto w-full min-w-[520px]"
         >
-          {/* Horizontal gridlines & Y axis labels */}
           {Y_TICKS.map((tick) => {
             const y = getY(tick);
             return (
@@ -229,27 +222,22 @@ export function ResistanceTrendChart({
             );
           })}
 
-          {/* X axis labels */}
-          {years.map((year) => {
-            const x = getX(year);
-            return (
-              <text
-                key={year}
-                x={x}
-                y={CHART_HEIGHT - 14}
-                textAnchor="middle"
-                fontSize="11"
-                fontWeight="500"
-                fill="#17352A"
-                opacity="0.8"
-                className="tabular-nums"
-              >
-                {year}
-              </text>
-            );
-          })}
+          {years.map((year) => (
+            <text
+              key={year}
+              x={getX(year)}
+              y={CHART_HEIGHT - 14}
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="500"
+              fill="#17352A"
+              opacity="0.8"
+              className="tabular-nums"
+            >
+              {year}
+            </text>
+          ))}
 
-          {/* Y axis baseline */}
           <line
             x1={PAD_LEFT}
             x2={PAD_LEFT}
@@ -259,10 +247,8 @@ export function ResistanceTrendChart({
             strokeWidth="1.25"
           />
 
-          {/* Trend line segments & interactive nodes (skipping null gaps) */}
           {visibleSeries.map((item) => {
             const segments = buildPathSegments(item.points);
-
             return (
               <g key={item.id}>
                 {segments.map((d, segIdx) => (
@@ -298,16 +284,20 @@ export function ResistanceTrendChart({
                       role="button"
                       aria-label={`${item.label}, ${pt.year}: ${pctValue.toFixed(
                         1
-                      )}% (${pt.resistantCount} of ${pt.astCount} ASTs)`}
+                      )}% ${modeMeta.shortCode} (${pt.numeratorCount} of ${pt.astCount} ASTs${
+                        pt.smallSampleRows > 0 ? ", small sample n < 30" : ""
+                      })`}
                       className="cursor-pointer outline-none focus:stroke-forest"
                       onMouseEnter={() =>
                         setActivePoint({
                           seriesId: item.id,
                           seriesLabel: item.label,
+                          measureType,
                           year: pt.year,
                           pct: pctValue,
                           astCount: pt.astCount,
-                          resistantCount: pt.resistantCount,
+                          numeratorCount: pt.numeratorCount,
+                          smallSampleRows: pt.smallSampleRows,
                           color: item.color,
                         })
                       }
@@ -315,10 +305,12 @@ export function ResistanceTrendChart({
                         setActivePoint({
                           seriesId: item.id,
                           seriesLabel: item.label,
+                          measureType,
                           year: pt.year,
                           pct: pctValue,
                           astCount: pt.astCount,
-                          resistantCount: pt.resistantCount,
+                          numeratorCount: pt.numeratorCount,
+                          smallSampleRows: pt.smallSampleRows,
                           color: item.color,
                         })
                       }
@@ -337,13 +329,12 @@ export function ResistanceTrendChart({
         {caption}
       </figcaption>
 
-      {/* Screen-reader tabular fallback (contained to prevent viewport overflow) */}
       <div className="sr-only overflow-hidden">
         <table>
           <caption>{caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Series</th>
+              <th scope="col">Series ({modeMeta.shortLabel})</th>
               {years.map((y) => (
                 <th key={y} scope="col">
                   {y}
@@ -359,7 +350,9 @@ export function ResistanceTrendChart({
                   const pt = item.points.find((p) => p.year === y);
                   return (
                     <td key={y}>
-                      {pt && pt.pct !== null ? `${pt.pct.toFixed(1)}%` : "—"}
+                      {pt && pt.pct !== null
+                        ? `${pt.pct.toFixed(1)}% ${modeMeta.shortCode}`
+                        : "—"}
                     </td>
                   );
                 })}
