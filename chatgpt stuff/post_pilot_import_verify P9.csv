@@ -1,0 +1,6 @@
+constraint_name,status,definition
+obs_measure_polarity_isolation,ACTIVE_VALIDATED,CHECK (((reported_measure_type IS NULL) OR (reported_measure_type = 'resistant'::text) OR ((number_resistant IS NULL) AND (reported_resistance_pct IS NULL))))
+obs_publication_gate,ACTIVE_VALIDATED,CHECK (((is_published = false) OR ((publication_eligible = true) AND (data_quality_status = 'verified'::text) AND (reported_measure_type IS NOT NULL))))
+obs_reported_measure_type_check,ACTIVE_VALIDATED,"CHECK (((reported_measure_type IS NULL) OR (reported_measure_type = ANY (ARRAY['resistant'::text, 'susceptible'::text, 'intermediate'::text, 'non_susceptible'::text]))))"
+obs_reported_numerator_lte_tested,ACTIVE_VALIDATED,CHECK (((number_tested IS NULL) OR (reported_numerator IS NULL) OR (reported_numerator <= number_tested)))
+obs_year_or_period_required,ACTIVE_VALIDATED,CHECK (((surveillance_year IS NOT NULL) OR ((period_start_year IS NOT NULL) AND (period_end_year IS NOT NULL))))
