@@ -1,0 +1,8 @@
+table_name,rls_enabled
+antibiotics,true
+countries,true
+data_sources,true
+datasets,true
+organisms,true
+regions,true
+resistance_observations,true
