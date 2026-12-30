@@ -1,0 +1,22 @@
+code,name,antibiotic_class,subclass,atc_code,aware_category,who_essential,verification_status,verification_source,is_published,notes
+amikacin,Amikacin,Aminoglycoside,,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+ampicillin,Ampicillin,Beta-lactam,Aminopenicillin,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+azithromycin,Azithromycin,Macrolide,,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+cefepime,Cefepime,Cephalosporin,Fourth-generation cephalosporin,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+cefazolin,Cefazolin,Cephalosporin,First-generation cephalosporin,J01DB04,access,true,verified_who,"https://atcddd.fhi.no; https://list.essentialmeds.org",false,"WHOCC ATC J01DB04; WHO AWaRe 2023: Access; WHO EML (23rd ed.): Essential Medicine (surgical prophylaxis)."
+cefixime,Cefixime,Cephalosporin,Third-generation cephalosporin,J01DD08,watch,true,verified_who,"https://atcddd.fhi.no; https://list.essentialmeds.org",false,"WHOCC ATC J01DD08; WHO AWaRe 2023: Watch; WHO EML (23rd ed.): Essential Medicine."
+cefotaxime,Cefotaxime,Cephalosporin,Third-generation cephalosporin,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+ceftazidime,Ceftazidime,Cephalosporin,Third-generation cephalosporin,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+ceftriaxone,Ceftriaxone,Cephalosporin,Third-generation cephalosporin,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+chloramphenicol,Chloramphenicol,Amphenicol,,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+ciprofloxacin,Ciprofloxacin,Fluoroquinolone,Second-generation fluoroquinolone,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+colistin,Colistin,Polymyxin,Polymyxin E,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+ertapenem,Ertapenem,Carbapenem,,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+imipenem,Imipenem,Carbapenem,,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+levofloxacin,Levofloxacin,Fluoroquinolone,Third-generation fluoroquinolone,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+meropenem,Meropenem,Carbapenem,,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+minocycline,Minocycline,Tetracycline,Second-generation tetracycline,J01AA08,,,verified_who_route_dependent,"https://atcddd.fhi.no; https://list.essentialmeds.org",false,"WHOCC ATC J01AA08. WHO AWaRe 2023 is route-dependent: Watch (oral) / Reserve (IV); kept NULL because AST tables do not specify route. WHO eEML: oral formulation not listed as essential medicine."
+ofloxacin,Ofloxacin,Fluoroquinolone,Second-generation fluoroquinolone,J01MA01,watch,true,verified_who,"https://atcddd.fhi.no; https://list.essentialmeds.org",false,"WHOCC ATC J01MA01; WHO AWaRe 2023: Watch; WHO eEML lists ofloxacin specifically for ophthalmic (0.3%) and MDR-TB indications, not general systemic Gram-negative therapy."
+pefloxacin,Pefloxacin,Fluoroquinolone,Second-generation fluoroquinolone,J01MA03,watch,false,verified_who,"https://atcddd.fhi.no; https://list.essentialmeds.org",false,"WHOCC ATC J01MA03; WHO AWaRe 2023: Watch (listed for monitoring); not included on WHO EML (23rd ed.)."
+piperacillin-tazobactam,Piperacillin-tazobactam,Beta-lactam / Beta-lactamase inhibitor,Antipseudomonal penicillin combination,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.
+trimethoprim-sulfamethoxazole,Trimethoprim-sulfamethoxazole,Sulfonamide / Trimethoprim,Folate pathway inhibitor,,,,pending_external_verification,,false,ATC/AWaRe/EML left NULL pending authoritative verification.

@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 04.4 — Database Schema Enhancement & Source Re-Extraction Pilot**
+Current Phase: **Phase 04.5 — Database Preparation and Staged Pilot Import**
 
 ## Phase Overview
 
@@ -12,8 +12,9 @@ Current Phase: **Phase 04.4 — Database Schema Enhancement & Source Re-Extracti
 | Phase 3 | Database Foundation (Supabase PostgreSQL) | Complete ([report](PHASE_03_REPORT.md); migration 0004 manually executed in Supabase) |
 | Phase 04.2 | Data Cleaning & Standardization | Complete ([report](PHASE_04_02_REPORT.md)) |
 | Phase 04.3 | Scientific Data Validation | Complete ([report](PHASE_04_03_REPORT.md)) |
-| Phase 04.4 | Database Schema Enhancement & 2023 Pilot Re-Extraction | Complete ([report](PHASE_04_04_REPORT.md); Migration `0005` prepared, **not executed**; `164` pilot rows validated, `18` quarantined, all unpublished) |
-| Phase 04.5 / Import | Reference Enrichment & Staged Pilot Import | Not started (awaiting approval) |
+| Phase 04.4 | Database Schema Enhancement & 2023 Pilot Re-Extraction | Complete ([report](PHASE_04_04_REPORT.md)) |
+| Phase 04.5 | Database Preparation & Staged Pilot Import | Complete ([report](PHASE_04_05_REPORT.md); dry-run verified, staged SQL ready, **not executed** on live Supabase) |
+| Live Pilot Execution & Expansion | Manual Migration `0005` + Staged Import | Awaiting manual approval |
 | Phase 4 | Authentication & Role Management | Not started |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
