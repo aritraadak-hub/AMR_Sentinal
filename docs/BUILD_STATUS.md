@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 4.8 — UI Visual QA Closure Complete (Ready for M1 Migration `0006` Draft Approval)**
+Current Phase: **Phase 4.9 — Manual UI QA Checklist Prepared (Browser Execution Pending; Ready for M1 When Approved)**
 
 ## Phase Overview
 
@@ -27,6 +27,7 @@ Current Phase: **Phase 4.8 — UI Visual QA Closure Complete (Ready for M1 Migra
 | Phase 4.6 (Sign-Off) | Authentication Decision Sign-Off (D1–D8) | Complete — all 8 decisions approved ([report](PHASE_04_06_DECISION_SIGNOFF.md)) |
 | Phase 4.7 (Readiness) | Implementation Readiness Review | Complete — D1–D8 consistent; 5 safeguards & M1–M6 checklist ready ([report](PHASE_04_07_READINESS_REVIEW.md)) |
 | Phase 4.8 (QA Closure) | UI Visual QA Closure | Complete — 2 final polish fixes (`9/9` total); lint/typecheck/build passed; manual browser check deferred ([report](PHASE_04_08_UI_QA_CLOSURE.md)) |
+| Phase 4.9 (Manual QA) | Manual UI QA Preparation | Checklist ready — browser tests remain untested ([report](PHASE_04_09_MANUAL_UI_QA.md)) |
 | Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
