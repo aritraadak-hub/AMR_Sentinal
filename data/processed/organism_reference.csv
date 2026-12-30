@@ -1,0 +1,24 @@
+original_label,code,scientific_name,common_name,taxonomic_rank,gram_status,ncbi_taxon_id,who_priority_tier,is_phenotype_subset,raw_record_count,mapping_status,is_published,notes
+Acinetobacter,acinetobacter-spp,Acinetobacter spp.,Acinetobacter (genus),genus,gram_negative,,,false,46,standardized_genus,false,Genus-level label preserved separately from Acinetobacter baumannii.
+Acinetobacter baumannii,acinetobacter-baumannii,Acinetobacter baumannii,A. baumannii,species,gram_negative,,,false,721,exact_species,false,Standard species-level mapping.
+Citrobacter,citrobacter-spp,Citrobacter spp.,Citrobacter (genus),genus,gram_negative,,,false,236,standardized_genus,false,Genus-level label standardized to Citrobacter spp.
+Cons,cons,Coagulase-negative staphylococci,CoNS,group,gram_positive,,,false,469,standardized_group,false,Standardized from 'Cons' (coagulase-negative staphylococci group).
+Enterobacter,enterobacter-spp,Enterobacter spp.,Enterobacter (genus),genus,gram_negative,,,false,812,standardized_genus,false,Genus-level label standardized to Enterobacter spp.
+Enterococcus,enterococcus-spp,Enterococcus spp.,Enterococcus (genus),genus,gram_positive,,,false,146,standardized_genus,false,Genus-level label preserved separately from E. faecalis and E. faecium.
+Enterococcus faecalis,enterococcus-faecalis,Enterococcus faecalis,E. faecalis,species,gram_positive,,,false,519,exact_species,false,Standard species-level mapping.
+Enterococcus faecium,enterococcus-faecium,Enterococcus faecium,E. faecium,species,gram_positive,,,false,244,exact_species,false,Standard species-level mapping.
+Escherichia coli,escherichia-coli,Escherichia coli,E. coli,species,gram_negative,,,false,1183,exact_species,false,Standard species-level mapping.
+Klebsiella,klebsiella-spp,Klebsiella spp.,Klebsiella (genus),genus,gram_negative,,,false,48,standardized_genus,false,Genus-level label preserved separately from Klebsiella pneumoniae.
+Klebsiella pneumoniae,klebsiella-pneumoniae,Klebsiella pneumoniae,K. pneumoniae,species,gram_negative,,,false,606,exact_species,false,Standard species-level mapping.
+Mrsa,mrsa,Staphylococcus aureus (MRSA),MRSA,group,gram_positive,,,true,249,phenotype_subset,false,Methicillin-resistant S. aureus phenotype subset; do not double-count with overall S. aureus.
+Mssa,mssa,Staphylococcus aureus (MSSA),MSSA,group,gram_positive,,,true,261,phenotype_subset,false,Methicillin-susceptible S. aureus phenotype subset; do not double-count with overall S. aureus.
+Pseudomonas aeruginosa,pseudomonas-aeruginosa,Pseudomonas aeruginosa,P. aeruginosa,species,gram_negative,,,false,940,exact_species,false,Standard species-level mapping.
+Salmonella Paratyphi,salmonella-paratyphi,Salmonella enterica serovar Paratyphi,Salmonella Paratyphi,serovar,gram_negative,,,false,184,standardized_serovar,false,Serovar group label; raw notes may specify Paratyphi A/B.
+Salmonella spp.,salmonella-spp,Salmonella spp.,Salmonella (genus),genus,gram_negative,,,false,114,exact_genus,false,Genus-level label; raw notes sometimes specify Typhi/Paratyphi A strata.
+Salmonella Typhi,salmonella-typhi,Salmonella enterica serovar Typhi,Salmonella Typhi,serovar,gram_negative,,,false,338,standardized_serovar,false,Standardized serovar nomenclature for Salmonella Typhi.
+Shigella,shigella-spp,Shigella spp.,Shigella (genus),genus,gram_negative,,,false,137,merged_synonym,false,Merged with 'Shigella spp.' under canonical code 'shigella-spp'.
+Shigella spp.,shigella-spp,Shigella spp.,Shigella (genus),genus,gram_negative,,,false,10,exact_genus,false,Canonical genus-level label matching 'Shigella'.
+Staph,staphylococcus-spp,Staphylococcus spp.,Staphylococcus (genus),genus,gram_positive,,,false,252,ambiguous_genus,false,"Source label 'Staph' may aggregate S. aureus, MRSA, MSSA, and/or CoNS; verify source table before pooling."
+Staphylococcus aureus,staphylococcus-aureus,Staphylococcus aureus,S. aureus,species,gram_positive,,,false,807,exact_species,false,Standard species-level mapping.
+Vibrio,vibrio-spp,Vibrio spp.,Vibrio (genus),genus,gram_negative,,,false,10,standardized_genus,false,Genus-level label preserved separately from Vibrio cholerae.
+Vibrio cholerae,vibrio-cholerae,Vibrio cholerae,V. cholerae,species,gram_negative,,,false,55,exact_species,false,Standard species-level mapping.
