@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --amr-background: #F5FAF6;
+  --amr-primary: #15803D;
+  --amr-forest: #14532D;
+  --amr-emerald: #16A34A;
+  --amr-light-green: #DCFCE7;
+  --amr-white: #FFFFFF;
+  --amr-text: #17352A;
+  --amr-border: #D9E7DD;
+}
+
+@theme inline {
+  --color-background: var(--amr-background);
+  --color-surface: var(--amr-white);
+  --color-foreground: var(--amr-text);
+  --color-primary: var(--amr-primary);
+  --color-forest: var(--amr-forest);
+  --color-emerald: var(--amr-emerald);
+  --color-light-green: var(--amr-light-green);
+  --color-border: var(--amr-border);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+}
+
+html {
+  background-color: var(--amr-background);
+  color: var(--amr-text);
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--amr-background);
+  color: var(--amr-text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Numerical alignment for scientific tables and KPI figures */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible, high-contrast keyboard focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--amr-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle selection styling aligned with design tokens */
+::selection {
+  background-color: var(--amr-light-green);
+  color: var(--amr-forest);
+}
+
+/* Respect user motion preferences globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

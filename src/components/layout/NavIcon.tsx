@@ -1,0 +1,40 @@
+import {
+  BookOpen,
+  Database,
+  FileCheck2,
+  Globe,
+  Home,
+  Info,
+  LayoutDashboard,
+  Table2,
+  TrendingUp,
+} from "lucide-react";
+import type { NavIconKey } from "@/config/navigation";
+
+interface NavIconProps {
+  name: NavIconKey;
+  className?: string;
+}
+
+export function NavIcon({ name, className }: NavIconProps) {
+  switch (name) {
+    case "home":
+      return <Home className={className} aria-hidden="true" />;
+    case "layout-dashboard":
+      return <LayoutDashboard className={className} aria-hidden="true" />;
+    case "globe":
+      return <Globe className={className} aria-hidden="true" />;
+    case "table":
+      return <Table2 className={className} aria-hidden="true" />;
+    case "trending-up":
+      return <TrendingUp className={className} aria-hidden="true" />;
+    case "database":
+      return <Database className={className} aria-hidden="true" />;
+    case "book-open":
+      return <BookOpen className={className} aria-hidden="true" />;
+    case "file-check":
+      return <FileCheck2 className={className} aria-hidden="true" />;
+    case "info":
+      return <Info className={className} aria-hidden="true" />;
+  }
+}
