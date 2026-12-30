@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-30  
-Current Phase: **Phase 5.6 — Scientific Dashboard QA & Closure Complete (Phases 5.1–5.6 Closed; `13/13` Tests, `17/17` Prod Checks Passed)**
+Current Phase: **Phase 4 M1 — Authentication Readiness Review Complete (Gate G1 Approval Pending for Migration `0006` Draft)**
 
 ## Phase Overview
 
@@ -36,8 +36,9 @@ Current Phase: **Phase 5.6 — Scientific Dashboard QA & Closure Complete (Phase
 | Phase 5.3 (Readiness) | Scientific Data Integration Readiness | Complete — DB-to-dashboard adapter, missing-year gap fix, pilot field matrix ([report](PHASE_05_03_DATA_INTEGRATION_READINESS.md)) |
 | Phase 5.4 (Modes) | Scientific Measurement Mode Selector (R/S/I/NS) | Complete — strict isolation, empty NS mode, small-`n` & gap badges ([report](PHASE_05_04_MEASUREMENT_MODES.md)) |
 | Phase 5.5 (Filters) | Dashboard Filters & Visualization Refinement | Complete — mode-scoped option counts, active removable chips, mode-preserving reset ([report](PHASE_05_05_DASHBOARD_FILTERS.md)) |
-| Phase 5.6 (Closure) | Scientific Dashboard QA & Closure | **CLOSED** — `13/13` tests, **`17/17` prod checks**, `0` defects, `0` console errors ([report](PHASE_05_06_DASHBOARD_CLOSURE.md)) |
-| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting approval to begin M1 |
+| Phase 5.6 (Closure) | Scientific Dashboard QA & Closure | **CLOSED** — `13/13` tests, `17/17` prod checks, `0` defects, `0` console errors ([report](PHASE_05_06_DASHBOARD_CLOSURE.md)) |
+| Phase 4 M1 (Readiness) | Authentication Readiness Review | Complete — documentation only; 7 roadmap/code drifts flagged ([report](PHASE_04_M1_READINESS_REVIEW.md)) |
+| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — awaiting Gate G1 approval to draft Migration `0006` |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
