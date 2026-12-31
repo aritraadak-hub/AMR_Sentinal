@@ -62,9 +62,9 @@
 
 | Excluded Group | Row Count | Reason Excluded |
 | --- | ---: | --- |
-| Pilot 2023 quarantine | **18** | Ambiguous / suppressed / excluded during Phase 04.4 source pilot |
-| Step 2A NARS-Net quarantine | **2** | `NARS2A-021`/`L381` (`2,026/16,741`) & `NARS2A-038`/`L384` (`2,042/16,741`) — 2019 `Table 6` Nitrofurantoin internal source discrepancy |
-| Step 2C/2D ICMR-AMRSN 2023 quarantine | **61** | Disjoint Venn: `32` suppressed `%` only, `14` zero-denom only, `12` both, **`3` PDF printing errors** (`S2C-RC-358` `T3.11 RC7` levofloxacin `1/16`, `S2C-RC-498` `T7.3 RC2` tigecycline `2/3`, `S2C-RC-529` `T7.3 RC3` teicoplanin `1/1`) |
+| Pilot 2023 quarantine | **18** | Exact CSV breakdown: `9` `DUPLICATE_NATURAL_KEY_CROSS_TABLE`, `4` `UNEXPLAINED_ASTERISK_FOOTNOTE`, `4` `ZERO_DENOMINATOR`, `1` `UNEXPLAINED_ASTERISK_FOOTNOTE;ZERO_DENOMINATOR` |
+| Step 2A NARS-Net quarantine | **2** | `NARS2A-021`/`L381` (`2,026/16,741`) & `NARS2A-038`/`L384` (`2,042/16,741`) — 2019 `Table 6` Nitrofurantoin internal source discrepancy (diff = `16`, identical `N = 16,741`) |
+| Step 2C/2D ICMR-AMRSN 2023 quarantine | **61** | Exact disjoint breakdown: `32` `pct_suppressed_in_source`, `14` `zero_denominator`, `12` `zero_denominator;pct_suppressed_in_source`, **`3` `pct_diff_gt_1pp` PDF printing errors** (`6.25 pp`, `66.667 pp`, `100 pp`: `S2C-RC-358` `T3.11 RC7` levofloxacin `1/16`, `S2C-RC-498` `T7.3 RC2` tigecycline `2/3`, `S2C-RC-529` `T7.3 RC3` teicoplanin `1/1`) |
 | `amr_india_master_2017_2024.csv` (legacy master) | **9,289** | Unverified legacy compilation with conflicts/duplicates; pending full PDF re-extraction |
 | `amr_data_real.csv` & `consolidated_amr_its_data.csv` | **277** | `157 + 120` rows missing year, denominator, or verifiable primary source |
 | Missing 2022 & 2024 ICMR-AMRSN PDFs | **1,619** | Blocked pending local acquisition of `AMRSN_Annual_Report_2022.pdf` & `1763981012_icmramrsnannualreport2024.pdf` |
