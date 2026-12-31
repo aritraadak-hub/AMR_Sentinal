@@ -1,7 +1,7 @@
 # AMR Sentinel — Production Readiness, Backup & Gate G2–G4 Checklist
 
 **Last updated:** 2026-12-31  
-**Current state:** All offline software, read-only RLS integrations (`14` routes), `18` automated test suites (`110/110`), and preflight `P1`–`P5` are **READY / VERIFIED**. Live anon-key RLS check (`2026-12-31`) confirmed `0` publicly visible rows across all 5 public endpoints (`published_surveillance_observations`, `published_resistance_observations`, `datasets`, `organisms`, `antibiotics`). Live Step 2A/2D staging, Migrations `0006`–`0007`, Gates `G2`–`G4`, and public deployment remain **PENDING MANUAL APPROVAL**.
+**Current state:** **Step 2F CLOSED (`2026-12-31`) — all `805` verified observations are live & unpublished (`U1`–`U8` ALL PASS: `90` R + `711` S + `4` I, `0` published, `0` visible in both public views).** Offline software (`14` routes), `18` automated test suites (`110/110`), and Playwright QA (`65/65`) are complete. **Gates `G2`–`G4` and public deployment remain PENDING MANUAL APPROVAL.**
 
 > No credentials, private emails, tokens, or live database passwords appear in this document.
 
@@ -45,7 +45,7 @@ Configure these in **Vercel Project Settings → Environment Variables** (never 
 | --- | --- |
 | **Step 2A (`90` `% R` rows)** | All `90` rows are inserted inside a single `BEGIN ... COMMIT` transaction and auto-rollback on assertion failure. After commit, delete strictly by `dataset_slug IN ('narsnet-india-annual-report-2019','narsnet-india-annual-report-2020','narsnet-india-annual-report-2021') AND extraction_method = 'pdf_table_verified' AND is_published = false` (confirm exact row count `= 90` before removing). |
 | **Step 2D (`551` `% S` rows)** | Single `BEGIN ... COMMIT` transaction. After commit, delete strictly by `source_table_ref IN ('Table 3.10','Table 3.11','Table 7.3','Table 7.9') AND reported_measure_type = 'susceptible' AND is_published = false` (confirm exact row count `= 551` first — never touch pilot `Tables 3.7, 4.1, 5.1, 5.2`). |
-| **Migration `0006` (Auth/RBAC)** | Restore from pre-migration backup OR drop only `0006` functions, triggers, and tables (`audit_events`, `user_roles`, `profiles`) — never touch `0001`–`0005` tables or observations. |
+| **Migration `0006` (Auth/RBAC)** | Restore from pre-migration backup OR drop only `0006` functions, triggers (`on_auth_user_created`, `trg_user_profiles_set_updated_at`), and tables (`audit_events`, `user_roles`, `user_profiles`) — never touch `0001`–`0005` tables or observations. |
 | **Migration `0007` (D1 Publish RPCs)** | `DROP FUNCTION IF EXISTS public.admin_set_reference_publication(...);` / `admin_set_dataset_publication(...)` / `review_dataset_publish_readiness(...)`. Zero schema/table alterations. |
 | **Accidental Public Exposure** | Immediately set `is_published = false` on the affected dataset/reference/observation row; RLS public views (`published_surveillance_observations`, `published_resistance_observations`) hide it immediately on next read. |
 
@@ -97,9 +97,9 @@ Complete **both** tracks before enabling publication:
 - [x] Headless Playwright responsive & accessibility check across all `14` routes (`390px` mobile & `1280px` desktop)
 
 ### Manual / Live Items (Explicitly Pending)
-- [ ] Run `narsnet_step2a_staged_import.sql` (`90` `% R`) in Supabase SQL Editor
-- [ ] Run `step2d_icmr_2023_import_draft.sql` (`551` `% S`) in Supabase SQL Editor
-- [ ] Run `post_step2d_import_verify.sql` (`D1`–`D7`) and `post_combined_805_verify.sql` (`C1`–`C6`)
+- [x] Run `narsnet_step2a_staged_import.sql` (`90` `% R`) in Supabase SQL Editor (`A1`–`A6` ALL PASS, `2026-12-31`)
+- [x] Run `step2d_icmr_2023_import_draft.sql` (`551` `% S`) in Supabase SQL Editor (`U1`–`U8` ALL PASS, `2026-12-31`)
+- [x] Verify combined `805` unpublished rows (`post_combined_805_unified.sql`: `U1`–`U8` ALL PASS, `0` published, `0` public-view rows)
 - [ ] Disable public self-signup (`HD-3`) & run Migrations `0006` + `0007` + verify scripts
 - [ ] Bootstrap private admin account (`Gate G3`)
 - [ ] Approve & publish verified observations and parent references (`Gate G4`)

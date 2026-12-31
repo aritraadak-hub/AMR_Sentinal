@@ -14,9 +14,9 @@
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Pilot 2023** | `1725536060_annual_report_2023.pdf` (`Tables 3.7, 4.1, 5.1, 5.2`) | **Confirmed live** (`P1`–`P5`, `2026-12-31`) | `2017–2023` (`2017:9, 2018:9, 2019:9, 2020:9, 2021:9, 2022:10, 2023:109`) | `0` | `160` | `4` | `0` | **164** | `31` | `26` | **0** |
 | **Step 2A (NARS-Net)** | `amr37.pdf` (pp. 24/29), `amr36.pdf` (pp. 25/33), `amr35.pdf` (pp. 24/29) | **Confirmed live** (`A1`–`A6` ALL PASS, `2026-12-31`) | `2019–2021` (`2019:36, 2020:24, 2021:30`) | `90` | `0` | `0` | `0` | **90** | `0` | `0` | **0** |
-| **Step 2C/2D (ICMR-AMRSN 2023)** | `1725536060_annual_report_2023.pdf` (`Tables 3.10, 3.11, 7.3, 7.9`) | **Prepared offline SQL** (`step2d_icmr_2023_import_draft.sql`) | `2017–2023` (`2017:2, 2018:2, 2019:2, 2020:2, 2021:2, 2022:2, 2023:539`) | `0` | `551` | `0` | `0` | **551** | `2` | `0` | **0** |
-| **Remaining to Stage** | Step 2D (`551`) | Prepared offline (`step2d_icmr_2023_import_draft.sql`) | `2017–2023` | `0` | `551` | `0` | `0` | **551** | `2` | `0` | **0** |
-| **Total Verified Pool** | **`0` natural-key collisions** | `254` live + `551` prepared | **`2017–2023`** | **90** | **711** | **4** | **0** | **805** | **33** | **26** | **0** |
+| **Step 2C/2D (ICMR-AMRSN 2023)** | `1725536060_annual_report_2023.pdf` (`Tables 3.10, 3.11, 7.3, 7.9`) | **Confirmed live** (`U1`–`U8` ALL PASS, `2026-12-31`) | `2017–2023` (`2017:2, 2018:2, 2019:2, 2020:2, 2021:2, 2022:2, 2023:539`) | `0` | `551` | `0` | `0` | **551** | `2` | `0` | **0** |
+| **Remaining to Stage** | None (all `805` verified rows live) | **Step 2F closed** | — | `0` | `0` | `0` | `0` | **0** | `0` | `0` | **0** |
+| **Total Verified Pool** | **`0` natural-key collisions** | **`805` live (unpublished)** | **`2017–2023`** | **90** | **711** | **4** | **0** | **805** | **33** | **26** | **0** |
 
 *Per-table breakdown for Step 2D (`551` `% S` rows):* `Table 3.10 = 173`, `Table 3.11 = 172`, `Table 7.3 = 192`, `Table 7.9 (MRSA) = 14`.  
 *Automated pipeline proof:* `npm run test:pipeline` (`4/4` pass) reads all `3` CSVs strictly read-only, confirms `805/805` are blocked while pending/unpublished, adapts cleanly to `R=90, S=711, I=4, NS=0` when simulated published, blocks mixed `R+S` pooling, and preserves provenance and non-demo labels in CSV/JSON exports.
@@ -60,8 +60,8 @@
 
 | Review Item | Evidence Checked | Reviewer | Date | Decision |
 | --- | --- | --- | --- | :---: |
-| Confirm `164` pilot + `90` Step 2A + `551` Step 2D = `805` total (`C1`/`C5`) | `post_combined_805_verify.sql` CSV | *(Pending)* | *(Pending)* | `[ ] Pending` |
-| Confirm `0` duplicate natural-key groups (`C2`) & `0` quarantine/PDF-error leaks (`C3`/`C4`) | `post_combined_805_verify.sql` CSV | *(Pending)* | *(Pending)* | `[ ] Pending` |
+| Confirm `164` pilot + `90` Step 2A + `551` Step 2D = `805` total (`C1`/`C5`/`U4`) | `post_combined_805_unified.sql` (`U1`–`U8` ALL PASS, `2026-12-31`) | Technical pass; human sign-off pending | `2026-12-31` | `[ ] Pending sign-off` |
+| Confirm `0` duplicate natural-key groups (`C2`/`U6`) & `0` quarantine/PDF-error leaks (`C3`/`C4`/`U6`) | `post_combined_805_unified.sql` (`U6` PASS, `2026-12-31`) | Technical pass; human sign-off pending | `2026-12-31` | `[ ] Pending sign-off` |
 | Confirm strict `% R` / `% S` / `% I` separation (`0` inversions) | [STEP_02A_NARSNET_VERIFICATION_REPORT.md](STEP_02A_NARSNET_VERIFICATION_REPORT.md), [STEP_02C_DATA_VERIFICATION_REPORT.md](STEP_02C_DATA_VERIFICATION_REPORT.md) | *(Pending)* | *(Pending)* | `[ ] Pending` |
 | Confirm `33` small-sample (`n < 30`) & `26` suppressed-`%` pilot rows accepted with UI warnings | Explorer & Dashboard UI | *(Pending)* | *(Pending)* | `[ ] Pending` |
 | Confirm `mrsa` hierarchy and `NULL` unverified ATC/AWaRe/EML fields | `post_step2d_import_verify.sql` (`D5`) | *(Pending)* | *(Pending)* | `[ ] Pending` |
