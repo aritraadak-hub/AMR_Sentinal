@@ -75,10 +75,10 @@ Complete **both** tracks before enabling publication:
 - [x] Private admin account created & `'admin'` role assigned (non-PII verification: `profile_count = 1`, `admin_role_count = 1`, `published_observations = 0`; zero PII stored in Git).
 - [ ] Enable TOTP MFA/recovery on admin account (`D7`) before granting additional curator/admin accounts.
 
-### Gate G4 — Controlled Publication *(Pending Explicit Approval)*
-- [ ] Promote reviewed observations via `curator_review_observation` → `admin_set_observation_publication`.
-- [ ] Publish parent countries, data sources, organisms, antibiotics, and datasets via Migration `0007` RPCs.
-- [ ] Confirm `review_dataset_publish_readiness` returns `ready_for_public_view = true` and verify live rows appear identically on `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets`, `/organisms`, and `/antibiotics`.
+### Gate G4 — Controlled Publication — **CLOSED (`2026-12-31`)**
+- [x] Applied forward patch `20261230000008_fix_reference_publish_rpc_found.sql` & re-verified `verify_migration_0007.sql`.
+- [x] Published all **`805` verified observations** (`90` R, `711` S, `4` I), **`4`** datasets, **`7`** organisms, **`35`** antibiotics, **`2`** sources, and India.
+- [x] Verified live anon RLS counts (`published_surveillance_observations = 805`, `published_resistance_observations = 90`) and **`41/41` live real-data Playwright QA** across all 7 data-backed routes + `/api/health/database`, `/robots.txt`, `/sitemap.xml`.
 
 ### Deployment Gate — Vercel Preview & Production *(Pending)*
 - [ ] Set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel (keep `SUPABASE_SERVICE_ROLE_KEY` server-only).

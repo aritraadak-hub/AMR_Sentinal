@@ -617,7 +617,7 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
             label={`Matching ${modeMeta.shortCode} Rows`}
-            value={verifiedNotReady ? null : summary.observationCount.toLocaleString()}
+            value={verifiedNotReady ? null : summary.observationCount.toLocaleString("en-US")}
             icon={<Table2 className="h-4 w-4" />}
             note={isDemo ? "Aggregate synthetic rows" : "Verified published rows"}
           />
@@ -626,7 +626,7 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
             value={
               verifiedNotReady || summary.astCount === 0
                 ? "—"
-                : summary.astCount.toLocaleString()
+                : summary.astCount.toLocaleString("en-US")
             }
             icon={<Database className="h-4 w-4" />}
             note="Not unique patient isolates"
@@ -817,10 +817,10 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
                           {row.antibiotic}
                         </td>
                         <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs text-foreground tabular-nums">
-                          {n === null ? "—" : n.toLocaleString()}
+                          {n === null ? "—" : n.toLocaleString("en-US")}
                         </td>
                         <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs text-foreground tabular-nums">
-                          {t === null ? "—" : t.toLocaleString()}
+                          {t === null ? "—" : t.toLocaleString("en-US")}
                         </td>
                         <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs font-semibold tabular-nums">
                           {row.percentage === null || isInvalid ? (

@@ -1,7 +1,7 @@
 # AMR Sentinel — Consolidated Implementation & Build Status
 
 **Last updated:** 2026-12-31  
-**Current State:** **Gates G2 & G3 CLOSED — Gate G4 Paused on `0007` `FOUND` Bug (`P0002`); Forward Patch Migration `0008` Ready (`118f2ba`, Not Applied Yet); ALL `805` Observations Confirmed Unpublished (`*/0` via live RLS)**
+**Current State:** **Gates G2, G3 & G4 CLOSED (`2026-12-31`) — ALL `805` Verified Observations (`90` R + `711` S + `4` I), `4` Datasets, `7` Organisms, `35` Antibiotics, `2` Sources & India PUBLISHED LIVE (`41/41` Real-Data Playwright QA PASS, `0` Errors) — READY FOR VERCEL DEPLOYMENT & MANUAL NVDA/VOICEOVER QA**
 
 > This document is the single consolidated status tracker for AMR Sentinel. All completed historical phase reports remain preserved in `docs/`.
 
@@ -20,8 +20,8 @@
 | **Real-Data Step 2A + 2A-SQL: NARS-Net `% R`** | **LIVE (UNPUBLISHED)** | Executed & verified live (`A1`–`A6` ALL PASS, `2026-12-31`): **`90` `% R` rows** (`2019:36, 2020:24, 2021:30`), `0` published/eligible/non-pending, `0` 2019 Nitrofurantoin leaks; pilot `164` unchanged; both public views `0` ([verify](STEP_02A_NARSNET_VERIFICATION_REPORT.md), [sql](STEP_02A_SQL_STAGING_REPORT.md)). |
 | **Real-Data Step 2B: Live Read-Only Loader** | **COMPLETE** | Anon-key RLS loader (`published-loader.ts`) wired into `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets` (dynamic `Published (Live)` count + disclaimer), **`/organisms`**, and **`/antibiotics`**; honest empty default (`—` disabled year dropdowns when `0` rows) + `Synthetic Demo` toggle ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)). |
 | **Real-Data Step 2C–2F: ICMR-AMRSN 2023 `% S`** | **LIVE (UNPUBLISHED)** | Executed & verified live (**`U1`–`U8` ALL PASS, `2026-12-31`**): **`551` `% S` rows** (`T3.10=173, T3.11=172, T7.3=192, T7.9 MRSA=14`), `0` published/eligible/non-pending, `0` leaks, `0` duplicates; combined live unpublished total **`805` rows** ([2C](STEP_02C_DATA_VERIFICATION_REPORT.md), [2D](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md), [2E](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md), [2F](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)). |
-| **Auth/RBAC & D1 Publishing Migrations (`0006`–`0008`)** | **`0006`–`0007` LIVE; `0008` PATCH READY** | `0006` & `0007` verified live; Gate G4 hit false `P0002` in `admin_set_reference_publication` (`EXECUTE...INTO` does not set `FOUND` in PL/pgSQL). Live anon RLS confirmed `*/0` published. Forward patch `20261230000008_fix_reference_publish_rpc_found.sql` pushed (`118f2ba`, SHA-256 `8506B2FD33D0FAEA7BAB81AFA8D146A956A48DFE223D03A3D6CD8F10C0CDBA0F`), pending manual apply. |
-| **Live Gates (`G4`) & Vercel Deploy** | **READY TO EXECUTE (`G4` NEXT)** | Gate G3 closed (non-PII counts: `profile_count=1`, `admin_role_count=1`, `published_observations=0`); complete G4 RPC templates, real-data validation & Vercel launch checklist ready in [GATE_G3_G4_LAUNCH_RUNBOOK.md](GATE_G3_G4_LAUNCH_RUNBOOK.md). |
+| **Auth/RBAC & D1 Publishing Migrations (`0006`–`0008`)** | **LIVE & VERIFIED (`G2–G4 CLOSED`)** | `0006` (`V1`–`V13` PASS), `0007` (`R1`–`R5` PASS), and `0008` (`EXECUTE...INTO STRICT` fix) all applied and verified live. Live anon RLS confirmed **`805` published observations** (`90` R, `711` S, `4` I), **`90`** in `published_resistance_observations`, **`4`** datasets, **`1`** country, **`2`** sources, **`7`** organisms, **`35`** antibiotics. |
+| **Live Gates (`G4`) & Vercel Deploy** | **G4 CLOSED — READY TO DEPLOY** | `41/41` live real-data Playwright QA PASS (hydration `#418` fixed with explicit `"en-US"` locale; header badge updated to `Live Verified Data`). Remaining: Vercel env vars + deploy + manual NVDA/VoiceOver QA ([checklist](PRODUCTION_READINESS_CHECKLIST.md)). |
 
 ---
 
@@ -55,7 +55,7 @@
 4. **Verify combined `805` rows (`SELECT`-only) — DONE & ALL PASS `2026-12-31`:** `supabase/verification/post_combined_805_unified.sql` (**`U1`–`U8` ALL PASS**) confirmed **`805` total live unpublished rows** (`90` R + `711` S + `4` I, `0` published, `0` eligible, `0` non-pending, `0` duplicate natural-key groups, `0` quarantine/PDF-error leaks, `0` visible in both public views).
 5. **Gate G2 (Scientific Sign-Off + Auth/RBAC & D1 RPCs) — CLOSED & VERIFIED LIVE `2026-12-31`:** All 6 scientific review decisions approved (`08217ad`), backups/PITR enabled, public signup disabled (`HD-3`). `20261230000006_auth_and_roles.sql` + `verify_migration_0006.sql` (`V1`–`V13` PASS; `V13`: `805/711/4/90`, `0` pub/elig/non-pending/views/test users) and `20261230000007_reference_publish_rpcs.sql` + `verify_migration_0007.sql` (`R1`–`R5` PASS; `anon_can_exec=false`, `auth_can_exec=true` on all 3 RPCs) executed cleanly.
 6. **Gate G3 (Private Admin Bootstrap) — CLOSED & VERIFIED LIVE `2026-12-31`:** Non-PII counts confirmed `profile_count = 1`, `admin_role_count = 1`, `published_observations = 0` (zero PII stored in Git; MFA `D7` reminder stays active before adding additional staff).
-7. **Apply Patch `0008` & Verify (Before Retrying Gate G4):** Run `supabase/migrations/20261230000008_fix_reference_publish_rpc_found.sql` (fixes false `P0002` bug; zero data touched), then re-run `supabase/verification/verify_migration_0007.sql`. Only after both pass, retry Gate G4 from [GATE_G3_G4_LAUNCH_RUNBOOK.md](GATE_G3_G4_LAUNCH_RUNBOOK.md).
+7. **Patch `0008` & Gate G4 Controlled Publication — CLOSED & VERIFIED LIVE `2026-12-31`:** `0008` fixed the `P0002` PL/pgSQL bug, `verify_migration_0007.sql` passed (`3` rows `false`/`true`), and Gate G4 published all **`805` verified observations** (`90` R, `711` S, `4` I), **`4`** datasets, **`7`** organisms, **`35`** antibiotics, **`2`** sources, and India. Live real-data Playwright QA passed **`41/41`** (`0` console/page/HTTP/hydration errors).
 8. **Optional Dataset Expansion:** Place `AMRSN_Annual_Report_2022.pdf` and `1763981012_icmramrsnannualreport2024.pdf` into `data/raw/` to verify the remaining `1,619` ICMR-AMRSN rows.
 9. **Deployment & Manual QA:** Configure Vercel env vars (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; keep `SUPABASE_SERVICE_ROLE_KEY` server-only), deploy, and complete [PRODUCTION_READINESS_CHECKLIST.md](PRODUCTION_READINESS_CHECKLIST.md) & [MANUAL_SCREEN_READER_CHECKLIST.md](MANUAL_SCREEN_READER_CHECKLIST.md).
 
@@ -72,9 +72,9 @@
 | 3. Database Schema `0001`–`0005` & Live `805`-Row Staging (`Step 2F`) | 25% | 25% | Track 2 | 0 d | **Complete (`U1`–`U8` PASS)** |
 | 4. **Gate G2** — Scientific Sign-Off & Migrations `0006`–`0007` | 12% | 12% | Step 2F closed; backup/PITR; `HD-3` signup off | 0 d | **CLOSED (`2026-12-31`)** ([evidence](GATE_G2_EXECUTION_AND_SIGNOFF.md)) |
 | 5. **Gate G3** — Private Admin Setup | 5% | 5% | Gate G2 closed | 0 d | **CLOSED (`2026-12-31`, `1/1/0`)** |
-| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 2% *(RPC SQL template verified against 0006/0007)* | Gates G2 & G3 closed | 30 min | **`[ ]` Next Gate** ([runbook](GATE_G3_G4_LAUNCH_RUNBOOK.md)) |
-| 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 (or empty preview) | 2–4 hr | `[ ]` Pending |
-| **Total Core v1 Launch Scope** | **100%** | **95%** | — | **~2–4 hr** | **Ready for Gate G4** |
+| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 5% | Gates G2 & G3 closed; `0008` applied | 0 d | **CLOSED (`2026-12-31`, `41/41` live QA PASS)** |
+| 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 closed | 30–60 min | **`[ ]` Final Step** |
+| **Total Core v1 Launch Scope** | **100%** | **98%** | — | **~30–60 min** | **Ready for Vercel Deploy** |
 
 *Progress note:* Exact arithmetic of the weighted completed sub-deliverables is **82%–88%** (rounded to **~85%–88%** in prose: **100% of offline engineering + 100% of live staging complete**, `~40%–50%` of governance/deployment prep drafted offline, `0%` of live G2–G4 approvals/manual screen-reader testing executed). Using the **strict conservative floor (82%)** is safest for scheduling (~**2–3 working days** remaining depending on human review turnaround).
 

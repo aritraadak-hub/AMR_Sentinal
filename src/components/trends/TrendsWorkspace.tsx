@@ -472,7 +472,7 @@ export function TrendsWorkspace({ liveData }: TrendsWorkspaceProps) {
             value={
               verifiedNotReady || summary.astCount === 0
                 ? "—"
-                : summary.astCount.toLocaleString()
+                : summary.astCount.toLocaleString("en-US")
             }
             icon={<Database className="h-4 w-4" />}
             note="Not unique patient isolates"

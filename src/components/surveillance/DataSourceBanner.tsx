@@ -69,7 +69,7 @@ export function DataSourceBanner({
             <>
               <p className="font-semibold text-forest">
                 {isReady
-                  ? `Verified Published Data — ${liveData.observations.length.toLocaleString()} Observation${liveData.observations.length === 1 ? "" : "s"}`
+                  ? `Verified Published Data — ${liveData.observations.length.toLocaleString("en-US")} Observation${liveData.observations.length === 1 ? "" : "s"}`
                   : isUnavailable
                     ? "Verified Published Data — Database Unavailable"
                     : "Verified Published Data — No Published Observations Yet"}
@@ -85,7 +85,7 @@ export function DataSourceBanner({
                 Displaying independent placeholder fixtures for R, S, I, and NS
                 modes.{" "}
                 {isReady
-                  ? `${liveData.observations.length.toLocaleString()} verified published row(s) are available when you switch to Verified Published.`
+                  ? `${liveData.observations.length.toLocaleString("en-US")} verified published row(s) are available when you switch to Verified Published.`
                   : "Unpublished records in Supabase remain strictly hidden."}
               </p>
             </>

@@ -49,8 +49,8 @@ export function HorizontalBarChart({
                         {item.weightedPct?.toFixed(1)}%
                       </strong>{" "}
                       <span className="text-[11px] text-foreground/55">
-                        {unitLabel} · {item.numeratorCount.toLocaleString()}/
-                        {item.astCount.toLocaleString()} ASTs
+                        {unitLabel} · {item.numeratorCount.toLocaleString("en-US")}/
+                        {item.astCount.toLocaleString("en-US")} ASTs
                       </span>
                     </>
                   ) : (

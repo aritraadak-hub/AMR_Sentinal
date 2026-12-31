@@ -292,7 +292,7 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
             value={
               showUnavailableMetrics
                 ? null
-                : summary.observationCount.toLocaleString()
+                : summary.observationCount.toLocaleString("en-US")
             }
             icon={<Activity className="h-4 w-4" />}
             note={
@@ -304,7 +304,7 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
           <MetricCard
             label={`ASTs Tested${sourceSuffix}`}
             value={
-              showUnavailableMetrics ? null : summary.astCount.toLocaleString()
+              showUnavailableMetrics ? null : summary.astCount.toLocaleString("en-US")
             }
             icon={<FlaskConical className="h-4 w-4" />}
             note={
@@ -504,14 +504,14 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-foreground tabular-nums">
-                    {row.observationCount.toLocaleString()}
+                    {row.observationCount.toLocaleString("en-US")}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-foreground tabular-nums">
-                    {row.astCount.toLocaleString()}
+                    {row.astCount.toLocaleString("en-US")}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-foreground tabular-nums">
                     {row.astCount > 0
-                      ? row.numeratorCount.toLocaleString()
+                      ? row.numeratorCount.toLocaleString("en-US")
                       : "—"}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs font-semibold text-forest tabular-nums">

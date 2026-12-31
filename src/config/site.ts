@@ -8,7 +8,7 @@ export const SITE_CONFIG = {
   phase: {
     number: 4,
     label: "Offline Phase Complete — Gate G2 Pending",
-    statusBadge: "Offline Preview",
+    statusBadge: "Live Verified Data",
   },
 } as const;
 

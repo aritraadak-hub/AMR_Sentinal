@@ -170,8 +170,8 @@ export function ResistanceTrendChart({
                 {validatedActivePoint.pct.toFixed(1)}% {modeMeta.shortCode}
               </span>
               <span className="text-foreground/60">
-                ({validatedActivePoint.numeratorCount.toLocaleString()}/
-                {validatedActivePoint.astCount.toLocaleString()} ASTs)
+                ({validatedActivePoint.numeratorCount.toLocaleString("en-US")}/
+                {validatedActivePoint.astCount.toLocaleString("en-US")} ASTs)
               </span>
               {validatedActivePoint.smallSampleRows > 0 ? (
                 <span className="rounded border border-amber-300 bg-amber-50 px-1 py-0.5 font-sans text-[10px] font-medium text-amber-900">

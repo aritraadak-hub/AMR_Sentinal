@@ -392,7 +392,7 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
           value={
             hideStats || summary.astCount === 0
               ? "—"
-              : summary.astCount.toLocaleString()
+              : summary.astCount.toLocaleString("en-US")
           }
           icon={<Database className="h-4 w-4" />}
           note="Not unique patient isolates"
@@ -575,7 +575,7 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-foreground/75 tabular-nums">
                       <span>
                         {stats && stats.astCount > 0
-                          ? `${stats.numeratorCount.toLocaleString()} / ${stats.astCount.toLocaleString()} ASTs`
+                          ? `${stats.numeratorCount.toLocaleString("en-US")} / ${stats.astCount.toLocaleString("en-US")} ASTs`
                           : "No valid ASTs"}
                       </span>
                       {stats && stats.smallSampleRows > 0 ? (
@@ -601,7 +601,7 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
                 </p>
                 <p className="mt-1 text-foreground/80 tabular-nums">
                   {activeRegionDetail.observationCount} aggregate rows ·{" "}
-                  {activeRegionDetail.astCount.toLocaleString()} valid tested ASTs ·{" "}
+                  {activeRegionDetail.astCount.toLocaleString("en-US")} valid tested ASTs ·{" "}
                   Weighted {modeMeta.shortLabel}:{" "}
                   <strong>
                     {activeRegionDetail.weightedPct === null
