@@ -99,7 +99,10 @@ export default async function DatasetsPage() {
         </div>
       </SectionCard>
 
-      <DatasetsWorkspace />
+      <DatasetsWorkspace
+        liveStatus={liveCatalog.status}
+        livePublishedCount={liveCatalog.datasets.length}
+      />
 
       <SectionCard
         title="Planned Dataset Metadata Schema"

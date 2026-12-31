@@ -53,7 +53,15 @@ const EMPTY_FILTERS: DatasetFilters = {
   measure: "",
 };
 
-export function DatasetsWorkspace() {
+interface DatasetsWorkspaceProps {
+  liveStatus?: "ready" | "empty" | "unavailable";
+  livePublishedCount?: number;
+}
+
+export function DatasetsWorkspace({
+  liveStatus = "empty",
+  livePublishedCount = 0,
+}: DatasetsWorkspaceProps) {
   const [filters, setFilters] = useState<DatasetFilters>(EMPTY_FILTERS);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -130,11 +138,15 @@ export function DatasetsWorkspace() {
         />
         <p>
           <strong className="font-semibold text-forest">
-            Synthetic Demo Catalog Only — No Live Datasets Integrated.
+            Synthetic Demo Catalog Only — Clearly Separated from Live Data.
           </strong>{" "}
-          Entries below are clearly labelled placeholders illustrating dataset
-          metadata, measure tags, validation states, and provenance cards. All
-          164 verified 2023 pilot observations remain unpublished in Supabase.
+          Entries below are placeholder fixtures illustrating dataset metadata,
+          measure tags, validation states, and provenance cards.{" "}
+          {liveStatus === "ready"
+            ? `${livePublishedCount.toLocaleString()} verified dataset${livePublishedCount === 1 ? "" : "s"} currently published above via RLS.`
+            : liveStatus === "unavailable"
+              ? "Live published dataset count is currently unavailable; unpublished observations remain hidden."
+              : "No datasets are currently published in Supabase; unpublished staged observations remain strictly hidden."}
         </p>
       </div>
 
@@ -336,9 +348,19 @@ export function DatasetsWorkspace() {
         />
         <MetricCard
           label="Published (Live)"
-          value="0"
+          value={
+            liveStatus === "unavailable"
+              ? "—"
+              : livePublishedCount.toLocaleString()
+          }
           icon={<Lock className="h-4 w-4" />}
-          note="All 164 pilot rows remain unpublished"
+          note={
+            liveStatus === "ready"
+              ? "Verified datasets via RLS"
+              : liveStatus === "unavailable"
+                ? "Live RLS check unavailable"
+                : "Unpublished rows stay hidden"
+          }
         />
       </div>
 

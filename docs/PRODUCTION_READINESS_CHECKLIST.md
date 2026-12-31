@@ -1,7 +1,7 @@
 # AMR Sentinel — Production Readiness, Backup & Gate G2–G4 Checklist
 
 **Last updated:** 2026-12-31  
-**Current state:** All offline software, read-only RLS integrations (`14` routes), `18` automated test suites, and preflight `P1`–`P5` are **READY / VERIFIED**. Live Step 2A/2D staging, Migrations `0006`–`0007`, publishing (`G4`), and public deployment remain **PENDING MANUAL APPROVAL**.
+**Current state:** All offline software, read-only RLS integrations (`14` routes), `18` automated test suites (`110/110`), and preflight `P1`–`P5` are **READY / VERIFIED**. Live anon-key RLS check (`2026-12-31`) confirmed `0` publicly visible rows across all 5 public endpoints (`published_surveillance_observations`, `published_resistance_observations`, `datasets`, `organisms`, `antibiotics`). Live Step 2A/2D staging, Migrations `0006`–`0007`, Gates `G2`–`G4`, and public deployment remain **PENDING MANUAL APPROVAL**.
 
 > No credentials, private emails, tokens, or live database passwords appear in this document.
 
@@ -36,6 +36,7 @@ Configure these in **Vercel Project Settings → Environment Variables** (never 
 
 ### Before running live SQL
 - Verify Supabase automated daily backups / Point-in-Time Recovery (PITR) status in **Supabase Dashboard → Database → Backups** (or take a manual `pg_dump` schema + data snapshot offline before running Migrations `0006`–`0007`).
+- Because anon-key RLS cannot inspect unpublished rows, **check the current unpublished counts first** (`P2` / `P4` in `pre_step2f_preflight.sql`, or `D6` / `C1`) before running either staging import — never rerun blindly if an outcome is unclear.
 - Run every import/migration file inside Supabase SQL Editor directly from the unmodified repo file whose SHA-256 checksum matches [STEP_02F_CONTROLLED_STAGING_RUNBOOK.md](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md).
 
 ### Scoped Rollbacks (Only if an unexpected issue occurs after commit)
@@ -50,18 +51,39 @@ Configure these in **Vercel Project Settings → Environment Variables** (never 
 
 ---
 
-## 4. Gate G2 — Scientific & Data Quality Review Checklist
+## 4. Remaining Release Gates (In Exact Order)
 
-Use this checklist before promoting any of the **`805` verified observations** out of `pending`:
+### Gate G2 — Scientific Review & Auth/RBAC Readiness *(Pending)*
+Complete **both** tracks before enabling publication:
 
+**Track A — Scientific & Data Quality Review (`805`-row verified pool):**
 - [ ] **Polarity integrity:** Confirm `% R` (`90` NARS-Net rows), `% S` (`160` pilot + `551` Step 2D = `711` rows), and `% I` (`4` pilot rows) are strictly separated; zero `% S` rows were inverted to `% R` (`100 - % S`).
 - [ ] **Quarantine exclusion:** Confirm `0` quarantined rows entered the database (`18` pilot + `2` Step 2A 2019 Table 6 Nitrofurantoin + `61` Step 2C/2D suppressed/zero-denom/PDF printing errors).
 - [ ] **PDF printing errors excluded:** Confirm `S2C-RC-358` (`T3.11 RC7` levofloxacin `1/16`), `S2C-RC-498` (`T7.3 RC2` tigecycline `2/3`), and `S2C-RC-529` (`T7.3 RC3` teicoplanin `1/1`) are absent (`C3 = 0`).
-- [ ] **Small-sample flags:** Confirm the `2` validated `n < 30` rows (`RC1` `0/1` and `RC19` `0/2` Tigecycline) display explicit small-sample warnings when viewed.
+- [ ] **Small-sample (`n < 30`) & suppressed-`%` flags:** Confirm all **`33` validated `n < 30` rows** (`31` pilot 2023 + `2` Step 2C: `RC1` `0/1` and `RC19` `0/2` Tigecycline) and **`26` blank/suppressed `reported_percentage` pilot rows** display honest warnings / `NULL` (never coerced to `0%`).
 - [ ] **MRSA hierarchy:** Confirm `mrsa` links to `parent_organism_id` = `staphylococcus-aureus`, `is_phenotype_subset = true`, and `ncbi_taxon_id = NULL` (`C5`).
 - [ ] **Reference metadata honesty:** Confirm reused/unverified ATC, taxon ID, AWaRe, and route-dependent fields (`fosfomycin` AWaRe/EML, `erythromycin`/`oxacillin`/`tetracycline` EML) remain `NULL` rather than invented.
 - [ ] **Natural key uniqueness:** Confirm `C2 = 0` duplicate natural key groups across all 13 expressions of `uidx_resistance_observations_v2_natural_key`.
 - [ ] **Provenance completeness:** Confirm every observation carries `source_report_name`, `source_table_ref`, `pdf_page`, `printed_page`, `specimen_scope`, and `source_row_ref`.
+
+**Track B — Auth/RBAC & D1 Migration Readiness:**
+- [ ] Disable public self-signup (`HD-3`) in Supabase Auth.
+- [ ] Execute `20261230000006_auth_and_roles.sql` and verify with `verify_migration_0006.sql` (`V1`–`V13`).
+- [ ] Execute `20261230000007_reference_publish_rpcs.sql` and verify with `verify_migration_0007.sql` (`R1`–`R5`).
+
+### Gate G3 — Private Administrator Setup *(Pending)*
+- [ ] Invite your private admin email inside **Supabase Dashboard → Authentication → Users** (keep personal emails, account IDs, and credentials strictly out of Git).
+- [ ] Grant the `'admin'` role privately in `public.user_roles` and verify MFA/recovery policy (production requirement `D7`).
+
+### Gate G4 — Controlled Publication *(Pending Explicit Approval)*
+- [ ] Promote reviewed observations via `curator_review_observation` → `admin_set_observation_publication`.
+- [ ] Publish parent countries, data sources, organisms, antibiotics, and datasets via Migration `0007` RPCs.
+- [ ] Confirm `review_dataset_publish_readiness` returns `ready_for_public_view = true` and verify live rows appear identically on `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets`, `/organisms`, and `/antibiotics`.
+
+### Deployment Gate — Vercel Preview & Production *(Pending)*
+- [ ] Set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel (keep `SUPABASE_SERVICE_ROLE_KEY` server-only).
+- [ ] Deploy Vercel Preview build, run smoke tests across all 14 routes + `/api/health/database`, confirm zero console/404/leak errors, then promote to Production.
+- [ ] Complete manual NVDA/VoiceOver checks per [MANUAL_SCREEN_READER_CHECKLIST.md](MANUAL_SCREEN_READER_CHECKLIST.md).
 
 ---
 
