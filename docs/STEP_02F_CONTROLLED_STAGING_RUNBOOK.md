@@ -20,7 +20,7 @@ Execute only the exact audited files below in **Supabase Dashboard → SQL Edito
 | **5** | `supabase/verification/post_combined_805_verify.sql` | Read-only unified `805`-row checks (`C1`–`C6`) | `1BE519C118A975912A35EEB1D9A73A7320B8F55CED775A134E4C68864091BC06` | **No (`SELECT`-only)** |
 | **5b** | `supabase/verification/post_combined_805_unified.sql` | Single-table `UNION ALL` checks (`U1`–`U8`) — **ALL PASS `2026-12-31`** | `4D7EAFD936D10F1E357FB542E40BBA877FA9D84EB2E425FDC566D3ED1BFBC189` | **No (`SELECT`-only)** |
 | **6 (Gate G2)** | `supabase/migrations/20261230000006_auth_and_roles.sql` | Auth/RBAC/audit/observation review RPCs | `05CF5FBF0B0490DB3BFCBF12B23858D8B708E9A4817BB5EA8AC98E40A59B6A55` | Yes (schema) |
-| **7 (Gate G2)** | `supabase/verification/verify_migration_0006.sql` | Verify Migration `0006` (`V1`–`V13`) | `AB43A597E7620B4F3086EF40429EC7AD56DC8686B8DB26F43B54763BE46DD883` | Rollback-only tests |
+| **7 (Gate G2)** | `supabase/verification/verify_migration_0006.sql` | Verify Migration `0006` (`V1`–`V13`) | `3CB3B792132AE0BAB0F550643CD031758C6DDA008A1DE89BF92D4F11203B7446` | Rollback-only tests |
 | **8 (Gate G2)** | `supabase/migrations/20261230000007_reference_publish_rpcs.sql` | `D1` dataset & reference publish RPCs | `61F2EF4A063A97279B457205FC7C9B8F7C97064387190162C14E5FB9E6A4D30C` | Yes (RPCs) |
 | **9 (Gate G2)** | `supabase/verification/verify_migration_0007.sql` | Verify Migration `0007` (`R1`–`R5`) | `430EC93B6AFA517318B8C662F2FFDB62148FC5C01A7B2C43DE8065A18B4299BA` | Rollback-only tests |
 

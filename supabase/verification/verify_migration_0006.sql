@@ -10,8 +10,8 @@
 --   - V6–V12 run inside explicit BEGIN ... ROLLBACK; blocks using synthetic
 --     RFC 2606 .invalid test UUIDs (never real accounts or emails) and
 --     SET LOCAL ROLE so zero state persists and session role reverts cleanly.
---   - Expected post-run live state: 164 pilot observations untouched
---     (160 susceptible + 4 intermediate, 0 resistant, 0 published, 0 eligible,
+--   - Expected post-run live state: 805 staged observations untouched
+--     (711 susceptible + 4 intermediate + 90 resistant, 0 published, 0 eligible,
 --      0 non-pending, 0 rows in public views) and 0 synthetic test rows left.
 -- =============================================================================
 
@@ -285,7 +285,7 @@ BEGIN
   SELECT count(*) INTO v_organisms FROM public.organisms;
   SELECT count(*) INTO v_antibiotics FROM public.antibiotics;
 
-  IF v_obs <> 164 OR v_countries <> 1 OR v_sources <> 1 OR v_datasets <> 1 OR v_organisms <> 4 OR v_antibiotics <> 21 THEN
+  IF v_obs <> 805 OR v_countries <> 1 OR v_sources <> 2 OR v_datasets <> 4 OR v_organisms <> 7 OR v_antibiotics <> 35 THEN
     RAISE EXCEPTION 'FAIL V9: unexpected curator counts obs=% c=% ds=% d=% org=% ab=%',
       v_obs, v_countries, v_sources, v_datasets, v_organisms, v_antibiotics;
   END IF;
@@ -441,8 +441,8 @@ $$;
 ROLLBACK;
 
 -- -----------------------------------------------------------------------------
--- V13: Final Pilot Snapshot & Zero Persistent Test Artifacts (READ-ONLY)
---      Expect: total=164, susceptible=160, intermediate=4, resistant=0,
+-- V13: Final 805-Row Staged Snapshot & Zero Persistent Test Artifacts (READ-ONLY)
+--      Expect: total=805, susceptible=711, intermediate=4, resistant=90,
 --              published=0, eligible=0, non_pending=0,
 --              pub_res_view=0, pub_surv_view=0, test_users=0
 -- -----------------------------------------------------------------------------
