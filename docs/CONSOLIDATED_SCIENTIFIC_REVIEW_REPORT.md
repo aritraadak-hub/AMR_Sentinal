@@ -23,7 +23,23 @@
 
 ---
 
-## 2. Scientific Integrity Checks & Metadata Verification
+## 2. Scientific Integrity Checks & Machine-Verified Provenance Evidence
+
+**Fresh deterministic CSV audit (`2026-12-31`, across all `3` validated CSVs & `3` quarantine CSVs):**
+
+| Provenance / Scope Metric | Verified Value |
+| --- | --- |
+| Total / unique natural keys | **`805` / `805`** (`0` duplicates across all 3 batches) |
+| Distinct organisms | **`7`** (`acinetobacter-baumannii`, `escherichia-coli`, `klebsiella-pneumoniae`, `mrsa`, `salmonella-paratyphi-a`, `salmonella-typhi`, `staphylococcus-aureus`) |
+| Distinct antimicrobial agents | **`35`** |
+| Distinct specimen scopes | **`10`** (`all_except_faeces`, `all_except_faeces_urine`, `all_samples`, `blood`, `blood+pus_aspirate+osbf`, `blood+urine+pus_aspirate+osbf`, `osbf`, `pus_aspirate`, `pus_aspirate+osbf`, `urine`) |
+| Distinct care settings | **`4`** (`all`, `icu`, `opd`, `ward`) |
+| Distinct subnational / regional labels | **`27`** |
+| Primary source PDFs | **`4`** (`1725536060_annual_report_2023.pdf`, `amr35.pdf`, `amr36.pdf`, `amr37.pdf`) |
+| Source tables | **`12`** (`Table 3.7`, `3.10`, `3.11`, `4`, `4.1`, `5`, `5.1`, `5.2`, `6`, `7.3`, `7.9`, `8`) |
+| Surveillance year span | **`2017–2023`** (`7` distinct years) |
+| Missing `source_report_name` / `source_table_ref` / `pdf_page` / `printed_page` / `specimen_scope` / `source_row_ref` | **`0` / `0` / `0` / `0` / `0` / `0`** |
+| Quarantine CSV rows (`18` pilot + `2` Step 2A + `61` Step 2C/2D) | **`81` rows — `0` `source_row_ref` overlap** with validated `805` rows |
 
 1. **Strict Measure Polarity Separation:**
    - All `90` NARS-Net observations store `reported_measure_type = 'resistant'` with `number_resistant` and `reported_resistance_pct` populated verbatim.
