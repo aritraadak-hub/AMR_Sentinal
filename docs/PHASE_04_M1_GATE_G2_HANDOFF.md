@@ -4,7 +4,7 @@
 **Phase:** Phase 4 M1 — Gate G2 Documentation Review & Reviewer Handoff *(Non-Executable)*  
 **Date:** 2026-12-31  
 **Repository:** `aritraadak-hub/AMR_Sentinal`  
-**Status:** **STOPPED AT GATE G2 — Handoff Packet Ready for Qualified Human Reviewer (Zero SQL Drafted or Executed)**
+**Status:** **STOPPED AT GATE G2 — SQL Drafts Ready at Commit `2e8fca6` (Static Checks Passed; Zero Live SQL Executed; Pending Human Approval)**
 
 ---
 
@@ -23,7 +23,7 @@ This document consolidates everything a **qualified SQL/security reviewer** need
 | **2023 Pilot Dataset** | **`164` observations** live & verified unpublished (`160` S + `4` I, `0` R; `0` rows in public views). |
 | **Design Decisions `D1`–`D8`** | **Approved** (Phase 4.6 sign-off). |
 | **Human Decisions `HD-1`–`HD-5`** | **Explicitly recorded** (`2026-12-31`, Gate G1 approved for **drafting only**). |
-| **Migration `0006` & `verify_migration_0006.sql`** | **NOT drafted yet** (drafting authorized by `HD-5`, pending separate request). |
+| **Migration `0006` & `verify_migration_0006.sql`** | **Drafted at commit `2e8fca6`** (static checks passed; **NOT executed** against live Supabase). |
 | **Live Auth / RBAC / `@supabase/ssr`** | **Not implemented yet** (deferred until Gates G2/G3 close). |
 | **Dashboard (Phases 5.1–5.6)** | **Closed** on synthetic demo data only (`13/13` tests, `17/17` prod checks, isolated `R`/`S`/`I`/`NS` modes). |
 
@@ -50,11 +50,13 @@ This document consolidates everything a **qualified SQL/security reviewer** need
 
 ## 3. Outstanding Prerequisites & Approvals
 
-### A. Before Gate G2 Technical Inspection Can Start
-1. **Draft Migration `0006` files** *(authorized by `HD-5`, awaiting user instruction)*:
-   - `supabase/migrations/20261230000006_auth_and_roles.sql`
-   - `supabase/verification/verify_migration_0006.sql`
+### A. Completed Draft Prerequisite (Commit `2e8fca6`)
+1. **Draft Migration `0006` files** *(complete under `HD-5`; static audit passed; **NOT executed**)*:
+   - `supabase/migrations/20261230000006_auth_and_roles.sql` (`811` lines)
+   - `supabase/verification/verify_migration_0006.sql` (`460` lines)
 2. **Confirm zero drift against frozen baseline:** `git diff` confirms Migrations `0001`–`0005` and existing verification scripts are unchanged, with zero credentials/emails/UUIDs committed (`HD-2`).
+
+> For the **automated static vs. human approval** matrix, the **7 draft defaults (`R1`–`R7`)**, and the **Gate G3 readiness package**, see `docs/PHASE_04_M1_GATE_G3_READINESS.md`.
 
 ### B. Before Gate G2 Execution Approval Can Be Granted
 1. **Supabase Auth Dashboard manual config (`HD-3`):**
@@ -156,4 +158,4 @@ Must remain **identical** before and after Gate G2 (verified via **`V13`**):
 
 ---
 
-**Gate G2 Handoff Status:** **READY FOR QUALIFIED HUMAN REVIEW (Documentation Only).** Stopped at Gate G2. Zero SQL drafted or executed, zero live Supabase changes, zero accounts provisioned, zero pilot records published, zero credentials exposed.
+**Gate G2 Handoff Status:** **SQL DRAFTS READY FOR QUALIFIED HUMAN REVIEW (Commit `2e8fca6`; Documentation Updated Only).** Stopped at Gate G2. Static checks passed; zero live SQL executed, zero live Supabase changes, zero accounts provisioned, zero pilot records published, zero credentials exposed.
