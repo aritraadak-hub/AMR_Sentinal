@@ -2,14 +2,20 @@
  * AMR Sentinel — Supabase PostgreSQL Database Type Definitions
  *
  * Matches migrations:
- *   - 20261230000001_initial_amr_schema.sql
- *   - 20261230000002_indexes_and_constraints.sql
- *   - 20261230000003_rls_and_security.sql
+ *   - 20261230000001_initial_amr_schema.sql (live)
+ *   - 20261230000002_indexes_and_constraints.sql (live)
+ *   - 20261230000003_rls_and_security.sql (live)
+ *   - 20261230000004_complete_database_setup.sql (live)
+ *   - 20261230000005_surveillance_schema_enhancements.sql (live)
+ *   - 20261230000006_auth_and_roles.sql (DRAFTED at commit 2e8fca6 — NOT live yet;
+ *     pending Gate G2 human review & manual execution)
  *
  * When a live Supabase project is configured, you can regenerate or verify
  * these types with:
  *   supabase gen types typescript --project-id <ref> > src/lib/supabase/database.types.ts
  */
+
+import type { AppRole, AuditEntityType } from "@/lib/auth/roles";
 
 export type Json =
   | string
@@ -469,19 +475,36 @@ export interface Database {
           country_id: string;
           organism_id: string;
           antibiotic_id: string;
-          surveillance_year: number;
+          surveillance_year?: number | null;
+          period_start_year?: number | null;
+          period_end_year?: number | null;
+          period_label?: string | null;
+          reported_measure_type?: ReportedMeasureType | null;
           specimen_category?: string | null;
+          specimen_scope?: string | null;
           care_setting?: string | null;
+          subnational_region?: string | null;
           age_group?: string | null;
+          stratification_label?: string | null;
           number_tested?: number | null;
+          reported_numerator?: number | null;
+          reported_percentage?: number | null;
           number_resistant?: number | null;
           number_intermediate?: number | null;
           number_susceptible?: number | null;
+          number_non_susceptible?: number | null;
           reported_resistance_pct?: number | null;
           breakpoint_standard?: string | null;
           breakpoint_version?: string | null;
           data_quality_status?: DataQualityStatus;
+          publication_eligible?: boolean;
           quality_flags?: string[];
+          source_report_name?: string | null;
+          source_table_ref?: string | null;
+          pdf_page?: number | null;
+          printed_page?: string | null;
+          extraction_method?: ExtractionMethod | null;
+          source_footnote?: string | null;
           source_row_ref?: string | null;
           provenance_notes?: string | null;
           metadata?: Json;
@@ -562,6 +585,79 @@ export interface Database {
             referencedColumns: ["id"];
           },
         ];
+      };
+      /**
+       * Migration 0006 draft tables (NOT executed on live Supabase yet —
+       * pending Gate G2 human review & manual execution).
+       */
+      user_profiles: {
+        Row: {
+          user_id: string;
+          display_name: string;
+          institution: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          display_name: string;
+          institution?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          display_name?: string;
+          institution?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      user_roles: {
+        Row: {
+          user_id: string;
+          role: AppRole;
+          granted_by: string | null;
+          granted_at: string;
+        };
+        Insert: {
+          user_id: string;
+          role: AppRole;
+          granted_by?: string | null;
+          granted_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          role?: AppRole;
+          granted_by?: string | null;
+          granted_at?: string;
+        };
+        Relationships: [];
+      };
+      audit_events: {
+        Row: {
+          id: string;
+          actor_id: string | null;
+          entity_type: AuditEntityType;
+          entity_id: string;
+          action: string;
+          previous_state: Json | null;
+          next_state: Json;
+          rationale: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          actor_id?: string | null;
+          entity_type: AuditEntityType;
+          entity_id: string;
+          action: string;
+          previous_state?: Json | null;
+          next_state: Json;
+          rationale: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
       };
     };
     Views: {
@@ -674,7 +770,45 @@ export interface Database {
         Relationships: [];
       };
     };
-    Functions: Record<string, never>;
+    /**
+     * Migration 0006 draft RPC/helper signatures (NOT live until Gate G2 closes).
+     */
+    Functions: {
+      has_role: {
+        Args: { p_role: AppRole };
+        Returns: boolean;
+      };
+      has_any_role: {
+        Args: { p_roles: AppRole[] };
+        Returns: boolean;
+      };
+      curator_review_observation: {
+        Args: {
+          p_observation_id: string;
+          p_data_quality_status: DataQualityStatus;
+          p_publication_eligible: boolean;
+          p_rationale: string;
+        };
+        Returns: Json;
+      };
+      admin_set_observation_publication: {
+        Args: {
+          p_observation_id: string;
+          p_is_published: boolean;
+          p_rationale: string;
+        };
+        Returns: Json;
+      };
+      admin_set_user_role: {
+        Args: {
+          p_user_id: string;
+          p_role: AppRole;
+          p_granted: boolean;
+          p_rationale: string;
+        };
+        Returns: Json;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
@@ -692,3 +826,6 @@ export type PublishedResistanceObservationRow =
   Database["public"]["Views"]["published_resistance_observations"]["Row"];
 export type PublishedSurveillanceObservationRow =
   Database["public"]["Views"]["published_surveillance_observations"]["Row"];
+export type UserProfileRow = Database["public"]["Tables"]["user_profiles"]["Row"];
+export type UserRoleRow = Database["public"]["Tables"]["user_roles"]["Row"];
+export type AuditEventRow = Database["public"]["Tables"]["audit_events"]["Row"];

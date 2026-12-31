@@ -1,7 +1,7 @@
 # AMR Sentinel — Project Specification
 
 **Full Name:** Antimicrobial Resistance Surveillance and Intelligence Platform  
-**Version:** 0.3.0 (Phase 3 — Database Foundation)  
+**Version:** 0.4.0 (Phase 4 — Auth/RBAC Preparation, Curation UI & Multi-Mode Synthetic Dashboard)  
 **Purpose:** Academic research, scientific visualization, and research paper preparation.
 
 ## 1. Vision & Scope
@@ -23,8 +23,8 @@ AMR Sentinel is a fresh, research-grade web platform built to support transparen
 | Supabase Client | `@supabase/supabase-js` | Phase 3 |
 | Code Quality | ESLint (`eslint-config-next` flat config) | Phase 1 |
 | Version Control | Git / GitHub | Phase 1 (local Git init); remote push upon approval |
-| Database | Supabase PostgreSQL (`supabase/migrations/`) | Phase 3 (schema & client foundation; remote setup pending) |
-| Authentication | Supabase Auth | Future phase |
+| Database | Supabase PostgreSQL (`supabase/migrations/`) | Phase 3 (`0001`–`0005` live; `0006` drafted, pending Gate G2) |
+| Authentication | Supabase Auth | Phase 4 (UI preview, RBAC helpers & SQL draft ready; live wiring pending Gates G2/G3) |
 | Object Storage | Supabase Storage | Future phase |
 | Scheduled Ingestion / Jobs | Supabase Cron | Future phase |
 | Hosting & Deployment | Vercel | Future phase |
@@ -66,9 +66,17 @@ AMR Sentinel is a fresh, research-grade web platform built to support transparen
 - Row Level Security (RLS) enabled on all 7 tables with explicit write revocation for `anon`/`authenticated` and public read-only access strictly limited to explicitly published records (and verified observations inside published datasets).
 - Server-only typed Supabase integration in `src/lib/supabase/` (`database.types.ts`, `env.ts`, `server.ts`, `health.ts`) and read-only connectivity endpoint `GET /api/health/database`.
 - Setup and schema guides in `docs/DATABASE_SCHEMA.md` and `docs/SUPABASE_SETUP.md`.
-- Live Supabase project provisioning and migration execution remain manual steps pending user setup.
+- Live Supabase migrations `0001`–`0005` applied manually and verified read-only (`164` 2023 pilot observations staged, `pending`, `publication_eligible = false`, `is_published = false`; `0` rows in public views).
+
+### Phase 4 & Synthetic Dashboard Foundation (Current Status)
+- Presentation-only `/login`, `/account`, and `/review` workspace routes with provenance drawer, polarity badges, and empty audit timeline (mock preview data only).
+- Canonical 3-role RBAC definitions (`researcher`, `curator`, `admin` — mock `viewer` removed per `D8`), open-redirect sanitizer, and pure validation guards under `src/lib/auth/` with offline unit tests (`npm run test:auth`).
+- Migration `0006` (`20261230000006_auth_and_roles.sql`) and `verify_migration_0006.sql` drafted at commit `2e8fca6` (NOT executed live — awaiting Gate G2 human approval).
+- Scientific Dashboard foundation (Phases 5.1–5.6) completed on **synthetic demonstration data only** with isolated `R`/`S`/`I`/`NS` measurement modes, weighted calculations, missing-year gaps, and verified `13/13` unit tests + `17/17` production checks.
 
 ## 5. Planned Features & Future Phases
+
+*(Note: Phases 5.1–5.6 built the synthetic-data dashboard foundation early while live auth awaited human gates; live ingestion/Cron and real-data dashboard wiring remain strictly blocked until Phase 4 closes.)*
 
 1. **Phase 2 — Core UI Shell & Design System**
    - Accessible layout shell, navigation, reusable scientific UI primitives, typography hierarchy, and empty-state patterns.

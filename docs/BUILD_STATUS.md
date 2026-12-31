@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Phase 4 M1 — Gate G2 Human-Review Handoff & Gate G3 Readiness Ready (Stopped at Gate G2; Static Audit Passed on `2e8fca6`; No Live SQL Executed)**
+Current Phase: **Phase 04 — All Authorized Offline Work Complete (45/45 Tests, Lint/Typecheck/Build Green; Stopped at Human Gates `G2`–`G4`; Phase 05 NOT Started)**
 
 ## Phase Overview
 
@@ -41,7 +41,7 @@ Current Phase: **Phase 4 M1 — Gate G2 Human-Review Handoff & Gate G3 Readiness
 | Phase 4 M1 (Gate G1) | Gate G1 Approval Documentation & Sign-Off | **Approved (Draft Only)** — `HD-1`–`HD-5` explicitly recorded 2026-12-31 ([report](PHASE_04_M1_GATE_G1_REVIEW.md)) |
 | Phase 4 M1 (Gate G2) | Gate G2 Checklist, SQL Drafts (`2e8fca6`) & Reviewer Handoff | Static checks passed — stopped at Gate G2 for qualified human review; **NOT executed live** ([checklist](PHASE_04_M1_GATE_G2_CHECKLIST.md), [handoff](PHASE_04_M1_GATE_G2_HANDOFF.md)) |
 | Phase 4 M1 (Gate G3) | Gate G3 Readiness Package (Private Admin Bootstrap & M3–M5 Entry) | Ready — blocked on Gate G2 human approval, execution & `V1`–`V13` closure ([readiness](PHASE_04_M1_GATE_G3_READINESS.md)) |
-| Phase 4 (Live Auth) | Migration `0006` Execution & Live Auth Integration | **Drafted (`2e8fca6`, NOT Executed)** — live execution & M3–M5 blocked on Gate G2/G3 human approvals |
+| Phase 4 (Live Auth) | Migration `0006` Draft, `D8` Cleanup, RBAC Lib & DB Types | **Offline work complete** (`45/45` tests, lint/typecheck/build green); **live SQL/auth blocked on Gates `G2`–`G4`** ([status](PHASE_04_STATUS_REPORT.md)) |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |

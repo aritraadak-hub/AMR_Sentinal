@@ -1,21 +1,16 @@
-import { Eye, FlaskConical, ShieldCheck, UserCheck } from "lucide-react";
-import type { UserRole } from "@/lib/mock/auth-preview";
+import { FlaskConical, ShieldCheck, UserCheck } from "lucide-react";
+import type { AppRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/cn";
 
 interface RoleBadgeProps {
-  role: UserRole;
+  role: AppRole;
   className?: string;
 }
 
 const ROLE_META: Record<
-  UserRole,
-  { label: string; classes: string; icon: "viewer" | "researcher" | "curator" | "admin" }
+  AppRole,
+  { label: string; classes: string; icon: AppRole }
 > = {
-  viewer: {
-    label: "Viewer",
-    classes: "border-border bg-background text-foreground/80",
-    icon: "viewer",
-  },
   researcher: {
     label: "Researcher",
     classes: "border-border bg-light-green/60 text-forest",
@@ -44,9 +39,7 @@ export function RoleBadge({ role, className }: RoleBadgeProps) {
         className
       )}
     >
-      {meta.icon === "viewer" ? (
-        <Eye className="h-3 w-3 shrink-0" aria-hidden="true" />
-      ) : meta.icon === "researcher" ? (
+      {meta.icon === "researcher" ? (
         <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />
       ) : meta.icon === "curator" ? (
         <UserCheck className="h-3 w-3 shrink-0" aria-hidden="true" />

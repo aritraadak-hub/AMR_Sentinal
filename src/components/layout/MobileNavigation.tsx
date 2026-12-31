@@ -185,7 +185,7 @@ export function MobileNavigation({
                 </p>
                 <div className="mt-0.5 flex items-center gap-1.5">
                   <RoleBadge
-                    role={MOCK_CURRENT_USER.roles[0] ?? "viewer"}
+                    role={MOCK_CURRENT_USER.roles[0] ?? "researcher"}
                     className="px-1.5 py-0 text-[10px]"
                   />
                   <span className="font-mono text-[9px] text-foreground/55">

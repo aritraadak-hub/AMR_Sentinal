@@ -8,7 +8,12 @@
  * - All 164 live 2023 pilot observations remain untouched and unpublished in Supabase.
  */
 
-export type UserRole = "viewer" | "researcher" | "curator" | "admin";
+import {
+  ROLE_DESCRIPTIONS as CANONICAL_ROLE_DESCRIPTIONS,
+  type AppRole,
+} from "@/lib/auth/roles";
+
+export type UserRole = AppRole;
 
 export type MeasurePolarity =
   | "susceptible"
@@ -73,15 +78,8 @@ export interface MockAuditEvent {
   rationale: string;
 }
 
-export const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
-  viewer: "Read-only access to explicitly published surveillance data.",
-  researcher:
-    "Read access to published surveillance data and future export tooling.",
-  curator:
-    "Inspects unpublished staging rows and prepares quality review decisions (future Phase 4.3+).",
-  admin:
-    "Full curation oversight, role administration, and single-row publish approval (future Phase 4.3+).",
-};
+export const ROLE_DESCRIPTIONS: Record<UserRole, string> =
+  CANONICAL_ROLE_DESCRIPTIONS;
 
 export const MOCK_CURRENT_USER: MockUserProfile = {
   id: "mock-user-00000000-0000-0000-0000-preview",

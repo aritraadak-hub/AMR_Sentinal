@@ -5,11 +5,8 @@ import { AccountProfileForm } from "@/components/auth/AccountProfileForm";
 import { RoleBadge } from "@/components/auth/RoleBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
-import {
-  MOCK_CURRENT_USER,
-  ROLE_DESCRIPTIONS,
-  type UserRole,
-} from "@/lib/mock/auth-preview";
+import { APP_ROLES, ROLE_DESCRIPTIONS } from "@/lib/auth/roles";
+import { MOCK_CURRENT_USER } from "@/lib/mock/auth-preview";
 
 export const metadata: Metadata = {
   title: "Account Profile (UI Preview)",
@@ -17,7 +14,7 @@ export const metadata: Metadata = {
     "Presentation-only researcher account profile and role overview for AMR Sentinel using mock data.",
 };
 
-const ALL_ROLES: UserRole[] = ["viewer", "researcher", "curator", "admin"];
+const ALL_ROLES = APP_ROLES;
 
 export default function AccountPage() {
   return (
@@ -106,9 +103,9 @@ export default function AccountPage() {
       {/* Role taxonomy reference preview */}
       <SectionCard
         title="Platform Role Taxonomy (Preview Reference)"
-        description="Illustrative badge states. Per Phase 4.6 decision D8, the mock viewer role will be removed during live auth integration, leaving researcher, curator, and admin (anonymous visitors retain public read-only access)."
+        description="Canonical authenticated role taxonomy aligned with Phase 4.6 decision D8: researcher, curator, and admin. Anonymous visitors (unauthenticated) retain public read-only access to published surveillance data only."
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {ALL_ROLES.map((role) => (
             <div
               key={role}
