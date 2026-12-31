@@ -21,7 +21,7 @@
 | **Real-Data Step 2B: Live Read-Only Loader** | **COMPLETE** | Anon-key RLS loader (`published-loader.ts`) wired into `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets` (dynamic `Published (Live)` count + disclaimer), **`/organisms`**, and **`/antibiotics`**; honest empty default (`—` disabled year dropdowns when `0` rows) + `Synthetic Demo` toggle ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)). |
 | **Real-Data Step 2C–2F: ICMR-AMRSN 2023 `% S`** | **LIVE (UNPUBLISHED)** | Executed & verified live (**`U1`–`U8` ALL PASS, `2026-12-31`**): **`551` `% S` rows** (`T3.10=173, T3.11=172, T7.3=192, T7.9 MRSA=14`), `0` published/eligible/non-pending, `0` leaks, `0` duplicates; combined live unpublished total **`805` rows** ([2C](STEP_02C_DATA_VERIFICATION_REPORT.md), [2D](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md), [2E](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md), [2F](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)). |
 | **Auth/RBAC & D1 Publishing Migrations (`0006`–`0007`)** | **LIVE & VERIFIED (`G2 CLOSED`)** | Executed & verified live (`2026-12-31`): `0006` (`V1`–`V13` PASS; `V13=805/711/4/90`, `0` pub/elig/non-pending, `0` view rows, `0` test users) + `0007` (`R1`–`R5` PASS; all 3 RPCs `anon_can_exec=false`, `auth_can_exec=true`). |
-| **Live Gates (`G3`, `G4`) & Vercel Deploy** | **PENDING MANUAL APPROVAL** | Gate G2 closed; `805` staged rows remain unpublished (`0` visible in public views); next: Gate G3 private admin setup, Gate G4 publication, deployment & manual NVDA/VoiceOver QA ([checklist](PRODUCTION_READINESS_CHECKLIST.md)). |
+| **Live Gates (`G3`, `G4`) & Vercel Deploy** | **READY TO EXECUTE (`G3` NEXT)** | Gate G2 closed; `805` staged rows remain unpublished (`0` visible in public views); complete G3/G4 RPC templates, real-data validation & Vercel launch checklist prepared in [GATE_G3_G4_LAUNCH_RUNBOOK.md](GATE_G3_G4_LAUNCH_RUNBOOK.md) & [PRODUCTION_READINESS_CHECKLIST.md](PRODUCTION_READINESS_CHECKLIST.md). |
 
 ---
 
@@ -71,10 +71,10 @@
 | 2. Scientific Engine, Live RLS Loader & Exports (`18` suites, `65/65` QA) | 25% | 25% | Track 1 | 0 d | **Complete** |
 | 3. Database Schema `0001`–`0005` & Live `805`-Row Staging (`Step 2F`) | 25% | 25% | Track 2 | 0 d | **Complete (`U1`–`U8` PASS)** |
 | 4. **Gate G2** — Scientific Sign-Off & Migrations `0006`–`0007` | 12% | 12% | Step 2F closed; backup/PITR; `HD-3` signup off | 0 d | **CLOSED (`2026-12-31`)** ([evidence](GATE_G2_EXECUTION_AND_SIGNOFF.md)) |
-| 5. **Gate G3** — Private Admin Setup | 5% | 0% | Gate G2 closed | 0.25 d | **`[ ]` Next Gate** |
-| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 0% | Gates G2 & G3 complete | 0.5 d | `[ ]` Pending |
-| 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 (or empty preview) | 0.5–1 d | `[ ]` Pending |
-| **Total Core v1 Launch Scope** | **100%** | **88%–90%** | — | **~1–2 d** | **Stopped at Gate G3** |
+| 5. **Gate G3** — Private Admin Setup | 5% | 2% *(runbook ready)* | Gate G2 closed | 15 min | **`[ ]` Next Gate** ([runbook](GATE_G3_G4_LAUNCH_RUNBOOK.md)) |
+| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 2% *(RPC SQL template verified against 0006/0007)* | Gates G2 & G3 complete | 30 min | `[ ]` Pending ([runbook](GATE_G3_G4_LAUNCH_RUNBOOK.md)) |
+| 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 (or empty preview) | 2–4 hr | `[ ]` Pending |
+| **Total Core v1 Launch Scope** | **100%** | **92%** | — | **~3–5 hr** | **Ready for Gate G3** |
 
 *Progress note:* Exact arithmetic of the weighted completed sub-deliverables is **82%–88%** (rounded to **~85%–88%** in prose: **100% of offline engineering + 100% of live staging complete**, `~40%–50%` of governance/deployment prep drafted offline, `0%` of live G2–G4 approvals/manual screen-reader testing executed). Using the **strict conservative floor (82%)** is safest for scheduling (~**2–3 working days** remaining depending on human review turnaround).
 
