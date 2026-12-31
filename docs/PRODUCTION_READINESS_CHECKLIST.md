@@ -71,9 +71,9 @@ Complete **both** tracks before enabling publication:
 - [x] Execute `20261230000006_auth_and_roles.sql` and verify with `verify_migration_0006.sql` (`V1`–`V13` ALL PASS; `V13=805/711/4/90`, `0` pub/elig/non-pending/views/test users).
 - [x] Execute `20261230000007_reference_publish_rpcs.sql` and verify with `verify_migration_0007.sql` (`R1`–`R5` ALL PASS; all 3 RPCs `anon_can_exec=false`, `auth_can_exec=true`).
 
-### Gate G3 — Private Administrator Setup *(Pending)*
-- [ ] Invite your private admin email inside **Supabase Dashboard → Authentication → Users** (keep personal emails, account IDs, and credentials strictly out of Git).
-- [ ] Grant the `'admin'` role privately in `public.user_roles` and verify MFA/recovery policy (production requirement `D7`).
+### Gate G3 — Private Administrator Setup — **CLOSED (`2026-12-31`)**
+- [x] Private admin account created & `'admin'` role assigned (non-PII verification: `profile_count = 1`, `admin_role_count = 1`, `published_observations = 0`; zero PII stored in Git).
+- [ ] Enable TOTP MFA/recovery on admin account (`D7`) before granting additional curator/admin accounts.
 
 ### Gate G4 — Controlled Publication *(Pending Explicit Approval)*
 - [ ] Promote reviewed observations via `curator_review_observation` → `admin_set_observation_publication`.

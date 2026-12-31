@@ -1,7 +1,7 @@
 # AMR Sentinel — Consolidated Implementation & Build Status
 
 **Last updated:** 2026-12-31  
-**Current State:** **Gate G2 CLOSED (`2026-12-31`) — Migrations `0001`–`0007` LIVE & VERIFIED (`V1`–`V13` & `R1`–`R5` PASS); ALL `805` Observations Live & Unpublished (`90` R + `711` S + `4` I, `0` Published) — NEXT: Gate G3 (Private Admin Setup)**
+**Current State:** **Gates G2 & G3 CLOSED (`2026-12-31`) — Migrations `0001`–`0007` Live; `1` Private Admin Verified (`profile_count=1`, `admin_role_count=1`, `published_observations=0`); ALL `805` Observations Live & Unpublished — NEXT: Gate G4 Controlled Publication**
 
 > This document is the single consolidated status tracker for AMR Sentinel. All completed historical phase reports remain preserved in `docs/`.
 
@@ -21,7 +21,7 @@
 | **Real-Data Step 2B: Live Read-Only Loader** | **COMPLETE** | Anon-key RLS loader (`published-loader.ts`) wired into `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets` (dynamic `Published (Live)` count + disclaimer), **`/organisms`**, and **`/antibiotics`**; honest empty default (`—` disabled year dropdowns when `0` rows) + `Synthetic Demo` toggle ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)). |
 | **Real-Data Step 2C–2F: ICMR-AMRSN 2023 `% S`** | **LIVE (UNPUBLISHED)** | Executed & verified live (**`U1`–`U8` ALL PASS, `2026-12-31`**): **`551` `% S` rows** (`T3.10=173, T3.11=172, T7.3=192, T7.9 MRSA=14`), `0` published/eligible/non-pending, `0` leaks, `0` duplicates; combined live unpublished total **`805` rows** ([2C](STEP_02C_DATA_VERIFICATION_REPORT.md), [2D](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md), [2E](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md), [2F](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)). |
 | **Auth/RBAC & D1 Publishing Migrations (`0006`–`0007`)** | **LIVE & VERIFIED (`G2 CLOSED`)** | Executed & verified live (`2026-12-31`): `0006` (`V1`–`V13` PASS; `V13=805/711/4/90`, `0` pub/elig/non-pending, `0` view rows, `0` test users) + `0007` (`R1`–`R5` PASS; all 3 RPCs `anon_can_exec=false`, `auth_can_exec=true`). |
-| **Live Gates (`G3`, `G4`) & Vercel Deploy** | **READY TO EXECUTE (`G3` NEXT)** | Gate G2 closed; `805` staged rows remain unpublished (`0` visible in public views); complete G3/G4 RPC templates, real-data validation & Vercel launch checklist prepared in [GATE_G3_G4_LAUNCH_RUNBOOK.md](GATE_G3_G4_LAUNCH_RUNBOOK.md) & [PRODUCTION_READINESS_CHECKLIST.md](PRODUCTION_READINESS_CHECKLIST.md). |
+| **Live Gates (`G4`) & Vercel Deploy** | **READY TO EXECUTE (`G4` NEXT)** | Gate G3 closed (non-PII counts: `profile_count=1`, `admin_role_count=1`, `published_observations=0`); complete G4 RPC templates, real-data validation & Vercel launch checklist ready in [GATE_G3_G4_LAUNCH_RUNBOOK.md](GATE_G3_G4_LAUNCH_RUNBOOK.md). |
 
 ---
 
@@ -54,8 +54,8 @@
 3. **Stage `551` ICMR-AMRSN 2023 `% S` rows (unpublished) — DONE & VERIFIED LIVE `2026-12-31`:** `data/processed/step2d_icmr_2023_import_draft.sql` executed cleanly.
 4. **Verify combined `805` rows (`SELECT`-only) — DONE & ALL PASS `2026-12-31`:** `supabase/verification/post_combined_805_unified.sql` (**`U1`–`U8` ALL PASS**) confirmed **`805` total live unpublished rows** (`90` R + `711` S + `4` I, `0` published, `0` eligible, `0` non-pending, `0` duplicate natural-key groups, `0` quarantine/PDF-error leaks, `0` visible in both public views).
 5. **Gate G2 (Scientific Sign-Off + Auth/RBAC & D1 RPCs) — CLOSED & VERIFIED LIVE `2026-12-31`:** All 6 scientific review decisions approved (`08217ad`), backups/PITR enabled, public signup disabled (`HD-3`). `20261230000006_auth_and_roles.sql` + `verify_migration_0006.sql` (`V1`–`V13` PASS; `V13`: `805/711/4/90`, `0` pub/elig/non-pending/views/test users) and `20261230000007_reference_publish_rpcs.sql` + `verify_migration_0007.sql` (`R1`–`R5` PASS; `anon_can_exec=false`, `auth_can_exec=true` on all 3 RPCs) executed cleanly.
-6. **Gate G3 (Private Admin Bootstrap) — NEXT APPROVAL CHECKPOINT:** Invite your private admin email in Supabase Auth (never commit email/account ID/credentials to Git), grant `'admin'` privately in `public.user_roles`, confirm MFA/recovery plan (`D7`), and wire/test live Supabase Auth only if requested.
-7. **Gate G4 (Scientific Approval & Publish):** Review staged observations against source PDFs, promote approved observations via `curator_review_observation` → `admin_set_observation_publication`, and publish their parent country/source/organisms/antibiotics/datasets via Migration `0007` RPCs (`review_dataset_publish_readiness` confirms `ready_for_public_view = true`). Real data will immediately appear on `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets`, `/organisms`, and `/antibiotics`.
+6. **Gate G3 (Private Admin Bootstrap) — CLOSED & VERIFIED LIVE `2026-12-31`:** Non-PII counts confirmed `profile_count = 1`, `admin_role_count = 1`, `published_observations = 0` (zero PII stored in Git; MFA `D7` reminder stays active before adding additional staff).
+7. **Gate G4 (Controlled Publication) — NEXT APPROVAL CHECKPOINT:** Execute the staged RPC sequence in [GATE_G3_G4_LAUNCH_RUNBOOK.md](GATE_G3_G4_LAUNCH_RUNBOOK.md) (`refs → observations → datasets → review_dataset_publish_readiness`) and verify all 7 live RLS routes (`/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets`, `/organisms`, `/antibiotics`).
 8. **Optional Dataset Expansion:** Place `AMRSN_Annual_Report_2022.pdf` and `1763981012_icmramrsnannualreport2024.pdf` into `data/raw/` to verify the remaining `1,619` ICMR-AMRSN rows.
 9. **Deployment & Manual QA:** Configure Vercel env vars (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; keep `SUPABASE_SERVICE_ROLE_KEY` server-only), deploy, and complete [PRODUCTION_READINESS_CHECKLIST.md](PRODUCTION_READINESS_CHECKLIST.md) & [MANUAL_SCREEN_READER_CHECKLIST.md](MANUAL_SCREEN_READER_CHECKLIST.md).
 
@@ -71,10 +71,10 @@
 | 2. Scientific Engine, Live RLS Loader & Exports (`18` suites, `65/65` QA) | 25% | 25% | Track 1 | 0 d | **Complete** |
 | 3. Database Schema `0001`–`0005` & Live `805`-Row Staging (`Step 2F`) | 25% | 25% | Track 2 | 0 d | **Complete (`U1`–`U8` PASS)** |
 | 4. **Gate G2** — Scientific Sign-Off & Migrations `0006`–`0007` | 12% | 12% | Step 2F closed; backup/PITR; `HD-3` signup off | 0 d | **CLOSED (`2026-12-31`)** ([evidence](GATE_G2_EXECUTION_AND_SIGNOFF.md)) |
-| 5. **Gate G3** — Private Admin Setup | 5% | 2% *(runbook ready)* | Gate G2 closed | 15 min | **`[ ]` Next Gate** ([runbook](GATE_G3_G4_LAUNCH_RUNBOOK.md)) |
-| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 2% *(RPC SQL template verified against 0006/0007)* | Gates G2 & G3 complete | 30 min | `[ ]` Pending ([runbook](GATE_G3_G4_LAUNCH_RUNBOOK.md)) |
+| 5. **Gate G3** — Private Admin Setup | 5% | 5% | Gate G2 closed | 0 d | **CLOSED (`2026-12-31`, `1/1/0`)** |
+| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 2% *(RPC SQL template verified against 0006/0007)* | Gates G2 & G3 closed | 30 min | **`[ ]` Next Gate** ([runbook](GATE_G3_G4_LAUNCH_RUNBOOK.md)) |
 | 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 (or empty preview) | 2–4 hr | `[ ]` Pending |
-| **Total Core v1 Launch Scope** | **100%** | **92%** | — | **~3–5 hr** | **Ready for Gate G3** |
+| **Total Core v1 Launch Scope** | **100%** | **95%** | — | **~2–4 hr** | **Ready for Gate G4** |
 
 *Progress note:* Exact arithmetic of the weighted completed sub-deliverables is **82%–88%** (rounded to **~85%–88%** in prose: **100% of offline engineering + 100% of live staging complete**, `~40%–50%` of governance/deployment prep drafted offline, `0%` of live G2–G4 approvals/manual screen-reader testing executed). Using the **strict conservative floor (82%)** is safest for scheduling (~**2–3 working days** remaining depending on human review turnaround).
 
