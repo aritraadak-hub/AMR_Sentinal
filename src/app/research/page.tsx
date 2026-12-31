@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BookOpen } from "lucide-react";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { FilterBar } from "@/components/ui/FilterBar";
+import { ResearchWorkspace } from "@/components/research/ResearchWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 
 export const metadata: Metadata = {
-  title: "Research Library",
+  title: "Research Library (Template Preview)",
   description:
-    "Reference workspace reserved for curated academic literature, surveillance guidelines, and methodological publications.",
+    "Searchable offline reference workspace with copyable APA, BibTeX, and plain-text citation templates. Contains zero fabricated publications.",
 };
 
 const REFERENCE_CATEGORIES = [
@@ -35,88 +32,17 @@ export default function ResearchPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Research"
-        badge="Library Empty"
+        badge="Synthetic Templates Only"
         title="Research Library"
-        description="Structured reference repository intended for organizing verified peer-reviewed literature, surveillance standards, and supporting research documents."
+        description="Search structured reference templates and copy honest citation snippets built strictly from available fields. No papers or DOIs are fabricated."
       />
 
-      <FilterBar
-        searchLabel="Search References"
-        searchPlaceholder="Title, author, journal, or DOI..."
-        statusNote="No references indexed yet"
-        disabled
-      >
-        <div>
-          <label
-            htmlFor="research-category"
-            className="mb-1.5 block text-xs font-medium text-foreground/75"
-          >
-            Category
-          </label>
-          <select
-            id="research-category"
-            disabled
-            defaultValue=""
-            className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-sm text-foreground/70 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <option value="">All categories</option>
-          </select>
-        </div>
-        <div>
-          <label
-            htmlFor="research-year"
-            className="mb-1.5 block text-xs font-medium text-foreground/75"
-          >
-            Publication Year
-          </label>
-          <select
-            id="research-year"
-            disabled
-            defaultValue=""
-            className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-sm text-foreground/70 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <option value="">All years</option>
-          </select>
-        </div>
-        <div>
-          <label
-            htmlFor="research-type"
-            className="mb-1.5 block text-xs font-medium text-foreground/75"
-          >
-            Document Type
-          </label>
-          <select
-            id="research-type"
-            disabled
-            defaultValue=""
-            className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-sm text-foreground/70 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <option value="">All types</option>
-          </select>
-        </div>
-      </FilterBar>
+      <ResearchWorkspace />
 
-      <SectionCard
-        title="Reference Collection"
-        description="Verified bibliographic records will appear here once literature curation is integrated."
+      <section
+        aria-labelledby="categories-heading"
+        className="grid grid-cols-1 gap-4 md:grid-cols-3"
       >
-        <EmptyState
-          icon={<BookOpen className="h-6 w-6" />}
-          statusLabel="No References Added"
-          title="No publications are cataloged yet"
-          description="This library intentionally contains no placeholder citations or fabricated publications. Verified references with DOI and attribution metadata will be added in future phases."
-          action={
-            <Link
-              href="/about"
-              className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-forest transition-colors hover:bg-background"
-            >
-              About This Platform
-            </Link>
-          }
-        />
-      </SectionCard>
-
-      <section aria-labelledby="categories-heading" className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <h2 id="categories-heading" className="sr-only">
           Planned Reference Categories
         </h2>

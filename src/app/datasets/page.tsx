@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Database } from "lucide-react";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { FilterBar } from "@/components/ui/FilterBar";
+import { DatasetsWorkspace } from "@/components/datasets/DatasetsWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 
 export const metadata: Metadata = {
-  title: "Dataset Library",
+  title: "Dataset Library (Demo Catalog)",
   description:
-    "Catalog of validated antimicrobial resistance surveillance datasets with provenance, licensing, and version metadata.",
+    "Searchable and filterable offline surveillance dataset catalog using clearly labelled synthetic demonstration fixtures.",
 };
 
 const PLANNED_METADATA_FIELDS = [
@@ -40,90 +37,16 @@ export default function DatasetsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Research"
-        badge="No Datasets Integrated"
+        badge="Synthetic Demo Catalog"
         title="Dataset Library"
-        description="Searchable catalog reserved for verified antimicrobial resistance surveillance datasets, including provenance records, license terms, and validation notes."
+        description="Search and filter dataset metadata, measure coverage, validation status, and provenance cards. Offline preview only — no live datasets are published."
       />
 
-      <FilterBar
-        searchLabel="Search Datasets"
-        searchPlaceholder="Search by title, source, or scope..."
-        statusNote="Catalog empty — read-only preview"
-        disabled
-      >
-        <div>
-          <label
-            htmlFor="datasets-source-type"
-            className="mb-1.5 block text-xs font-medium text-foreground/75"
-          >
-            Source Type
-          </label>
-          <select
-            id="datasets-source-type"
-            disabled
-            defaultValue=""
-            className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-sm text-foreground/70 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <option value="">All source types</option>
-          </select>
-        </div>
-        <div>
-          <label
-            htmlFor="datasets-scope"
-            className="mb-1.5 block text-xs font-medium text-foreground/75"
-          >
-            Geographic Scope
-          </label>
-          <select
-            id="datasets-scope"
-            disabled
-            defaultValue=""
-            className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-sm text-foreground/70 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <option value="">All scopes</option>
-          </select>
-        </div>
-        <div>
-          <label
-            htmlFor="datasets-status"
-            className="mb-1.5 block text-xs font-medium text-foreground/75"
-          >
-            Validation Status
-          </label>
-          <select
-            id="datasets-status"
-            disabled
-            defaultValue=""
-            className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-sm text-foreground/70 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <option value="">Any status</option>
-          </select>
-        </div>
-      </FilterBar>
-
-      <SectionCard
-        title="Registered Datasets"
-        description="Approved surveillance datasets will be listed here with full attribution and version metadata."
-      >
-        <EmptyState
-          icon={<Database className="h-6 w-6" />}
-          statusLabel="Catalog Empty"
-          title="No datasets have been integrated yet"
-          description="AMR Sentinel is currently at Phase 2 (UI shell). Database storage, ingestion pipelines, and dataset curation workflows are planned for subsequent approved phases. No placeholder datasets are listed."
-          action={
-            <Link
-              href="/methodology"
-              className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-forest transition-colors hover:bg-background"
-            >
-              View Provenance Standards
-            </Link>
-          }
-        />
-      </SectionCard>
+      <DatasetsWorkspace />
 
       <SectionCard
         title="Planned Dataset Metadata Schema"
-        description="Standardized fields intended to accompany every future catalog entry."
+        description="Standardized fields intended to accompany every future verified catalog entry."
       >
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {PLANNED_METADATA_FIELDS.map((item) => (
