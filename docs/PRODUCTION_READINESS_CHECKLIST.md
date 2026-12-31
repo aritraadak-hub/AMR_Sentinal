@@ -56,7 +56,7 @@ Configure these in **Vercel Project Settings → Environment Variables** (never 
 ### Gate G2 — Scientific Review & Auth/RBAC Readiness *(Pending)*
 Complete **both** tracks before enabling publication:
 
-**Track A — Scientific & Data Quality Review (`805`-row verified pool):**
+**Track A — Scientific & Data Quality Review (`805`-row verified pool; full evidence in [CONSOLIDATED_SCIENTIFIC_REVIEW_REPORT.md](CONSOLIDATED_SCIENTIFIC_REVIEW_REPORT.md)):**
 - [ ] **Polarity integrity:** Confirm `% R` (`90` NARS-Net rows), `% S` (`160` pilot + `551` Step 2D = `711` rows), and `% I` (`4` pilot rows) are strictly separated; zero `% S` rows were inverted to `% R` (`100 - % S`).
 - [ ] **Quarantine exclusion:** Confirm `0` quarantined rows entered the database (`18` pilot + `2` Step 2A 2019 Table 6 Nitrofurantoin + `61` Step 2C/2D suppressed/zero-denom/PDF printing errors).
 - [ ] **PDF printing errors excluded:** Confirm `S2C-RC-358` (`T3.11 RC7` levofloxacin `1/16`), `S2C-RC-498` (`T7.3 RC2` tigecycline `2/3`), and `S2C-RC-529` (`T7.3 RC3` teicoplanin `1/1`) are absent (`C3 = 0`).

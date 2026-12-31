@@ -408,7 +408,7 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
             modeTotalCount === 0
               ? `This ${sourceNoun} mode currently contains zero observations. AMR Sentinel never substitutes or derives ${modeMeta.shortCode} values from other measurement modes.`
               : previewMode === "empty"
-              ? "This empty state previews how the dashboard appears before verified datasets are published. Real pilot records (164 rows) remain unpublished."
+              ? "This empty state previews how the dashboard appears before verified datasets are published. Staged observations remain unpublished until approved under Gate G4."
               : `Adjust the region, year range, organism, or antibiotic filters to inspect ${sourceNoun} observations.`
           }
           action={

@@ -2,7 +2,7 @@
 
 **Status:** **PENDING MANUAL HUMAN EXECUTION** (`HD-4` — deferred to Phase 8 pre-launch)  
 **Date Prepared:** 2026-12-31  
-**Automated Pre-Check:** `src/lib/a11y/a11y-static.test.mjs` (`7/7` pass) + Playwright DOM/contrast/heading audit (`0` issues across all `12` routes after fixing heading skips on `/datasets` and `/research`).
+**Automated Pre-Check:** `src/lib/a11y/a11y-static.test.mjs` (`7/7` pass) + Playwright DOM/responsive audit (`65/65` pass across all `14` routes).
 
 > [!IMPORTANT]
 > Automated audits **cannot** confirm real screen-reader announcement clarity or natural reading order. Every checkbox below remains **`[ ] Pending`** until a human tests with **NVDA (Windows + Chrome/Firefox)** or **VoiceOver (macOS Safari / iOS Safari)**.
@@ -25,7 +25,8 @@
 - [ ] **Explorer sorting:** Sort buttons inside `<th>` announce *"ascending"* / *"descending"* (`aria-sort`).
 - [ ] **Missing/zero values:** Em dash (`—`) cells read clearly as unavailable/missing rather than zero.
 
-### 3. Exports, Libraries & Auth Previews (`/datasets`, `/research`, `/review`, `/account`, `/login`)
+### 3. Reference Directories, Libraries & Auth Previews (`/organisms`, `/antibiotics`, `/datasets`, `/research`, `/review`, `/account`, `/login`)
+- [ ] **Organisms & Antibiotics tables (`/organisms`, `/antibiotics`):** Verify empty-state announcements when `0` rows are published; once published under Gate G4, confirm `<caption>`, column headers (`scope="col"`), phenotype subset labels, and external NCBI/WHOCC links announce destination clearly.
 - [ ] **Export & Citation panel:** `Export CSV` / `Export JSON` announce disabled state in empty `NS` mode; `Cite Export` / `Cite Template` tabs announce selected tab and *"Copied"* live confirmation.
 - [ ] **Provenance drawer (`/review`):** Opens as modal dialog, traps focus, closes on `Escape`, and returns focus to the `Inspect` button.
 - [ ] **Forms (`/login`, `/account`):** Validation errors (12-char password rule, blank display name) announce immediately via `role="alert"` / `aria-invalid` / `aria-describedby`.

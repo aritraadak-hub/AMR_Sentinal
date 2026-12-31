@@ -271,7 +271,13 @@ describe("End-to-end 805-row real-data pipeline (in-memory only, zero DB writes)
     assert.equal(sSummary.observationCount, 711);
     assert.equal(sSummary.mixedMeasureTypesDetected, false);
     assert.equal(sSummary.smallSampleRows, expectedSmallS);
-    assert.ok(sSummary.smallSampleRows >= 2);
+    assert.equal(expectedSmallS, 33);
+
+    // Check exact 26 PDF-suppressed percentage rows (all pilot 2023)
+    const suppressedRows = adapted.records.filter(
+      (obs) => obs.reportedPct === null && obs.derivedPct !== null
+    );
+    assert.equal(suppressedRows.length, 26);
 
     // Check strict I isolation
     const iFiltered = filterObservations(records, {

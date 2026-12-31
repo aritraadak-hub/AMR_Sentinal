@@ -93,13 +93,20 @@ export default function MethodologyPage() {
       >
         <p className="text-sm leading-relaxed text-foreground/80">
           Database migrations <strong>0001–0005</strong> are live in Supabase
-          with <strong>164 verified 2023 pilot observations</strong> stored in
-          a staged, pending, unpublished state (<code>0</code> rows exposed in
-          public views). Migration <strong>0006</strong> (auth, roles, and audit
-          RPCs) is drafted and remains pending at <strong>Gate G2</strong>. All
-          interactive dashboard, explorer, trends, map, export, and library
-          screens currently run offline on clearly labelled{" "}
-          <strong>synthetic demonstration data</strong>.
+          with <strong>164 verified 2023 pilot observations</strong> confirmed
+          staged in a pending, unpublished state (<code>0</code> rows exposed in
+          public views; <strong>641 additional PDF-verified rows</strong> —{" "}
+          <code>90</code> NARS-Net <code>% R</code> and <code>551</code>{" "}
+          ICMR-AMRSN 2023 <code>% S</code> — are prepared offline for controlled
+          staging). Migrations <strong>0006</strong> (auth, roles, audit RPCs)
+          and <strong>0007</strong> (<code>D1</code> reference/dataset publish
+          RPCs) are drafted and pending at <strong>Gate G2</strong>. The{" "}
+          <code>/dashboard</code>, <code>/explorer</code>, <code>/trends</code>,{" "}
+          <code>/map</code>, <code>/datasets</code>, <code>/organisms</code>,
+          and <code>/antibiotics</code> routes query Supabase read-only via RLS
+          by default, displaying honest empty states when <code>0</code> rows are
+          published while keeping <strong>Synthetic Demo</strong> mode strictly
+          separated behind a manual toggle.
         </p>
       </SectionCard>
 
@@ -245,8 +252,10 @@ export default function MethodologyPage() {
             <code>publication_eligible = true</code>, non-null{" "}
             <code>reported_measure_type</code>, and an explicit published parent
             dataset (<code>obs_publication_gate</code>). Quarantined records
-            (18 pilot + 9,289 legacy master CSV) remain excluded outside
-            Supabase.
+            (18 pilot + 2 Step 2A NARS-Net + 61 Step 2C/2D ICMR-AMRSN 2023 +
+            9,289 legacy master CSV + 277 other unverified CSV rows) and 4
+            patient-level <code>.dta</code> files remain strictly excluded
+            outside public tables.
           </p>
         </SectionCard>
 

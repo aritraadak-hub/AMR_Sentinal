@@ -850,6 +850,17 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
                                 n&lt;30
                               </span>
                             ) : null}
+                            {!isDemo &&
+                            !isInvalid &&
+                            provenanceById.get(row.id)?.reportedPct === null &&
+                            provenanceById.get(row.id)?.derivedPct !== null ? (
+                              <span
+                                className="rounded border border-sky-300 bg-sky-50 px-1.5 py-0.5 font-sans text-[10px] font-medium text-sky-900"
+                                title="Reported percentage was blank/suppressed in the source PDF; value shown is derived from verified n/N counts"
+                              >
+                                % suppressed in PDF
+                              </span>
+                            ) : null}
                             {isInvalid ? (
                               <span
                                 className="rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[10px] font-medium text-foreground/70"
