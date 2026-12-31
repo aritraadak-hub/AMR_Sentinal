@@ -15,7 +15,12 @@ Execute only the exact audited files below in **Supabase Dashboard → SQL Edito
 | **1** | `supabase/verification/pre_step2f_preflight.sql` | Read-only pre-import checks (`P1`–`P5`) | `ECDE5E8B063228C81B639DF5EFEF4ECF29A19CAF02168FD589ADFBDA2F4FECB6` | **No (`SELECT`-only)** |
 | **2 (Optional)** | `data/processed/narsnet_step2a_staged_import.sql` | Stage `90` NARS-Net `% R` rows (unpublished) | `5378A0680B48B421D7FD515274C3B4A29B6E78A10D214DD1BC346DA011B07F04` | Yes (`pending`, unpublished) |
 | **3** | `data/processed/step2d_icmr_2023_import_draft.sql` | Stage `551` ICMR-AMRSN 2023 `% S` rows (unpublished) | `ECFAD266E54EE073F567C9358FE82ACDEBAAF0E53F3CD7AFC77C837E78E087A2` | Yes (`pending`, unpublished) |
-| **4** | `supabase/verification/post_step2d_import_verify.sql` | Read-only post-import checks (`D1`–`D7`) | `7049CD830709ABCF6C44C8E643231DBE331D3ECA7081FCD24513624542F73B5B` | **No (`SELECT`-only)** |
+| **4** | `supabase/verification/post_step2d_import_verify.sql` | Read-only Step 2D checks (`D1`–`D7`) | `7049CD830709ABCF6C44C8E643231DBE331D3ECA7081FCD24513624542F73B5B` | **No (`SELECT`-only)** |
+| **5** | `supabase/verification/post_combined_805_verify.sql` | Read-only unified `805`-row checks (`C1`–`C6`) | `1BE519C118A975912A35EEB1D9A73A7320B8F55CED775A134E4C68864091BC06` | **No (`SELECT`-only)** |
+| **6 (Gate G2)** | `supabase/migrations/20261230000006_auth_and_roles.sql` | Auth/RBAC/audit/observation review RPCs | `05CF5FBF0B0490DB3BFCBF12B23858D8B708E9A4817BB5EA8AC98E40A59B6A55` | Yes (schema) |
+| **7 (Gate G2)** | `supabase/verification/verify_migration_0006.sql` | Verify Migration `0006` (`V1`–`V13`) | `AB43A597E7620B4F3086EF40429EC7AD56DC8686B8DB26F43B54763BE46DD883` | Rollback-only tests |
+| **8 (Gate G2)** | `supabase/migrations/20261230000007_reference_publish_rpcs.sql` | `D1` dataset & reference publish RPCs | `61F2EF4A063A97279B457205FC7C9B8F7C97064387190162C14E5FB9E6A4D30C` | Yes (RPCs) |
+| **9 (Gate G2)** | `supabase/verification/verify_migration_0007.sql` | Verify Migration `0007` (`R1`–`R5`) | `430EC93B6AFA517318B8C662F2FFDB62148FC5C01A7B2C43DE8065A18B4299BA` | Rollback-only tests |
 
 ---
 

@@ -56,4 +56,19 @@ describe("Migration 0007 (D1 reference/dataset publishing RPC draft) & deploy co
     assert.ok(cfg.includes("X-Frame-Options"));
     assert.ok(cfg.includes("Permissions-Policy"));
   });
+
+  it("keeps post_combined_805_verify.sql strictly read-only with C1–C6 checks", () => {
+    const sql = fs.readFileSync(
+      path.join(REPO_ROOT, "supabase/verification/post_combined_805_verify.sql"),
+      "utf8"
+    );
+    const codeOnly = sql.replace(/--.*$/gm, "");
+    assert.doesNotMatch(
+      codeOnly,
+      /\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|GRANT|REVOKE)\b/i
+    );
+    for (const label of ["C1", "C2", "C3", "C4", "C5", "C6"]) {
+      assert.ok(sql.includes(`-- ${label}:`), `Missing check ${label}`);
+    }
+  });
 });
