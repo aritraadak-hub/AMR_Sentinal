@@ -343,6 +343,15 @@ export function DatasetsWorkspace() {
       </div>
 
       {/* Metadata & provenance cards */}
+      <section aria-labelledby="datasets-catalog-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="datasets-catalog-heading"
+            className="text-sm font-semibold uppercase tracking-[0.06em] text-foreground/65"
+          >
+            Synthetic Dataset Catalog
+          </h2>
+        </div>
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface p-6">
           <EmptyState
@@ -509,6 +518,7 @@ export function DatasetsWorkspace() {
           })}
         </div>
       )}
+      </section>
     </div>
   );
 }

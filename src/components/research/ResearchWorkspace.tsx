@@ -413,6 +413,13 @@ export function ResearchWorkspace() {
       </section>
 
       {/* Template cards */}
+      <section aria-labelledby="research-templates-heading" className="space-y-3">
+        <h2
+          id="research-templates-heading"
+          className="text-sm font-semibold uppercase tracking-[0.06em] text-foreground/65"
+        >
+          Reference Template Slots
+        </h2>
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface p-6">
           <EmptyState
@@ -438,6 +445,7 @@ export function ResearchWorkspace() {
           ))}
         </div>
       )}
+      </section>
     </div>
   );
 }
