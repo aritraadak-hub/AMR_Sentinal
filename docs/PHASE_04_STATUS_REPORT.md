@@ -29,7 +29,8 @@
 5. **UI/Validation Bug Fixes & Production Browser QA (`26/26`):**
    - `src/components/auth/LoginForm.tsx` — Enforced **`HD-3` `>= 12`-character** minimum password policy (was `8`), updated placeholder/error messages, removed stale `"Phase 4.2"` copy.
    - `src/components/auth/AccountProfileForm.tsx` — Reused canonical `validateDisplayName()` / `validateInstitution()` and `MAX_DISPLAY_NAME_LENGTH` (`100`) / `MAX_INSTITUTION_LENGTH` (`160`) matching Migration `0006` (was `80`/`120`), added `"Discard edits"` button when dirty, removed stale `"Phase 4.2"` copy.
-   - `src/components/review/ReviewWorkspace.tsx`, `src/components/review/ProvenanceDrawer.tsx`, `src/app/account/page.tsx` — Updated stale `"Phase 4.2"` labels to reflect pending Gates `G2`–`G4`, `D2` two-person separation, and `>= 5`-char audit rationale requirement.
+   - `src/components/review/ReviewWorkspace.tsx`, `src/components/review/ProvenanceDrawer.tsx`, `src/app/account/page.tsx`, `src/components/layout/AppShell.tsx` — Updated all remaining stale `"Phase 4.2"` labels to reflect pending Gates `G2`–`G4`, `D2` two-person separation, and `>= 5`-char audit rationale requirement.
+   - Consolidated the single Gate G2 reviewer approval matrix (decision, approver, required evidence) and separate Owner vs. Reviewer numbered checklists inside `docs/PHASE_04_M1_GATE_G2_HANDOFF.md` (§7).
    - Executed headless Chrome Playwright production QA (`next start -p 3100`): **`26/26` passed, `0` failed, `0` console errors, `0` page errors, `0` HTTP `>= 400`, zero horizontal overflow across `/login`, `/account`, `/review`, `/dashboard` at `390px`, `768px`, `1280px`.**
 
 ---
@@ -69,7 +70,7 @@
 | `npm run data:test-pilot-2023` *(run on `92b7eb6`, scripts untouched since)* | **6** | 0 | 0 | **PASS** (`EXIT_PILOT=0`) |
 | `npm run data:test-import-045` *(run on `92b7eb6`, scripts untouched since)* | **6** | 0 | 0 | **PASS** (`EXIT_IMPORT=0`) |
 | **Total Automated Unit & Data Tests** | **45** | **0** | **0** | **PASS** |
-| Production Browser QA (`playwright-core` + local Chrome, `next start`) | **26** | 0 | 0 | **PASS** |
+| Production Browser QA (`playwright-core` + local Chrome, `next start`) *(run on `7c1a19d`; footer text-only edit in `AppShell.tsx` since)* | **26** | 0 | 0 | **PASS** |
 | `npm run lint` (`eslint .`) | — | 0 | — | **PASS** (`EXIT_LINT=0`) |
 | `npm run typecheck` (`next typegen && tsc --noEmit`) | — | 0 | — | **PASS** (`EXIT_TC=0`) |
 | `npm run build` (`next build`, 15/15 routes) | — | 0 | — | **PASS** (`EXIT_BUILD=0`) |

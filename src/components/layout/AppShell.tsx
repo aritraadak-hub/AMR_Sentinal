@@ -38,7 +38,7 @@ export function AppShell({ children }: AppShellProps) {
               </span>{" "}
               — {SITE_CONFIG.fullName}
             </p>
-            <p>Phase 4.2 — Auth &amp; Curation UI Preview (Mock Data Only)</p>
+            <p>Phase 04 — Auth &amp; Curation UI Preview (Pending Gates G2–G3)</p>
           </div>
         </footer>
       </div>

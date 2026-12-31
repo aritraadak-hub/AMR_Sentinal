@@ -123,7 +123,31 @@ Must remain **identical** before and after Gate G2 (verified via **`V13`**):
 
 ---
 
-## 7. Gate G2 Stop / Go Criteria & Sign-Off Block
+## 7. Consolidated Approval Matrix & Owner vs. Reviewer Checklists
+
+### A. Decisions Requiring Approval, Approver & Required Evidence
+| Decision / Approval Item | Approver | Required Evidence | Status |
+| --- | --- | --- | :---: |
+| **G2 Technical SQL Review (`B1`–`E6` on `2e8fca6`)** | Qualified SQL / Security Reviewer | Completed line-by-line review of `20261230000006_auth_and_roles.sql` & `verify_migration_0006.sql` confirming `0001`–`0005` untouched, `SECURITY DEFINER` + empty `search_path`, `PUBLIC`/`anon` revokes, `D1`–`D5` guards, & non-destructive rollback. | `[ ] Pending` |
+| **Draft Defaults `R1`–`R7`** *(see `PHASE_04_M1_GATE_G3_READINESS.md` §2)* | Qualified SQL / Security Reviewer + Project Owner | Explicit confirm/edit note on multi-role PK (`R1`), explicit `publication_eligible` (`R2`), self-demotion (`R3`), idempotent no-op (`R4`), `display_name` fallback (`R5`), GoTrue `auth.users` test insert cols (`R6`), & published-only views (`R7`). | `[ ] Pending` |
+| **Supabase Auth Config (`HD-3`) & Baseline Snapshot** | Project Owner | Dashboard confirmation: *Allow new users to sign up = OFF*, *min password length `>= 12`*, restricted Site/Redirect URLs, plus fresh read-only `164`-row baseline CSV (`0` view rows). | `[ ] Pending` |
+| **Gate G2 Execution & Closure (`V1`–`V13`)** | Project Owner *(executes)* + Qualified Reviewer *(verifies)* | Manual run of `0006` + `verify_migration_0006.sql` in Supabase SQL Editor with archived CSV/notice outputs for `V1`–`V13` (`V13` proving `164` pilot rows untouched & `0` `@example.invalid` test users). | `[ ] Pending` |
+| **Gate G3 Private Admin Bootstrap (`HD-2`)** | Project Owner *(only after G2 closes)* | Manual dashboard invite (never committed to Git) + one-time `initial_admin_bootstrap` SQL check (`1` admin row, `1` audit row, `164` pilot rows untouched). | `[ ] Blocked on G2` |
+| **Gate G4 Observation Verification / Publication** | Scientific Owner / Project Owner *(only after G3 closes)* | Separate explicit scientific sign-off per observation/batch (+ future-phase `D1` dataset/ref publish RPC design). | `[ ] Blocked on G3` |
+
+### B. Short Numbered Checklists (Owner vs. Reviewer)
+
+**Actions You Can Take (Project Owner — No SQL Execution Yet):**
+1. Send this handoff (`docs/PHASE_04_M1_GATE_G2_HANDOFF.md`) + commit `2e8fca6` SQL files to the qualified SQL/security reviewer.
+2. In Supabase Dashboard → Authentication, confirm **Allow new users to sign up = OFF**, **minimum password length `>= 12`**, and approved **Site/Redirect URLs** (`HD-3`).
+3. Export a fresh read-only baseline snapshot confirming `164` unpublished pilot rows (`160` S + `4` I, `0` R) and `0` rows in both public views.
+4. Keep your intended initial `admin` email private (`HD-2`) — do **not** paste or commit it to Git.
+5. **Only after** the reviewer approves Step R1–R2 below, manually execute `20261230000006_auth_and_roles.sql` and `verify_migration_0006.sql` in Supabase SQL Editor and archive the `V1`–`V13` CSV/notice outputs.
+
+**Actions Requiring the Qualified SQL / Security Reviewer:**
+1. Inspect `supabase/migrations/20261230000006_auth_and_roles.sql` and `supabase/verification/verify_migration_0006.sql` (`2e8fca6`) against Checklist `B1`–`E6` and Section 5 high-risk focus areas.
+2. Confirm or request edits to defaults `R1`–`R7` (`multi-role`, explicit eligibility flag, self-demotion, no-op return, metadata fallback, `auth.users` test cols, published-only views).
+3. Record written approval in the sign-off table below **before** the Project Owner executes Migration `0006`, and review the post-execution `V1`–`V13` evidence to close Gate G2.
 
 ### Reject (Stop Immediately) If Any Occur
 - Any modification to Migrations `0001`–`0005` or DML/DDL on existing AMR/reference tables.
@@ -133,7 +157,7 @@ Must remain **identical** before and after Gate G2 (verified via **`V13`**):
 - Any `V1`–`V13` check missing evidence or failing, or any deviation from `164` unpublished pilot rows (`V13`).
 
 ### Pass (Approve Gate G2 Execution Only When All Met)
-- Draft files inspected line-by-line; Checklist `A1`–`E6` fully signed off.
+- Draft files inspected line-by-line; Checklist `A1`–`E6` and `R1`–`R7` signed off.
 - Supabase Auth Dashboard `HD-3` settings applied manually and baseline snapshot archived.
 - Reverse-order rollback verified non-destructive.
 - Post-execution `V1`–`V13` CSV/notice outputs archived before proceeding to Gate G3.
@@ -141,7 +165,7 @@ Must remain **identical** before and after Gate G2 (verified via **`V13`**):
 ### Reviewer Handoff Sign-Off (Pending)
 | Role | Responsibility | Name / Initials | Date | Outcome |
 | --- | --- | --- | --- | :---: |
-| Qualified SQL / Security Reviewer | Inspect drafted `0006` + `verify_migration_0006.sql` against Checklist `B1`–`E6` & Section 5 | *(Pending)* | *(Pending)* | `[ ] Pending` |
+| Qualified SQL / Security Reviewer | Inspect drafted `0006` + `verify_migration_0006.sql` against Checklist `B1`–`E6`, Section 5 & `R1`–`R7` | *(Pending)* | *(Pending)* | `[ ] Pending` |
 | Project Owner | Confirm `HD-3` dashboard settings, baseline snapshot & manual execution approval | *(Pending)* | *(Pending)* | `[ ] Pending` |
 
 ---
