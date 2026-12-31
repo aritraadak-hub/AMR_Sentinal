@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Phase 4 M1 — Gate G1 Approved (Drafting Only; `HD-1`–`HD-5` Recorded; No SQL Drafted or Executed)**
+Current Phase: **Phase 4 M1 — Gate G2 Non-Executable Checklist Ready (Stopped for Qualified Human Review; No SQL Drafted or Executed)**
 
 ## Phase Overview
 
@@ -38,8 +38,9 @@ Current Phase: **Phase 4 M1 — Gate G1 Approved (Drafting Only; `HD-1`–`HD-5`
 | Phase 5.5 (Filters) | Dashboard Filters & Visualization Refinement | Complete — mode-scoped option counts, active removable chips, mode-preserving reset ([report](PHASE_05_05_DASHBOARD_FILTERS.md)) |
 | Phase 5.6 (Closure) | Scientific Dashboard QA & Closure | **CLOSED** — `13/13` tests, `17/17` prod checks, `0` defects, `0` console errors ([report](PHASE_05_06_DASHBOARD_CLOSURE.md)) |
 | Phase 4 M1 (Readiness) | Authentication Readiness Review | Complete — documentation only; 7 roadmap/code drifts flagged ([report](PHASE_04_M1_READINESS_REVIEW.md)) |
-| Phase 4 M1 (Gate G1) | Gate G1 Approval Documentation & Sign-Off | **Approved (Draft Only)** — `HD-1`–`HD-5` explicitly recorded 2026-12-31; no SQL drafted or executed ([report](PHASE_04_M1_GATE_G1_REVIEW.md)) |
-| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — authorized to **draft** Migration `0006` + `verify_migration_0006.sql` only upon next instruction |
+| Phase 4 M1 (Gate G1) | Gate G1 Approval Documentation & Sign-Off | **Approved (Draft Only)** — `HD-1`–`HD-5` explicitly recorded 2026-12-31 ([report](PHASE_04_M1_GATE_G1_REVIEW.md)) |
+| Phase 4 M1 (Gate G2) | Gate G2 Non-Executable Review Checklist | Ready — stopped at Gate G2 for qualified human review; no SQL drafted or executed ([checklist](PHASE_04_M1_GATE_G2_CHECKLIST.md)) |
+| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — drafting authorized by `HD-5`, awaiting instruction prior to G2 qualified SQL review |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
