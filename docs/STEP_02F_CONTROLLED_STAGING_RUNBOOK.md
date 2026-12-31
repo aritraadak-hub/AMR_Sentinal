@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31  
 **Baseline Commit:** `b2f8d5d`  
-**Status:** **PREFLIGHT `P1`–`P5` VERIFIED LIVE (`2026-12-31`) — STOPPED AT STEP 2/3 MANUAL IMPORT CHECKPOINT (Zero New Writes Executed; Zero Observations Published; Migration `0006` Not Executed)**
+**Status:** **STEP 2A (`90` `% R`) VERIFIED LIVE (`A1`–`A6` ALL PASS, `2026-12-31`) — `254` Live Unpublished Rows — NEXT: Stage Step 2D (`551` `% S` Rows); Zero Observations Published; Gate G2 Pending**
 
 ---
 
@@ -13,7 +13,8 @@ Execute only the exact audited files below in **Supabase Dashboard → SQL Edito
 | Step | File Path | Purpose | SHA-256 | Writes? |
 | :---: | --- | --- | --- | :---: |
 | **1** | `supabase/verification/pre_step2f_preflight.sql` | Read-only pre-import checks (`P1`–`P5`) | `ECDE5E8B063228C81B639DF5EFEF4ECF29A19CAF02168FD589ADFBDA2F4FECB6` | **No (`SELECT`-only)** |
-| **2 (Optional)** | `data/processed/narsnet_step2a_staged_import.sql` | Stage `90` NARS-Net `% R` rows (unpublished) | `5378A0680B48B421D7FD515274C3B4A29B6E78A10D214DD1BC346DA011B07F04` | Yes (`pending`, unpublished) |
+| **2** | `data/processed/narsnet_step2a_staged_import.sql` | Stage `90` NARS-Net `% R` rows — **DONE `2026-12-31` (`A1`–`A6` PASS)** | `5378A0680B48B421D7FD515274C3B4A29B6E78A10D214DD1BC346DA011B07F04` | Yes (`pending`, unpublished) |
+| **2b** | `supabase/verification/post_step2a_import_verify.sql` | Read-only Step 2A checks (`A1`–`A6`) — **ALL PASS `2026-12-31`** | `7E3F1AE263DFE35B937871ECF15A96FC462CF0A1D7DD09042F497FFD61EBB66C` | **No (`SELECT`-only)** |
 | **3** | `data/processed/step2d_icmr_2023_import_draft.sql` | Stage `551` ICMR-AMRSN 2023 `% S` rows (unpublished) | `ECFAD266E54EE073F567C9358FE82ACDEBAAF0E53F3CD7AFC77C837E78E087A2` | Yes (`pending`, unpublished) |
 | **4** | `supabase/verification/post_step2d_import_verify.sql` | Read-only Step 2D checks (`D1`–`D7`) | `7049CD830709ABCF6C44C8E643231DBE331D3ECA7081FCD24513624542F73B5B` | **No (`SELECT`-only)** |
 | **5** | `supabase/verification/post_combined_805_verify.sql` | Read-only unified `805`-row checks (`C1`–`C6`) | `1BE519C118A975912A35EEB1D9A73A7320B8F55CED775A134E4C68864091BC06` | **No (`SELECT`-only)** |
@@ -97,7 +98,7 @@ Execute only the exact audited files below in **Supabase Dashboard → SQL Edito
 Do **not** execute any staging SQL until you explicitly confirm each item:
 
 - [x] Preflight `P1`–`P5` executed in Supabase SQL Editor and matched expected results (`2026-12-31`: `P1` both `true`, `P2` `160` S / `4` I / `0` pub, `P3` `draft`/`pending`/unpublished/`0`/`0`, `P4` `0`, `P5` both views `0`).
-- [ ] Optional: Decided whether to include `narsnet_step2a_staged_import.sql` (`90` `% R` rows) in this staging session.
-- [ ] Explicitly approve executing `step2d_icmr_2023_import_draft.sql` (`551` unpublished `% S` rows).
-- [ ] Post-import verification `D1`–`D7` executed and exported/saved for Step 2G closure.
+- [x] Executed `narsnet_step2a_staged_import.sql` (`90` `% R` rows) and confirmed `post_step2a_import_verify.sql` **`A1`–`A6` ALL PASS** (`2026-12-31`; total live unpublished: `254` rows).
+- [ ] Explicitly approve and execute `step2d_icmr_2023_import_draft.sql` (`551` unpublished `% S` rows).
+- [ ] Post-import verification `D1`–`D7` and `C1`–`C6` executed and saved (`805` total unpublished).
 - [ ] Confirmed **NO** publication action is authorized here (`is_published` stays `false`; Gates **G2–G4** stay pending).
