@@ -21,7 +21,7 @@
 | **Real-Data Step 2B: Live Read-Only Loader** | **COMPLETE** | Anon-key RLS loader (`published-loader.ts`) wired into `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets` (dynamic `Published (Live)` count + disclaimer), **`/organisms`**, and **`/antibiotics`**; honest empty default (`—` disabled year dropdowns when `0` rows) + `Synthetic Demo` toggle ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)). |
 | **Real-Data Step 2C–2F: ICMR-AMRSN 2023 `% S`** | **LIVE (UNPUBLISHED)** | Executed & verified live (**`U1`–`U8` ALL PASS, `2026-12-31`**): **`551` `% S` rows** (`T3.10=173, T3.11=172, T7.3=192, T7.9 MRSA=14`), `0` published/eligible/non-pending, `0` leaks, `0` duplicates; combined live unpublished total **`805` rows** ([2C](STEP_02C_DATA_VERIFICATION_REPORT.md), [2D](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md), [2E](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md), [2F](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)). |
 | **Auth/RBAC & D1 Publishing Migrations** | **DRAFT READY (NOT LIVE)** | `20261230000006_auth_and_roles.sql` (`verify_migration_0006.sql`) + **`20261230000007_reference_publish_rpcs.sql`** (`verify_migration_0007.sql` for `D1` parent dataset/reference publishing + readiness checker). |
-| **Live Gates (`G2`, `G3`, `G4`) & Vercel Deploy** | **PENDING MANUAL APPROVAL** | Zero live SQL executed; zero observations published; [scientific review report](CONSOLIDATED_SCIENTIFIC_REVIEW_REPORT.md), [screen-reader checklist](MANUAL_SCREEN_READER_CHECKLIST.md), and [production checklist](PRODUCTION_READINESS_CHECKLIST.md) ready. |
+| **Live Gates (`G2`, `G3`, `G4`) & Vercel Deploy** | **PENDING MANUAL APPROVAL** | Migrations `0006`–`0007` not executed; `805` staged rows remain unpublished (`0` visible in public views); [scientific review report](CONSOLIDATED_SCIENTIFIC_REVIEW_REPORT.md), [screen-reader checklist](MANUAL_SCREEN_READER_CHECKLIST.md), and [production checklist](PRODUCTION_READINESS_CHECKLIST.md) ready. |
 
 ---
 
@@ -55,6 +55,26 @@
 4. **Verify combined `805` rows (`SELECT`-only) — DONE & ALL PASS `2026-12-31`:** `supabase/verification/post_combined_805_unified.sql` (**`U1`–`U8` ALL PASS**) confirmed **`805` total live unpublished rows** (`90` R + `711` S + `4` I, `0` published, `0` eligible, `0` non-pending, `0` duplicate natural-key groups, `0` quarantine/PDF-error leaks, `0` visible in both public views).
 5. **Gate G2 (Scientific Sign-Off + Auth/RBAC & D1 RPCs) — NEXT APPROVAL CHECKPOINT:** Complete scientific sign-off in [CONSOLIDATED_SCIENTIFIC_REVIEW_REPORT.md](CONSOLIDATED_SCIENTIFIC_REVIEW_REPORT.md), verify Supabase backup/PITR, turn **OFF** public self-signup (`HD-3`) in Supabase Auth, then run `supabase/migrations/20261230000006_auth_and_roles.sql` + `verify_migration_0006.sql`, followed by `supabase/migrations/20261230000007_reference_publish_rpcs.sql` + `verify_migration_0007.sql` (`R1`–`R5`).
 6. **Gate G3 (Private Admin Bootstrap):** Invite your private admin email in Supabase Auth (never commit email/passwords to Git) and grant `'admin'` role privately in `public.user_roles`.
-7. **Gate G4 (Scientific Approval & Publish):** Review staged observations against source PDFs, promote approved observations via `curator_review_observation` → `admin_set_observation_publication`, and publish their parent country/source/organisms/antibiotics/datasets via Migration `0007` RPCs (`review_dataset_publish_readiness` confirms `ready_for_public_view = true`). Real data will immediately appear on `/dashboard`, `/explorer`, `/trends`, `/map`, and `/datasets`.
+7. **Gate G4 (Scientific Approval & Publish):** Review staged observations against source PDFs, promote approved observations via `curator_review_observation` → `admin_set_observation_publication`, and publish their parent country/source/organisms/antibiotics/datasets via Migration `0007` RPCs (`review_dataset_publish_readiness` confirms `ready_for_public_view = true`). Real data will immediately appear on `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets`, `/organisms`, and `/antibiotics`.
 8. **Optional Dataset Expansion:** Place `AMRSN_Annual_Report_2022.pdf` and `1763981012_icmramrsnannualreport2024.pdf` into `data/raw/` to verify the remaining `1,619` ICMR-AMRSN rows.
 9. **Deployment & Manual QA:** Configure Vercel env vars (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; keep `SUPABASE_SERVICE_ROLE_KEY` server-only), deploy, and complete [PRODUCTION_READINESS_CHECKLIST.md](PRODUCTION_READINESS_CHECKLIST.md) & [MANUAL_SCREEN_READER_CHECKLIST.md](MANUAL_SCREEN_READER_CHECKLIST.md).
+
+---
+
+## 4. Overall Progress (`~88%`) & Remaining Milestone Checklist
+
+| Milestone | Status | Notes / Checksum |
+| --- | :---: | --- |
+| Foundation, Design System & 14 Routes | **Done (100%)** | `Next.js 16.5.3`, TypeScript strict, Tailwind CSS v4, security headers |
+| Scientific Engine, Live RLS Loader & Exports | **Done (100%)** | `18` automated test suites (`110/110`), Playwright QA (`65/65`) |
+| Schema `0001`–`0005` & Live `805`-Row Staging (`Step 2F`) | **Done (100%)** | `90` R + `711` S + `4` I verified live unpublished (`U1`–`U8` ALL PASS) |
+| **Gate G2 — Scientific Sign-Off & Migrations `0006`–`0007`** | **`[ ]` Pending Approval** | **← Next manual checkpoint** (see SHA-256 table below) |
+| Gate G3 — Private Admin Setup | `[ ]` Pending | Invite private admin email; assign `'admin'` in `public.user_roles` |
+| Gate G4 — Controlled Publication | `[ ]` Pending | Publish approved datasets, references & observations |
+| Deployment & Manual NVDA/VoiceOver QA | `[ ]` Pending | Vercel Preview → Production + [screen-reader checklist](MANUAL_SCREEN_READER_CHECKLIST.md) |
+
+**Gate G2 SQL Artifacts (Verified SHA-256, Pending Manual Execution):**
+- `supabase/migrations/20261230000006_auth_and_roles.sql`: `05CF5FBF0B0490DB3BFCBF12B23858D8B708E9A4817BB5EA8AC98E40A59B6A55`
+- `supabase/verification/verify_migration_0006.sql`: `AB43A597E7620B4F3086EF40429EC7AD56DC8686B8DB26F43B54763BE46DD883`
+- `supabase/migrations/20261230000007_reference_publish_rpcs.sql`: `61F2EF4A063A97279B457205FC7C9B8F7C97064387190162C14E5FB9E6A4D30C`
+- `supabase/verification/verify_migration_0007.sql`: `430EC93B6AFA517318B8C662F2FFDB62148FC5C01A7B2C43DE8065A18B4299BA`
