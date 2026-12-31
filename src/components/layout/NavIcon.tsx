@@ -8,6 +8,8 @@ import {
   Info,
   LayoutDashboard,
   LogIn,
+  Microscope,
+  Pill,
   Table2,
   TrendingUp,
   User,
@@ -35,6 +37,10 @@ export function NavIcon({ name, className }: NavIconProps) {
       return <Database className={className} aria-hidden="true" />;
     case "book-open":
       return <BookOpen className={className} aria-hidden="true" />;
+    case "microscope":
+      return <Microscope className={className} aria-hidden="true" />;
+    case "pill":
+      return <Pill className={className} aria-hidden="true" />;
     case "file-check":
       return <FileCheck2 className={className} aria-hidden="true" />;
     case "info":

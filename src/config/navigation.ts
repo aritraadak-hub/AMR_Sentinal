@@ -6,6 +6,8 @@ export type NavIconKey =
   | "trending-up"
   | "database"
   | "book-open"
+  | "microscope"
+  | "pill"
   | "file-check"
   | "info"
   | "clipboard-check"
@@ -101,6 +103,22 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: "book-open",
         shortDescription:
           "Reference template slots and copyable APA/BibTeX/plain-text citations.",
+        group: "Research",
+      },
+      {
+        label: "Organisms",
+        href: "/organisms",
+        icon: "microscope",
+        shortDescription:
+          "Published organism taxonomy, NCBI taxon links, and phenotype subset hierarchy.",
+        group: "Research",
+      },
+      {
+        label: "Antibiotics",
+        href: "/antibiotics",
+        icon: "pill",
+        shortDescription:
+          "Published antimicrobial agents, WHOCC ATC codes, and WHO AWaRe categories.",
         group: "Research",
       },
     ],

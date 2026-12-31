@@ -274,3 +274,159 @@ export async function loadPublishedDatasetsStatus(): Promise<PublishedDatasetsSt
     };
   }
 }
+
+export interface PublishedOrganismEntry {
+  id: string;
+  code: string;
+  scientific_name: string;
+  common_name: string | null;
+  taxonomic_rank: string;
+  gram_status: string | null;
+  ncbi_taxon_id: number | null;
+  who_priority_tier: string | null;
+  is_phenotype_subset: boolean;
+  parent_organism_id: string | null;
+  description: string | null;
+}
+
+export interface PublishedOrganismsStatus {
+  status: "ready" | "empty" | "unavailable";
+  message: string;
+  checkedAt: string;
+  organisms: PublishedOrganismEntry[];
+}
+
+/**
+ * Read-only RLS check for published organisms on `/organisms`.
+ * Never returns draft or unpublished reference rows.
+ */
+export async function loadPublishedOrganismsStatus(): Promise<PublishedOrganismsStatus> {
+  const checkedAt = new Date().toISOString();
+  try {
+    const client = createSupabaseServerClient();
+    const { data, error } = await client
+      .from("organisms")
+      .select(
+        "id, code, scientific_name, common_name, taxonomic_rank, gram_status, ncbi_taxon_id, who_priority_tier, is_phenotype_subset, parent_organism_id, description"
+      )
+      .eq("is_published", true)
+      .order("scientific_name", { ascending: true })
+      .limit(500);
+
+    if (error) {
+      const safe = formatSupabaseError(error);
+      return {
+        status: "unavailable",
+        message: `Published organism catalog check unavailable (${safe.code}). Showing no unpublished records.`,
+        checkedAt,
+        organisms: [],
+      };
+    }
+
+    const rows = (data ?? []) as PublishedOrganismEntry[];
+    if (rows.length === 0) {
+      return {
+        status: "empty",
+        message:
+          "0 organisms are currently published in Supabase. Staged reference records remain private until approved under Gate G4 (Migration 0007).",
+        checkedAt,
+        organisms: [],
+      };
+    }
+
+    return {
+      status: "ready",
+      message: `Loaded ${rows.length} published organism${rows.length === 1 ? "" : "s"} (read-only via RLS).`,
+      checkedAt,
+      organisms: rows,
+    };
+  } catch (err) {
+    const safe = formatSupabaseError(err);
+    return {
+      status: "unavailable",
+      message:
+        safe.code === "CONFIG_ERROR"
+          ? "Database connection is not configured for this environment. No live organism query was executed."
+          : "Unable to load published organisms right now. Showing no unpublished records.",
+      checkedAt,
+      organisms: [],
+    };
+  }
+}
+
+export interface PublishedAntibioticEntry {
+  id: string;
+  code: string;
+  name: string;
+  antibiotic_class: string | null;
+  subclass: string | null;
+  atc_code: string | null;
+  aware_category: string | null;
+  who_essential: boolean | null;
+  description: string | null;
+}
+
+export interface PublishedAntibioticsStatus {
+  status: "ready" | "empty" | "unavailable";
+  message: string;
+  checkedAt: string;
+  antibiotics: PublishedAntibioticEntry[];
+}
+
+/**
+ * Read-only RLS check for published antibiotics on `/antibiotics`.
+ * Never returns draft or unpublished reference rows.
+ */
+export async function loadPublishedAntibioticsStatus(): Promise<PublishedAntibioticsStatus> {
+  const checkedAt = new Date().toISOString();
+  try {
+    const client = createSupabaseServerClient();
+    const { data, error } = await client
+      .from("antibiotics")
+      .select(
+        "id, code, name, antibiotic_class, subclass, atc_code, aware_category, who_essential, description"
+      )
+      .eq("is_published", true)
+      .order("name", { ascending: true })
+      .limit(500);
+
+    if (error) {
+      const safe = formatSupabaseError(error);
+      return {
+        status: "unavailable",
+        message: `Published antibiotic catalog check unavailable (${safe.code}). Showing no unpublished records.`,
+        checkedAt,
+        antibiotics: [],
+      };
+    }
+
+    const rows = (data ?? []) as PublishedAntibioticEntry[];
+    if (rows.length === 0) {
+      return {
+        status: "empty",
+        message:
+          "0 antibiotics are currently published in Supabase. Staged reference records remain private until approved under Gate G4 (Migration 0007).",
+        checkedAt,
+        antibiotics: [],
+      };
+    }
+
+    return {
+      status: "ready",
+      message: `Loaded ${rows.length} published antimicrobial agent${rows.length === 1 ? "" : "s"} (read-only via RLS).`,
+      checkedAt,
+      antibiotics: rows,
+    };
+  } catch (err) {
+    const safe = formatSupabaseError(err);
+    return {
+      status: "unavailable",
+      message:
+        safe.code === "CONFIG_ERROR"
+          ? "Database connection is not configured for this environment. No live antibiotic query was executed."
+          : "Unable to load published antibiotics right now. Showing no unpublished records.",
+      checkedAt,
+      antibiotics: [],
+    };
+  }
+}
