@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Step 2E Pre-Import Readiness Review Complete (`8,938/8,938` Schema Checks PASS; `D4` Hardened; Zero Live Writes; Gate G2 Pending)**
+Current Phase: **Step 2F Controlled Staging Runbook Prepared — STOPPED at Manual Approval Checkpoint (Zero Live Writes; Gate G2 Pending)**
 
 ## Phase Overview
 
@@ -53,6 +53,7 @@ Current Phase: **Step 2E Pre-Import Readiness Review Complete (`8,938/8,938` Sch
 | Real-Data Step 2C | Additional 2023 ICMR-AMRSN `% S` Verification (`amr_rc_trends` + `amr_trends`) | **COMPLETE (OFFLINE)** — `612/612` exact PDF matches (`Tables 3.10, 3.11, 7.3, 7.9`); **`551` validated** (`537` RC + `14` MRSA) + **`61` quarantined** (incl. `3` PDF printing errors); `mrsa` subset + `4` WHO antibiotics verified; 2022/2024 PDFs logged missing; draft SQL generated; `0` live writes ([report](STEP_02C_DATA_VERIFICATION_REPORT.md)) |
 | Real-Data Step 2D | Reconciliation Audit, Hardened Import SQL Draft & Read-Only Verify SQL | **COMPLETE (OFFLINE)** — `551 + 61 = 612` reconciled (Venn: `32`/`14`/`12`/`3`), `0` collisions across **`805`-row** pool (`90` R + `711` S + `4` I); `step2d_icmr_2023_import_draft.sql` + `D1`–`D7` verify SQL ready; `0` live writes ([report](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md)) |
 | Real-Data Step 2E | Pre-Import Readiness Review (Schema Audit + `D1`–`D7` Review) | **READY FOR MANUAL STAGING (UNPUBLISHED)** — `8,938/8,938` schema checks PASS, `0/61` quarantined refs in SQL, `551/551` refs unique, `D4` upgraded to match `uidx_resistance_observations_v2_natural_key`; `0` live writes ([report](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md)) |
+| Real-Data Step 2F | Controlled Staging Preparation (`P1`–`P5` Preflight + Runbook + Checkpoint) | **STOPPED AT MANUAL APPROVAL CHECKPOINT** — `pre_step2f_preflight.sql` (`SELECT`-only) + checksummed execution sequence + rollback plan ready; `0` live writes ([runbook](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)) |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
