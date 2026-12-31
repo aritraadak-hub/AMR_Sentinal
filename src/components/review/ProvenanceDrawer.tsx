@@ -301,8 +301,10 @@ export function ProvenanceDrawer({
               Review Actions (Disabled Preview)
             </h3>
             <p className="text-xs leading-relaxed text-foreground/70">
-              Mutations, role enforcement, and publishing are inactive in Phase
-              4.2. All transitions will require a rationale note logged to{" "}
+              Mutations, role enforcement, and publishing remain inactive until
+              Gates G2–G4 close. Under D2, curators propose eligibility and only
+              admins publish single observations. All transitions require a
+              rationale note (&ge; 5 characters) logged to{" "}
               <code className="font-mono text-[11px]">public.audit_events</code>.
             </p>
             <div>

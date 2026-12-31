@@ -46,9 +46,9 @@ export default function AccountPage() {
           <strong className="font-semibold text-forest">
             Presentation preview only.
           </strong>{" "}
-          No live user session exists in Phase 4.2. Profile edits, role
-          enforcement, password updates, and sign-out remain disabled until
-          authentication is approved and implemented.
+          No live user session is active yet. Profile edits, role enforcement,
+          password updates, and sign-out remain disabled until Gates G2–G3 close
+          and live Supabase Auth is connected.
         </p>
       </div>
 

@@ -40,14 +40,14 @@ export function LoginForm() {
     setEmailInvalid(false);
 
     if (mode === "signin") {
-      if (password.length < 8) {
+      if (password.length < 12) {
         setPasswordInvalid(true);
-        setErrorMessage("Password must be at least 8 characters long.");
+        setErrorMessage("Password must be at least 12 characters long.");
         return;
       }
       setPasswordInvalid(false);
       setStatusMessage(
-        "UI preview only: live authentication is not connected yet. No credentials were transmitted or stored."
+        "UI preview only: live authentication is pending Gates G2–G3. No credentials were transmitted or stored."
       );
       return;
     }
@@ -81,7 +81,7 @@ export function LoginForm() {
             Presentation preview only.
           </strong>{" "}
           Do not enter real passwords. Live Supabase authentication is not active
-          in Phase 4.2.
+          yet (pending Gates G2–G3).
         </span>
       </div>
 
@@ -180,7 +180,7 @@ export function LoginForm() {
                 aria-describedby={
                   passwordInvalid ? "login-password-error" : undefined
                 }
-                placeholder="Enter mock placeholder (8+ chars)"
+                placeholder="Enter mock placeholder (12+ chars)"
                 className={cn(
                   "h-10 w-full rounded-lg border bg-surface pl-3 pr-10 text-sm text-foreground placeholder:text-foreground/45 transition-colors",
                   passwordInvalid
@@ -204,7 +204,7 @@ export function LoginForm() {
             </div>
             {passwordInvalid ? (
               <p id="login-password-error" className="mt-1 text-xs text-rose-800">
-                Password must be at least 8 characters long.
+                Password must be at least 12 characters long (HD-3 policy).
               </p>
             ) : null}
           </div>

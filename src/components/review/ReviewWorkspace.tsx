@@ -158,17 +158,17 @@ export function ReviewWorkspace() {
           <MetricCard
             label="Pending Review"
             icon={<Clock className="h-4 w-4" />}
-            note="Live staging query inactive in Phase 4.2"
+            note="Live staging query pending Gates G2–G3"
           />
           <MetricCard
             label="Verified"
             icon={<CheckCircle2 className="h-4 w-4" />}
-            note="Live staging query inactive in Phase 4.2"
+            note="Live staging query pending Gates G2–G3"
           />
           <MetricCard
             label="Flagged / Excluded"
             icon={<Flag className="h-4 w-4" />}
-            note="Live staging query inactive in Phase 4.2"
+            note="Live staging query pending Gates G2–G3"
           />
           <MetricCard
             label="Published"

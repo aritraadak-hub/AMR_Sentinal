@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Info, Save } from "lucide-react";
+import { CheckCircle2, Info, RotateCcw, Save } from "lucide-react";
+import {
+  MAX_DISPLAY_NAME_LENGTH,
+  MAX_INSTITUTION_LENGTH,
+  validateDisplayName,
+  validateInstitution,
+} from "@/lib/auth/review-validation";
 import type { MockUserProfile } from "@/lib/mock/auth-preview";
 import { cn } from "@/lib/cn";
 
@@ -22,20 +28,36 @@ export function AccountProfileForm({
     displayName !== initialProfile.displayName ||
     institution !== initialProfile.institution;
 
+  function handleDiscard() {
+    setDisplayName(initialProfile.displayName);
+    setInstitution(initialProfile.institution);
+    setDisplayNameInvalid(false);
+    setErrorMessage(null);
+    setStatusMessage(null);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatusMessage(null);
     setErrorMessage(null);
 
-    if (displayName.trim().length < 2) {
+    const nameCheck = validateDisplayName(displayName);
+    if (!nameCheck.ok) {
       setDisplayNameInvalid(true);
-      setErrorMessage("Display name must be at least 2 characters.");
+      setErrorMessage(nameCheck.message);
+      return;
+    }
+
+    const institutionCheck = validateInstitution(institution);
+    if (!institutionCheck.ok) {
+      setDisplayNameInvalid(false);
+      setErrorMessage(institutionCheck.message);
       return;
     }
 
     setDisplayNameInvalid(false);
     setStatusMessage(
-      "UI preview only: profile changes are not saved to any database in Phase 4.2."
+      "UI preview only: profile changes are validated locally and not saved to Supabase until Gates G2–G3 close."
     );
   }
 
@@ -102,7 +124,7 @@ export function AccountProfileForm({
         <input
           id="account-display-name"
           type="text"
-          maxLength={80}
+          maxLength={MAX_DISPLAY_NAME_LENGTH}
           value={displayName}
           onChange={(event) => {
             setDisplayName(event.target.value);
@@ -128,7 +150,7 @@ export function AccountProfileForm({
             id="account-display-name-error"
             className="mt-1 text-xs text-rose-800"
           >
-            Display name must be at least 2 characters.
+            Display name is required (1–{MAX_DISPLAY_NAME_LENGTH} characters).
           </p>
         ) : null}
       </div>
@@ -143,7 +165,7 @@ export function AccountProfileForm({
         <input
           id="account-institution"
           type="text"
-          maxLength={120}
+          maxLength={MAX_INSTITUTION_LENGTH}
           value={institution}
           onChange={(event) => {
             setInstitution(event.target.value);
@@ -160,14 +182,26 @@ export function AccountProfileForm({
             ? "Unsaved preview edits (no backend write)."
             : "Showing mock profile defaults."}
         </p>
-        <button
-          type="submit"
-          disabled={!isDirty}
-          className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-white transition-colors hover:bg-forest disabled:cursor-not-allowed disabled:opacity-55"
-        >
-          <Save className="h-3.5 w-3.5" aria-hidden="true" />
-          Save changes (preview)
-        </button>
+        <div className="flex items-center gap-2">
+          {isDirty ? (
+            <button
+              type="button"
+              onClick={handleDiscard}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-forest transition-colors hover:bg-background"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              Discard edits
+            </button>
+          ) : null}
+          <button
+            type="submit"
+            disabled={!isDirty}
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-white transition-colors hover:bg-forest disabled:cursor-not-allowed disabled:opacity-55"
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            Save changes (preview)
+          </button>
+        </div>
       </div>
     </form>
   );
