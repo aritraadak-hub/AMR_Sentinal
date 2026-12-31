@@ -4,7 +4,7 @@
 **Phase:** Phase 4 M1 — Gate G1 Approval Package *(Documentation Only)*  
 **Date:** 2026-12-31  
 **Repository:** `aritraadak-hub/AMR_Sentinal`  
-**Status:** **GATE G1 DOCUMENTATION READY — Stopped for Human Review & Sign-Off**
+**Status:** **GATE G1 APPROVED (Drafting Only) — Explicit Human Decisions `HD-1`–`HD-5` Recorded; No SQL Drafted or Executed Yet**
 
 ---
 
@@ -36,14 +36,21 @@ It consolidates approved scope (`D1`–`D8`), outstanding human decisions, a qua
 | **D7** | Document mandatory TOTP MFA for `admin` accounts as a production-launch requirement (Phase 8). | Enforcing MFA hard-block during Phase 4 invite-only MVP. |
 | **D8** | Remove mock `viewer` role during M4 live auth integration; standardize on `researcher`, `curator`, `admin` (anonymous visitors = `user = null`). | Storing anonymous visitors in `public.user_roles`. |
 
-### B. Outstanding Human Decisions (Confirm Prior to G2 Execution)
-| # | Decision Needed | Owner | Target Gate | Status |
-| --- | --- | --- | :---: | :---: |
-| **HD-1** | Confirm **`D4` nuance**: curators may view `admin` observation publish/unpublish events (`entity_type = 'observation'`), while `user_role`/`user_profile` events remain `admin`-only. | Project Owner | G1 / G2 | `[ ] Pending` |
-| **HD-2** | Confirm initial `admin` owner account email (to be invited manually in Supabase Dashboard — **never committed to Git**). | Project Owner | G3 | `[ ] Pending` |
-| **HD-3** | Confirm password policy (`>= 12` char minimum recommended) and invite-only signup setting (*Allow new users to sign up = OFF*). | Project Owner | G2 | `[ ] Pending` |
-| **HD-4** | Confirm optional manual screen-reader check (NVDA/VoiceOver) scheduling before public launch. | Project Owner | G4 / Phase 8 | `[ ] Pending` |
-| **HD-5** | Confirm explicit authorization to **draft** (not execute) `20261230000006_auth_and_roles.sql` and `verify_migration_0006.sql`. | Project Owner | **G1** | `[ ] Pending` |
+### B. Explicit Human Decisions Recorded (2026-12-31)
+| # | Decision Topic | Target Gate | Explicit Decision Recorded | Status |
+| --- | --- | :---: | --- | :---: |
+| **HD-1** | **`D4` audit visibility nuance** | G1 / G2 | **Approved:** Curators may view `admin` observation publish/unpublish events (`entity_type = 'observation'`), while `user_role`/`user_profile` events remain `admin`-only. | `[x] Approved` |
+| **HD-2** | **Initial `admin` owner account** | G3 | **Keep private:** Account owner handles manual Supabase Dashboard invite at Gate G3; email and UUID are **never committed to Git**. | `[x] Confirmed (Private)` |
+| **HD-3** | **Password & signup policy** | G2 | **Approved:** `>= 12`-character minimum password length and invite-only signup (*Allow new users to sign up = OFF*). Apply manually in Supabase Auth Dashboard before G2 execution. | `[x] Approved` |
+| **HD-4** | **Optional manual screen-reader pass** | G4 / Phase 8 | **Approved (Deferred):** Schedule manual NVDA/VoiceOver screen-reader pass for **Phase 8** (before public launch). | `[x] Deferred to Phase 8` |
+| **HD-5** | **Authorization to draft Migration `0006` files** | **G1** | **Approved (Drafting ONLY):** Authorized drafting `supabase/migrations/20261230000006_auth_and_roles.sql` and `supabase/verification/verify_migration_0006.sql` for review. **No SQL execution authorized.** | `[x] Approved (Draft Only)` |
+
+> **Scope Boundary:** Recording **HD-5** authorizes **drafting** the SQL files in the next requested step only. It does **not** authorize executing SQL, modifying live Supabase, changing roles/permissions, or publishing any of the `164` pilot observations.
+
+### C. Remaining Pre-Execution Requirements
+- **Drafting step (pending next user instruction):** Create `20261230000006_auth_and_roles.sql` and `verify_migration_0006.sql` applying `D1`–`D5` and `HD-1`.
+- **Before Gate G2 execution:** Complete Section 2 qualified SQL review, apply `HD-3` manually in Supabase Auth Dashboard, configure Redirect URLs, confirm rollback SQL, and verify baseline `164` pilot row snapshot.
+- **Before Gate G3 provisioning:** Manually invite initial `admin` owner account (`HD-2`) in Supabase Dashboard and run one-time bootstrap SQL writing the `initial_admin_bootstrap` audit row.
 
 ---
 
@@ -117,7 +124,7 @@ Baseline invariants (verified in Phase 04.10 closure; **must remain invariant th
 
 | Gate | Scope | Required Evidence / Preconditions | Sign-Off Status |
 | --- | --- | --- | :---: |
-| **G1** *(Current)* | Authorize **drafting** Migration `0006` + `verify_migration_0006.sql` files only (no live execution). | Review of `PHASE_04_M1_READINESS_REVIEW.md` + this package + HD-1 / HD-5 confirmation. | **`[ ] Awaiting Human Review`** |
+| **G1** *(Current)* | Authorize **drafting** Migration `0006` + `verify_migration_0006.sql` files only (no live execution). | `PHASE_04_M1_READINESS_REVIEW.md` + this package reviewed; explicit human sign-off recorded for `HD-1`–`HD-5` (2026-12-31). | **`[x] Approved — Draft Only`** |
 | **G2** | Authorize **manual execution** of Migration `0006` in Supabase SQL Editor. | Completed Section 2 qualified SQL review, HD-3 Auth Dashboard settings applied (signup OFF, Redirect URLs, password `>= 12`), baseline snapshot confirmed, rollback script verified. Post-apply CSV results for `V1`–`V13` required to close G2. | **`[ ] Not Started`** |
 | **G3** | Authorize **manual initial `admin` provisioning** (and M3–M5 read-only auth/review wiring). | G2 closed (`V1`–`V13` passed, `164` rows unpublished); HD-2 admin account invited manually via Supabase Dashboard; one-time bootstrap SQL executed writing `initial_admin_bootstrap` audit row. | **`[ ] Not Started`** |
 | **G4** | Authorize **enabling mutations & any pilot record verification/publication** (M6+). | G3 closed; negative RBAC tests verified end-to-end; separate explicit scientific sign-off per observation/batch (and dataset/reference publishing RPCs designed in a future phase per D1). | **`[ ] Not Started`** |
@@ -135,4 +142,4 @@ Baseline invariants (verified in Phase 04.10 closure; **must remain invariant th
 
 ---
 
-**Phase 4 M1 Gate G1 Package Status:** **COMPLETE (Documentation Only).** Zero SQL executed, zero live Supabase changes, zero auth/permission changes, zero pilot records published, zero credentials exposed. **STOPPED for human review of Gate G1.**
+**Phase 4 M1 Gate G1 Sign-Off Status:** **APPROVED FOR DRAFTING ONLY (2026-12-31).** Explicit human decisions `HD-1`–`HD-5` recorded. Zero SQL created or executed, zero live Supabase changes, zero auth/permission changes, zero pilot records published, zero credentials exposed. **STOPPED for review prior to drafting Migration `0006` files.**
