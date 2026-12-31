@@ -1,7 +1,7 @@
 # AMR Sentinel — Production Readiness, Backup & Gate G2–G4 Checklist
 
 **Last updated:** 2026-12-31  
-**Current state:** **Step 2F CLOSED (`2026-12-31`) — all `805` verified observations are live & unpublished (`U1`–`U8` ALL PASS: `90` R + `711` S + `4` I, `0` published, `0` visible in both public views).** Offline software (`14` routes), `18` automated test suites (`110/110`), and Playwright QA (`65/65`) are complete. **Gates `G2`–`G4` and public deployment remain PENDING MANUAL APPROVAL.**
+**Current state:** **Step 2F & Gate G2 CLOSED (`2026-12-31`) — Migrations `0001`–`0007` live & verified (`V1`–`V13` & `R1`–`R5` PASS); all `805` observations live & unpublished (`90` R + `711` S + `4` I, `0` published, `0` visible in public views).** Offline software (`14` routes), `18` automated test suites (`110/110`), and Playwright QA (`65/65`) are complete. **Gates `G3`–`G4` and public deployment remain PENDING MANUAL APPROVAL.**
 
 > No credentials, private emails, tokens, or live database passwords appear in this document.
 
@@ -66,10 +66,10 @@ Complete **both** tracks before enabling publication:
 - [ ] **Natural key uniqueness:** Confirm `C2 = 0` duplicate natural key groups across all 13 expressions of `uidx_resistance_observations_v2_natural_key`.
 - [ ] **Provenance completeness:** Confirm every observation carries `source_report_name`, `source_table_ref`, `pdf_page`, `printed_page`, `specimen_scope`, and `source_row_ref`.
 
-**Track B — Auth/RBAC & D1 Migration Readiness:**
-- [ ] Disable public self-signup (`HD-3`) in Supabase Auth.
-- [ ] Execute `20261230000006_auth_and_roles.sql` and verify with `verify_migration_0006.sql` (`V1`–`V13`).
-- [ ] Execute `20261230000007_reference_publish_rpcs.sql` and verify with `verify_migration_0007.sql` (`R1`–`R5`).
+**Track B — Auth/RBAC & D1 Migration Readiness — DONE & VERIFIED LIVE (`2026-12-31`):**
+- [x] Disable public self-signup (`HD-3`) in Supabase Auth.
+- [x] Execute `20261230000006_auth_and_roles.sql` and verify with `verify_migration_0006.sql` (`V1`–`V13` ALL PASS; `V13=805/711/4/90`, `0` pub/elig/non-pending/views/test users).
+- [x] Execute `20261230000007_reference_publish_rpcs.sql` and verify with `verify_migration_0007.sql` (`R1`–`R5` ALL PASS; all 3 RPCs `anon_can_exec=false`, `auth_can_exec=true`).
 
 ### Gate G3 — Private Administrator Setup *(Pending)*
 - [ ] Invite your private admin email inside **Supabase Dashboard → Authentication → Users** (keep personal emails, account IDs, and credentials strictly out of Git).
