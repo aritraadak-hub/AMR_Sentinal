@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Step 2B Read-Only Live Data Loader & 4-Route Integration Complete (`42/42` Browser QA; Zero Live Writes; Gate G2 Pending)**
+Current Phase: **Step 2C Additional 2023 `% S` Verification Complete (`551` Validated + `61` Quarantined; `612/612` PDF Match; Zero Live Writes; Gate G2 Pending)**
 
 ## Phase Overview
 
@@ -50,6 +50,7 @@ Current Phase: **Step 2B Read-Only Live Data Loader & 4-Route Integration Comple
 | Real-Data Step 2A | NARS-Net `% R` PDF Cross-Check & Offline Staging (`92` candidates) | **COMPLETE** — `92/92` PDF cell matches; **`90` validated** + **`2` quarantined** (2019 Table 6 Nitrofurantoin source discrepancy); `0` live writes ([report](STEP_02A_NARSNET_VERIFICATION_REPORT.md)) |
 | Real-Data Step 2A-SQL | NCBI/WHO Reference Verification & Staged Import SQL (`90` `% R` rows) | **COMPLETE (OFFLINE)** — `2` NCBI taxon IDs + `10` WHO ATC/AWaRe verified; `narsnet_step2a_staged_import.sql` generated (`36/24/30`, `2` excluded, `ro.`-safe); `0` live writes ([report](STEP_02A_SQL_STAGING_REPORT.md)) |
 | Real-Data Step 2B | Read-Only `published_surveillance_observations` Loader & 4-Route Integration | **COMPLETE** — RLS anon loader wired to `/dashboard`, `/explorer`, `/trends`, `/map`; honest empty default + Synthetic Demo toggle; `6/6` loader tests, `42/42` Playwright QA, lint/typecheck/build green; `0` live writes ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)) |
+| Real-Data Step 2C | Additional 2023 ICMR-AMRSN `% S` Verification (`amr_rc_trends` + `amr_trends`) | **COMPLETE (OFFLINE)** — `612/612` exact PDF matches (`Tables 3.10, 3.11, 7.3, 7.9`); **`551` validated** (`537` RC + `14` MRSA) + **`61` quarantined** (incl. `3` PDF printing errors); `mrsa` subset + `4` WHO antibiotics verified; 2022/2024 PDFs logged missing; draft SQL generated; `0` live writes ([report](STEP_02C_DATA_VERIFICATION_REPORT.md)) |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |

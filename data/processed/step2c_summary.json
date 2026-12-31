@@ -1,0 +1,88 @@
+{
+  "step": "Step 2C — Additional 2023 ICMR-AMRSN % S Dataset Verification & Offline Staging",
+  "mode": "offline_dry_run_only",
+  "rawFilesModified": false,
+  "liveDatabaseTouched": false,
+  "susceptibilityConvertedToResistance": false,
+  "rawSha256Verified": {
+    "data/raw/amr_rc_trends.csv": "9ab36d94b936dcfc1701b9c1579cf53f4582d1e303479209083ea46a39d2db4b",
+    "data/raw/amr_trends.csv": "0bdf50c5e9b15d01961e1f1bc52beb2a37e00b911c4e3a142b7f6761270e9860",
+    "data/raw/1725536060_annual_report_2023.pdf": "09c5afde7a7d1401d275993f60e97ae4b5f12630ba29497331429fa09430dbdc"
+  },
+  "missingSourceReports": [
+    {
+      "report_year": 2022,
+      "edition": "6th",
+      "expected_filename": "AMRSN_Annual_Report_2022.pdf",
+      "expected_sha256": "cf669d2a8193cdd28987f1e88b983c4474fbeb2ead08ca9352f831f39b272482",
+      "official_url": "https://www.icmr.gov.in/icmrobject/custom_data/pdf/resource-guidelines/AMRSN_Annual_Report_2022.pdf",
+      "local_present": false,
+      "blocked_rows_amr_trends": 372,
+      "blocked_rows_amr_rc_trends": 209,
+      "note": "Required in data/raw/ to verify 2022-edition ICMR-AMRSN rows locally."
+    },
+    {
+      "report_year": 2024,
+      "edition": "8th",
+      "expected_filename": "1763981012_icmramrsnannualreport2024.pdf",
+      "expected_sha256": "9a078ba24e7dc052a1bf4b0f623ab5ea3e5bad8d4787c584d96008b55d24d852",
+      "official_url": "https://www.icmr.gov.in/icmrobject/uploads/Report/1763981012_icmramrsnannualreport2024.pdf",
+      "local_present": false,
+      "blocked_rows_amr_trends": 480,
+      "blocked_rows_amr_rc_trends": 558,
+      "note": "Required in data/raw/ to verify latest-edition 2024 national and regional-centre rows locally."
+    }
+  ],
+  "totals": {
+    "rc2023Total": 598,
+    "rc2023Validated": 537,
+    "rc2023Quarantined": 61,
+    "trendsLatest2023Total": 14,
+    "trendsLatest2023Validated": 14,
+    "trendsLatest2023Quarantined": 0,
+    "totalValidated": 551,
+    "totalQuarantined": 61,
+    "duplicateNaturalKeys": 0,
+    "pilot2023KeyOverlap": 0,
+    "smallSampleLt30Validated": 2,
+    "allSusceptible": true,
+    "allResistanceColsBlank": true,
+    "allPendingUnpublishedIneligible": true
+  },
+  "tableBreakdown": [
+    {
+      "table": "Table 3.10",
+      "organism": "Escherichia coli",
+      "total": 189,
+      "validated": 173,
+      "quarantined": 16
+    },
+    {
+      "table": "Table 3.11",
+      "organism": "Klebsiella pneumoniae",
+      "total": 189,
+      "validated": 172,
+      "quarantined": 17
+    },
+    {
+      "table": "Table 7.3",
+      "organism": "Staphylococcus aureus",
+      "total": 220,
+      "validated": 192,
+      "quarantined": 28
+    },
+    {
+      "table": "Table 7.9",
+      "organism": "MRSA",
+      "total": 14,
+      "validated": 14,
+      "quarantined": 0
+    }
+  ],
+  "quarantineReasons": {
+    "zero_denominator": 26,
+    "pct_suppressed_in_source": 44,
+    "pct_diff_gt_1pp": 3
+  },
+  "pdfMismatches": []
+}
