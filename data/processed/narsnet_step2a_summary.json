@@ -1,0 +1,148 @@
+{
+  "step": "Step 2A — NARS-Net Ready-Candidate PDF Verification & Offline Staging",
+  "mode": "offline_dry_run_only",
+  "rawFilesModified": false,
+  "liveDatabaseTouched": false,
+  "susceptibilityConvertedToResistance": false,
+  "allStagedPendingUnpublished": true,
+  "rawSha256Verified": {
+    "data/raw/narsnet_trends.csv": "131c7cf33ee7661baf0fb3537b9732e5cdeffdea0087187297cb3343c772f4a4",
+    "data/raw/amr37.pdf": "6056c836ea739dd02cfc0af39295a49c41bffd4da31cfe302085b53a19fd3097",
+    "data/raw/amr36.pdf": "159858e8674efc6ee4c800a34ef494ddc7d3e88a920f54e4c867a65aba2ec9ad",
+    "data/raw/amr35.pdf": "976a985af372cbd2f59a5afb7381a6a68edb0bcca33e95b98bc0b3deea306785"
+  },
+  "totals": {
+    "rawNarsnetRows": 649,
+    "step1ReadyCandidates": 92,
+    "pdfCellsExactMatch": 92,
+    "step2aValidated": 90,
+    "step2aQuarantined": 2,
+    "duplicateNaturalKeys": 0,
+    "uniqueOrganisms": 2,
+    "uniqueAntibiotics": 20,
+    "smallSampleLt30": 0
+  },
+  "validatedBreakdown": {
+    "byYear": {
+      "2019": 36,
+      "2020": 24,
+      "2021": 30
+    },
+    "byOrganism": {
+      "Staphylococcus aureus": 41,
+      "Escherichia coli": 49
+    },
+    "bySpecimen": {
+      "blood+pus_aspirate+osbf": 13,
+      "blood": 21,
+      "pus_aspirate+osbf": 17,
+      "blood+urine+pus_aspirate+osbf": 6,
+      "urine": 12,
+      "osbf": 10,
+      "pus_aspirate": 11
+    }
+  },
+  "referenceGaps": {
+    "newDataSources": 1,
+    "newOrganisms": 2,
+    "existingOrganisms": 0,
+    "newAntibiotics": 10,
+    "existingAntibiotics": 10
+  },
+  "tableVerificationMatrix": [
+    {
+      "year": 2019,
+      "pdf": "amr37.pdf",
+      "table": "Table 4",
+      "pdf_page": 24,
+      "printed_page": "14",
+      "caption": "Resistance profile of Staphylococcus aureus",
+      "candidates": 14,
+      "validated": 14,
+      "quarantined": 0,
+      "caveat": "Source table prints composite Blood+PA+OSBF alongside Blood and PA+OSBF; minor de-duplication/count variance exists between sum of strata numerators and printed composite (e.g., cefoxitin 2,965+4,031=6,996 vs printed 6,994)."
+    },
+    {
+      "year": 2019,
+      "pdf": "amr37.pdf",
+      "table": "Table 6",
+      "pdf_page": 29,
+      "printed_page": "19",
+      "caption": "Resistance profile of E. coli",
+      "candidates": 24,
+      "validated": 22,
+      "quarantined": 2,
+      "caveat": "PA+OSBF and Blood cells are greyed out for nitrofurantoin; only composite (16,741 tested, 2,026 R, 12%) and Urine (16,741 tested, 2,042 R, 12%) are printed, creating a 16-isolate internal discrepancy."
+    },
+    {
+      "year": 2020,
+      "pdf": "amr36.pdf",
+      "table": "Table 5",
+      "pdf_page": 25,
+      "printed_page": "21",
+      "caption": "Resistance profile of Staphylococcus aureus (N= 9,639)",
+      "candidates": 14,
+      "validated": 14,
+      "quarantined": 0,
+      "caveat": "COVID-19 reduced 2020 reporting volume; header Blood (4,281) + PA+OSBF (5,388) = 9,669 vs composite N=9,639 due to patient-level de-duplication. Excluded doxycycline Blood cell (24/2,638 printed beside 12%) is visibly erroneous in source PDF and not in Step 2A candidates."
+    },
+    {
+      "year": 2020,
+      "pdf": "amr36.pdf",
+      "table": "Table 8",
+      "pdf_page": 33,
+      "printed_page": "29",
+      "caption": "Specimen wise resistance profile of E. coli (N=17,271 )",
+      "candidates": 10,
+      "validated": 10,
+      "quarantined": 0,
+      "caveat": "COVID-19 reduced 2020 reporting volume; composite column omitted in 2020 Table 8 (specimen-wise only). Nitrofurantoin PA+OSBF prints tested=154 with blank numerator and %R (not in Step 2A candidates)."
+    },
+    {
+      "year": 2021,
+      "pdf": "amr35.pdf",
+      "table": "Table 4",
+      "pdf_page": 24,
+      "printed_page": "15",
+      "caption": "Resistance profile observed in Staphylococcus aureus",
+      "candidates": 13,
+      "validated": 13,
+      "quarantined": 0,
+      "caveat": "2021 edition split PA and OSBF into separate specimen columns (unlike 2019–2020 combined PA+OSBF) and added teicoplanin."
+    },
+    {
+      "year": 2021,
+      "pdf": "amr35.pdf",
+      "table": "Table 6",
+      "pdf_page": 29,
+      "printed_page": "20",
+      "caption": "Resistance profile of Escherichia coli",
+      "candidates": 17,
+      "validated": 17,
+      "quarantined": 0,
+      "caveat": "Whole Blood Number Resistant sub-column and Urine piperacillin-tazobactam/TMP-SMX numerators are visibly corrupted in PDF Table 6 (excluded in Step 1). Urine colistin %R cell is blank/suppressed (excluded in Step 1). Colistin-resistant isolates included in 2021 report were confirmed at AMR-NRL, NCDC (p. 19 printed / PDF p. 28)."
+    }
+  ],
+  "quarantinedRecords": [
+    {
+      "step2a_record_id": "NARS2A-021",
+      "raw_csv_line": 381,
+      "source": "amr37.pdf PDF p.29 (printed p.19) Table 6",
+      "organism": "Escherichia coli",
+      "antibiotic": "Nitrofurantoin",
+      "specimen_scope": "blood+urine+pus_aspirate+osbf",
+      "counts": "2026/16741 (12%)",
+      "reason": "source_internal_composite_discrepancy: Printed Table 6 shows PA+OSBF and Blood greyed out for nitrofurantoin, yet composite (2,026/16,741, 12%) and Urine (2,042/16,741, 12%) share identical denominator 16,741 with numerators differing by 16."
+    },
+    {
+      "step2a_record_id": "NARS2A-038",
+      "raw_csv_line": 384,
+      "source": "amr37.pdf PDF p.29 (printed p.19) Table 6",
+      "organism": "Escherichia coli",
+      "antibiotic": "Nitrofurantoin",
+      "specimen_scope": "urine",
+      "counts": "2042/16741 (12%)",
+      "reason": "source_internal_composite_discrepancy: Printed Table 6 shows PA+OSBF and Blood greyed out for nitrofurantoin, yet composite (2,026/16,741, 12%) and Urine (2,042/16,741, 12%) share identical denominator 16,741 with numerators differing by 16."
+    }
+  ]
+}

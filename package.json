@@ -19,6 +19,8 @@
     "data:test-import-045": "node --test scripts/data/import_pilot_2023.test.mjs",
     "data:audit-step1": "node scripts/data/audit_raw_csvs_step1.mjs",
     "data:test-step1": "node --test scripts/data/audit_raw_csvs_step1.test.mjs",
+    "data:verify-step2a": "node scripts/data/verify_narsnet_step2a.mjs",
+    "data:test-step2a": "node --test scripts/data/verify_narsnet_step2a.test.mjs",
     "test:dashboard": "node --test src/lib/dashboard/aggregation.test.mjs src/lib/dashboard/adapter.test.mjs src/lib/dashboard/explorer-trends.test.mjs",
     "test:auth": "node --test src/lib/auth/auth.test.mjs",
     "test:export": "node --test src/lib/export/research-export.test.mjs",

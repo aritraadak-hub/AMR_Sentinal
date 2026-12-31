@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Step 1 Raw CSV Audit Complete (`643` Ready Candidates, `2,629` Needs Verification, `1,159` Quarantined; Zero Live Writes; Gate G2 Pending)**
+Current Phase: **Step 2A NARS-Net `% R` PDF Verification Complete (`90` Validated + `2` Quarantined; Zero Live Writes; Gate G2 Pending)**
 
 ## Phase Overview
 
@@ -47,6 +47,7 @@ Current Phase: **Step 1 Raw CSV Audit Complete (`643` Ready Candidates, `2,629` 
 | Release Preparation | README Refresh, Solo Deployment & Approval Gates Guide | **COMPLETE** ([deployment & gates guide](DEPLOYMENT_AND_GATES_GUIDE.md)); live Supabase untouched |
 | Real-Data Planning | Original Dataset Inventory (`69` files) & Real-Data Integration Plan | **PLAN READY** ([plan](REAL_DATA_INTEGRATION_PLAN.md)); only `164` pilot rows staged/unpublished |
 | Real-Data Step 1 | Offline Audit of 7 Remaining Raw CSVs (`4,431` rows) & JSON Metadata | **COMPLETE** — `643` ready (`537` RC S, `92` NARS-Net R, `14` national S), `2,629` verify, `1,159` quarantined ([report](STEP_01_RAW_CSV_AUDIT_REPORT.md)) |
+| Real-Data Step 2A | NARS-Net `% R` PDF Cross-Check & Offline Staging (`92` candidates) | **COMPLETE** — `92/92` PDF cell matches; **`90` validated** + **`2` quarantined** (2019 Table 6 Nitrofurantoin source discrepancy); `0` live writes ([report](STEP_02A_NARSNET_VERIFICATION_REPORT.md)) |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
