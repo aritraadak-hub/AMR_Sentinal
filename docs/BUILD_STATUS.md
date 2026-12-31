@@ -67,14 +67,14 @@
 
 | Milestone (In Order) | Weight | Done | Dependencies | Est. Effort | Status |
 | --- | ---: | ---: | --- | :---: | :---: |
-| 1. Foundation, Design System & 14 Routes + SEO (`robots.ts`, `sitemap.ts`) | 20% | 20% | None | 0 d | **Complete** |
+| 1. Foundation, Design System & 14 Routes + SEO (`metadataBase`, `robots.ts`, `sitemap.ts`) | 20% | 20% | None | 0 d | **Complete** |
 | 2. Scientific Engine, Live RLS Loader & Exports (`18` suites, `65/65` QA) | 25% | 25% | Track 1 | 0 d | **Complete** |
 | 3. Database Schema `0001`–`0005` & Live `805`-Row Staging (`Step 2F`) | 25% | 25% | Track 2 | 0 d | **Complete (`U1`–`U8` PASS)** |
-| 4. **Gate G2** — Scientific Sign-Off & Migrations `0006`–`0007` | 12% | 6% *(SQL drafts & tests ready)* | Step 2F closed; backup/PITR; `HD-3` signup off | 0.5–1 d | **`[ ]` Pending Approval** |
+| 4. **Gate G2** — Scientific Sign-Off & Migrations `0006`–`0007` | 12% | 7% *(checklist & `V13=805` note ready)* | Step 2F closed; backup/PITR; `HD-3` signup off | 0.5–1 d | **`[ ]` Pending Approval** ([checklist](GATE_G2_EXECUTION_AND_SIGNOFF.md)) |
 | 5. **Gate G3** — Private Admin Setup | 5% | 0% | Gate G2 complete | 0.25 d | `[ ]` Pending |
 | 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 0% | Gates G2 & G3 complete | 0.5 d | `[ ]` Pending |
 | 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 (or empty preview) | 0.5–1 d | `[ ]` Pending |
-| **Total Core v1 Launch Scope** | **100%** | **82%–88%** | — | **~2–3 d** | **Stopped at Gate G2** |
+| **Total Core v1 Launch Scope** | **100%** | **83%–88%** | — | **~2–3 d** | **Stopped at Gate G2** |
 
 *Progress note:* Exact arithmetic of the weighted completed sub-deliverables is **82%–88%** (rounded to **~85%–88%** in prose: **100% of offline engineering + 100% of live staging complete**, `~40%–50%` of governance/deployment prep drafted offline, `0%` of live G2–G4 approvals/manual screen-reader testing executed). Using the **strict conservative floor (82%)** is safest for scheduling (~**2–3 working days** remaining depending on human review turnaround).
 

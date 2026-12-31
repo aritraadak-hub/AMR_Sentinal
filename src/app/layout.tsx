@@ -16,7 +16,12 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://amr-sentinel.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${SITE_CONFIG.name} — ${SITE_CONFIG.fullName}`,
     template: `%s | ${SITE_CONFIG.name}`,
