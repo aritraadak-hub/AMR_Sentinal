@@ -111,7 +111,8 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
   const isDemo = activeSource === "demo";
   const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
   const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
-  const yearList = activeOptions.years.length > 0 ? activeOptions.years : DEMO_OPTIONS.years;
+  const hasYears = activeOptions.years.length > 0;
+  const yearList = activeOptions.years;
   const minYear = yearList[0] ?? DEMO_YEARS[0];
   const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
   const sourceNoun = isDemo ? "synthetic" : "verified";
@@ -487,7 +488,8 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
               </label>
               <select
                 id="explorer-year-start"
-                value={filters.yearStart}
+                disabled={!hasYears}
+                value={hasYears ? filters.yearStart : ""}
                 onChange={(event) => {
                   const next = Number(event.target.value);
                   updateFilters({
@@ -495,13 +497,17 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
                     yearEnd: Math.max(next, filters.yearEnd),
                   });
                 }}
-                className="h-8 rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
+                className="h-8 rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums disabled:opacity-60"
               >
-                {yearList.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
+                {hasYears ? (
+                  yearList.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">—</option>
+                )}
               </select>
               <label
                 htmlFor="explorer-year-end"
@@ -511,7 +517,8 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
               </label>
               <select
                 id="explorer-year-end"
-                value={filters.yearEnd}
+                disabled={!hasYears}
+                value={hasYears ? filters.yearEnd : ""}
                 onChange={(event) => {
                   const next = Number(event.target.value);
                   updateFilters({
@@ -519,13 +526,17 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
                     yearStart: Math.min(next, filters.yearStart),
                   });
                 }}
-                className="h-8 rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
+                className="h-8 rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums disabled:opacity-60"
               >
-                {yearList.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
+                {hasYears ? (
+                  yearList.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">—</option>
+                )}
               </select>
             </div>
 

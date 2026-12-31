@@ -1,101 +1,58 @@
-# AMR Sentinel — Build Status
+# AMR Sentinel — Consolidated Implementation & Build Status
 
-Last updated: 2026-12-31  
-Current Phase: **Step 2F Controlled Staging Runbook Prepared — STOPPED at Manual Approval Checkpoint (Zero Live Writes; Gate G2 Pending)**
+**Last updated:** 2026-12-31  
+**Current State:** **Offline Engineering, Real-Data Staging Prep, Read-Only RLS Integration, Security Headers & Migration `0006`/`0007` Drafts COMPLETE — Stopped at Manual Live-Execution Gates (`Step 2F`, `G2`, `G3`, `G4`, Deploy)**
 
-## Phase Overview
+> This document is the single consolidated status tracker for AMR Sentinel. All completed historical phase reports remain preserved in `docs/`.
 
-| Phase | Name | Status |
-| --- | --- | --- |
-| Phase 1 | Project Foundation | Complete ([report](PHASE_01_REPORT.md)) |
-| Phase 2 | Core UI Shell & Design System | Complete ([report](PHASE_02_REPORT.md)) |
-| Phase 3 | Database Foundation (Supabase PostgreSQL) | Complete ([report](PHASE_03_REPORT.md); migration 0004 manually executed in Supabase) |
-| Phase 04.2 | Data Cleaning & Standardization | Complete ([report](PHASE_04_02_REPORT.md)) |
-| Phase 04.3 | Scientific Data Validation | Complete ([report](PHASE_04_03_REPORT.md)) |
-| Phase 04.4 | Database Schema Enhancement & 2023 Pilot Re-Extraction | Complete ([report](PHASE_04_04_REPORT.md)) |
-| Phase 04.5 | Database Preparation & Staged Pilot Import | Complete ([report](PHASE_04_05_REPORT.md)) |
-| Phase 04.6 | Live Supabase Preflight & Pilot Verification Prep | Complete ([report](PHASE_04_06_REPORT.md)) |
-| Phase 04.7 | Controlled Migration `0005` | Manually applied & confirmed live read-only (`organisms`/`resistance_observations` v2 cols + both views `HTTP 200`) |
-| Phase 04.8 | Pilot Data Import Preparation | Complete ([report](PHASE_04_08_REPORT.md)) |
-| Phase 04.9 | Pilot Import SQL Fix (`42702` ambiguous `is_published`) | Complete ([report](PHASE_04_09_REPORT.md)) |
-| Phase 04.10 | Pilot Import Closure & Phase 4 Plan | Complete ([report](PHASE_04_10_REPORT.md); **`164`** rows live & verified unpublished: `160` S + `4` I, `0` leaks/dups/outliers, `5/5` constraints `ACTIVE_VALIDATED`) |
-| Phase 4.1 | Authentication UI Planning | Complete — planning only ([report](PHASE_04_01_REPORT.md)) |
-| Phase 4.2 (Auth UI) | Authentication & Curation UI Foundation | Complete — presentation-only mock preview ([report](PHASE_04_02_AUTH_UI_REPORT.md)) |
-| Phase 4.3 (UI QA) | Authentication & Curation UI Visual QA | Complete — code audit + 7 a11y/layout fixes ([report](PHASE_04_03_UI_QA_REPORT.md)) |
-| Phase 4.4 (Auth Arch) | Live Auth Infrastructure & RBAC Planning | Complete — planning only ([report](PHASE_04_04_AUTH_ARCHITECTURE_REPORT.md)) |
-| Phase 4.5 (Auth Schema) | Authentication Schema Documentation | Complete — documentation only ([report](PHASE_04_05_AUTH_SCHEMA_REVIEW.md)) |
-| Phase 4.6 (Sign-Off) | Authentication Decision Sign-Off (D1–D8) | Complete — all 8 decisions approved ([report](PHASE_04_06_DECISION_SIGNOFF.md)) |
-| Phase 4.7 (Readiness) | Implementation Readiness Review | Complete — D1–D8 consistent; 5 safeguards & M1–M6 checklist ready ([report](PHASE_04_07_READINESS_REVIEW.md)) |
-| Phase 4.8 (QA Closure) | UI Visual QA Closure | Complete — 2 final polish fixes ([report](PHASE_04_08_UI_QA_CLOSURE.md)) |
-| Phase 4.9 (Manual QA) | Manual UI QA Preparation | Complete — checklist superseded by Phase 4.11/4.12 Playwright runs ([report](PHASE_04_09_MANUAL_UI_QA.md)) |
-| Phase 4.10 (Local UI) | Local UI Verification | Complete — lint/typecheck/build passed ([report](PHASE_04_10_LOCAL_UI_VERIFICATION.md)) |
-| Phase 4.11 (Browser QA) | Playwright Headless Chrome QA | Complete — `44/44` checks passed, 2 visual bugs fixed ([report](PHASE_04_11_BROWSER_QA_REPORT.md)) |
-| Phase 4.12 (UI Polish) | Final UI Polish (`icon.svg` + Prod Preview) | Complete — `45/45` prod checks passed, `0` console errors, `0` 404s ([report](PHASE_04_12_FINAL_UI_POLISH.md)) |
-| Phase 5.1 (Dashboard) | Scientific Dashboard Foundation | Complete — synthetic demo only, `26/26` prod checks passed ([report](PHASE_05_01_DASHBOARD_FOUNDATION.md)) |
-| Phase 5.2 (Validation) | Scientific Dashboard Validation & Refinement | Complete — weighted math, AST vs isolates, null zero-denom, stale readout & legend fixes ([report](PHASE_05_02_SCIENTIFIC_VALIDATION.md)) |
-| Phase 5.3 (Readiness) | Scientific Data Integration Readiness | Complete — DB-to-dashboard adapter, missing-year gap fix, pilot field matrix ([report](PHASE_05_03_DATA_INTEGRATION_READINESS.md)) |
-| Phase 5.4 (Modes) | Scientific Measurement Mode Selector (R/S/I/NS) | Complete — strict isolation, empty NS mode, small-`n` & gap badges ([report](PHASE_05_04_MEASUREMENT_MODES.md)) |
-| Phase 5.5 (Filters) | Dashboard Filters & Visualization Refinement | Complete — mode-scoped option counts, active removable chips, mode-preserving reset ([report](PHASE_05_05_DASHBOARD_FILTERS.md)) |
-| Phase 5.6 (Closure) | Scientific Dashboard QA & Closure | **CLOSED** — `13/13` tests, `17/17` prod checks, `0` defects, `0` console errors ([report](PHASE_05_06_DASHBOARD_CLOSURE.md)) |
-| Phase 4 M1 (Readiness) | Authentication Readiness Review | Complete — documentation only; 7 roadmap/code drifts flagged ([report](PHASE_04_M1_READINESS_REVIEW.md)) |
-| Phase 4 M1 (Gate G1) | Gate G1 Approval Documentation & Sign-Off | **Approved (Draft Only)** — `HD-1`–`HD-5` explicitly recorded 2026-12-31 ([report](PHASE_04_M1_GATE_G1_REVIEW.md)) |
-| Phase 4 M1 (Gate G2) | Gate G2 Checklist, SQL Drafts (`2e8fca6`) & Reviewer Handoff | Static checks passed — stopped at Gate G2 for qualified human review; **NOT executed live** ([checklist](PHASE_04_M1_GATE_G2_CHECKLIST.md), [handoff](PHASE_04_M1_GATE_G2_HANDOFF.md)) |
-| Phase 4 M1 (Gate G3) | Gate G3 Readiness Package (Private Admin Bootstrap & M3–M5 Entry) | Ready — blocked on Gate G2 human approval, execution & `V1`–`V13` closure ([readiness](PHASE_04_M1_GATE_G3_READINESS.md)) |
-| Phase 4 (Live Auth) | Migration `0006` Draft, `D8`/`HD-3` UI Fixes, RBAC Lib & Prod QA | **Offline work complete** (`45/45` unit/data tests, `26/26` prod browser QA, lint/typecheck/build green); **live SQL/auth blocked on Gates `G2`–`G4`** ([status](PHASE_04_STATUS_REPORT.md)) |
-| Offline UI Phase | Explorer & Trends (`b696a08`), Exports (`991164a`), Datasets & Research (`defbe2a`), Map & Methodology (`9cef694`), Overview/About Polish (`9ceb19f`) & User Guide | **COMPLETE** — all 12 routes + offline user guide ([guide](OFFLINE_USER_GUIDE.md)); synthetic demo data only |
-| Accessibility Readiness | Automated A11y Audit (`0` issues across 12 routes), `/datasets` & `/research` Heading Fixes, Static Regression Tests & Manual NVDA/VoiceOver Checklist | **Automated checks complete**; **manual NVDA/VoiceOver pending** ([checklist](MANUAL_SCREEN_READER_CHECKLIST.md)) |
-| Release Preparation | README Refresh, Solo Deployment & Approval Gates Guide | **COMPLETE** ([deployment & gates guide](DEPLOYMENT_AND_GATES_GUIDE.md)); live Supabase untouched |
-| Real-Data Planning | Original Dataset Inventory (`69` files) & Real-Data Integration Plan | **PLAN READY** ([plan](REAL_DATA_INTEGRATION_PLAN.md)); only `164` pilot rows staged/unpublished |
-| Real-Data Step 1 | Offline Audit of 7 Remaining Raw CSVs (`4,431` rows) & JSON Metadata | **COMPLETE** — `643` ready (`537` RC S, `92` NARS-Net R, `14` national S), `2,629` verify, `1,159` quarantined ([report](STEP_01_RAW_CSV_AUDIT_REPORT.md)) |
-| Real-Data Step 2A | NARS-Net `% R` PDF Cross-Check & Offline Staging (`92` candidates) | **COMPLETE** — `92/92` PDF cell matches; **`90` validated** + **`2` quarantined** (2019 Table 6 Nitrofurantoin source discrepancy); `0` live writes ([report](STEP_02A_NARSNET_VERIFICATION_REPORT.md)) |
-| Real-Data Step 2A-SQL | NCBI/WHO Reference Verification & Staged Import SQL (`90` `% R` rows) | **COMPLETE (OFFLINE)** — `2` NCBI taxon IDs + `10` WHO ATC/AWaRe verified; `narsnet_step2a_staged_import.sql` generated (`36/24/30`, `2` excluded, `ro.`-safe); `0` live writes ([report](STEP_02A_SQL_STAGING_REPORT.md)) |
-| Real-Data Step 2B | Read-Only `published_surveillance_observations` Loader & 4-Route Integration | **COMPLETE** — RLS anon loader wired to `/dashboard`, `/explorer`, `/trends`, `/map`; honest empty default + Synthetic Demo toggle; `6/6` loader tests, `42/42` Playwright QA, lint/typecheck/build green; `0` live writes ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)) |
-| Real-Data Step 2C | Additional 2023 ICMR-AMRSN `% S` Verification (`amr_rc_trends` + `amr_trends`) | **COMPLETE (OFFLINE)** — `612/612` exact PDF matches (`Tables 3.10, 3.11, 7.3, 7.9`); **`551` validated** (`537` RC + `14` MRSA) + **`61` quarantined** (incl. `3` PDF printing errors); `mrsa` subset + `4` WHO antibiotics verified; 2022/2024 PDFs logged missing; draft SQL generated; `0` live writes ([report](STEP_02C_DATA_VERIFICATION_REPORT.md)) |
-| Real-Data Step 2D | Reconciliation Audit, Hardened Import SQL Draft & Read-Only Verify SQL | **COMPLETE (OFFLINE)** — `551 + 61 = 612` reconciled (Venn: `32`/`14`/`12`/`3`), `0` collisions across **`805`-row** pool (`90` R + `711` S + `4` I); `step2d_icmr_2023_import_draft.sql` + `D1`–`D7` verify SQL ready; `0` live writes ([report](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md)) |
-| Real-Data Step 2E | Pre-Import Readiness Review (Schema Audit + `D1`–`D7` Review) | **READY FOR MANUAL STAGING (UNPUBLISHED)** — `8,938/8,938` schema checks PASS, `0/61` quarantined refs in SQL, `551/551` refs unique, `D4` upgraded to match `uidx_resistance_observations_v2_natural_key`; `0` live writes ([report](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md)) |
-| Real-Data Step 2F | Controlled Staging Preparation (`P1`–`P5` Preflight + Runbook + Checkpoint) | **STOPPED AT MANUAL APPROVAL CHECKPOINT** — `pre_step2f_preflight.sql` (`SELECT`-only) + checksummed execution sequence + rollback plan ready; `0` live writes ([runbook](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)) |
-| Phase 5 | Data Ingestion & Supabase Cron | Not started |
-| Phase 6 | Scientific Visualization & Dashboards | Not started |
-| Phase 7 | Research Paper Preparation & Exports | Not started |
-| Phase 8 | QA, Security Hardening & Vercel Deployment | Not started |
+---
 
-## Phase 1–2 Summary
+## 1. Overall Implementation Summary
 
-- **Phase 1:** Next.js `16.5.3` App Router, TypeScript strict mode, Tailwind CSS v4, ESLint 9, design tokens, `.env.example`, `.gitignore`, local Git init (`main`).
-- **Phase 2:** `lucide-react`, original `BrandMark` SVG, collapsible desktop sidebar, accessible mobile drawer, header/breadcrumbs, 9 route foundations, reusable UI primitives, `docs/UI_DESIGN_SYSTEM.md`. (Note: interactive Chrome QA remains unexecuted because remote debugging is disabled in this environment.)
+| Track | Status | Details |
+| --- | :---: | --- |
+| **Phase 1–2: Foundation & Design System** | **COMPLETE** | Next.js `16.5.3` App Router, TypeScript strict, Tailwind CSS v4, green/white design tokens, `BrandMark`, collapsible sidebar, mobile drawer, reusable UI primitives. |
+| **Phase 3: Database Foundation (`0001`–`0004`)** | **LIVE** | 7 core tables, constraints, generated columns, RLS enabled, public read-only policies, `security_invoker` views. |
+| **Phase 04.4–04.10: Schema `0005` & 2023 Pilot** | **LIVE (UNPUBLISHED)** | Migration `0005` live & verified; **`164` 2023 pilot observations** staged live (`160` S + `4` I, `0` R, `0` published). |
+| **Phase 5.1–5.6: Scientific Dashboard Engine** | **COMPLETE** | Strictly isolated `R`/`S`/`I`/`NS` modes, weighted `sum(n)/sum(N)*100`, null zero-denom handling, missing-year line gaps, small-`n` (`< 30`) badges, DB-to-dashboard adapter. |
+| **Offline Website (All 12 Routes)** | **COMPLETE** | `/`, `/dashboard`, `/map`, `/explorer`, `/trends`, `/datasets`, `/research`, `/methodology`, `/about`, `/login`, `/account`, `/review` + CSV/JSON exports & honest APA/BibTeX/plain citations + automated a11y (`0` issues) + `next.config.ts` security headers. |
+| **Real-Data Step 1: 7 Raw CSV Audit** | **COMPLETE** | `4,431` rows audited (`643` ready, `2,629` verify, `1,159` quarantined); 4 patient-level `.dta` files strictly excluded ([report](STEP_01_RAW_CSV_AUDIT_REPORT.md)). |
+| **Real-Data Step 2A + 2A-SQL: NARS-Net `% R`** | **READY (OFFLINE SQL)** | `92/92` PDF cell matches (`amr37`, `amr36`, `amr35`); **`90` validated `% R`** + `2` quarantined (2019 Nitrofurantoin discrepancy); NCBI (`562`, `1280`) + `10` WHO ATC/AWaRe verified; `narsnet_step2a_staged_import.sql` ready ([verify](STEP_02A_NARSNET_VERIFICATION_REPORT.md), [sql](STEP_02A_SQL_STAGING_REPORT.md)). |
+| **Real-Data Step 2B: Live Read-Only Loader** | **COMPLETE** | Anon-key RLS loader (`published-loader.ts`) wired into `/dashboard`, `/explorer`, `/trends`, `/map`, and `/datasets` live status; honest empty default (`—` disabled year dropdowns when `0` rows) + `Synthetic Demo` toggle ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)). |
+| **Real-Data Step 2C–2F: ICMR-AMRSN 2023 `% S`** | **READY (OFFLINE SQL)** | `612/612` exact PDF matches (`Tables 3.10, 3.11, 7.3, 7.9`); **`551` validated `% S`** + **`61` quarantined** (`32`/`14`/`12`/`3` Venn); `mrsa` subset + `4` WHO antibiotics verified; `8,938/8,938` schema checks PASS; `P1`–`P5` + `D1`–`D7` (`D4` hardened) + runbook ready ([2C](STEP_02C_DATA_VERIFICATION_REPORT.md), [2D](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md), [2E](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md), [2F](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)). |
+| **Auth/RBAC & D1 Publishing Migrations** | **DRAFT READY (NOT LIVE)** | `20261230000006_auth_and_roles.sql` (`verify_migration_0006.sql`) + **`20261230000007_reference_publish_rpcs.sql`** (`verify_migration_0007.sql` for `D1` parent dataset/reference publishing + readiness checker). |
+| **Live Gates (`G2`, `G3`, `G4`) & Vercel Deploy** | **PENDING MANUAL APPROVAL** | Zero live SQL executed; zero observations published; manual NVDA/VoiceOver QA pending ([checklist](MANUAL_SCREEN_READER_CHECKLIST.md)). |
 
-## Phase 3 Checklist
+---
 
-- [x] Check local database tooling (`supabase`, `psql`, `docker`, `pg_isready` not installed; no `.env.local`)
-- [x] Install minimal Supabase dependency (`@supabase/supabase-js`)
-- [x] Create version-controlled SQL migrations under `supabase/migrations/`:
-  - [x] `20261230000001_initial_amr_schema.sql` (7 core tables, constraints, generated `resistance_percentage`, `updated_at` trigger)
-  - [x] `20261230000002_indexes_and_constraints.sql` (unique natural key index, FK/filter/partial/GIN indexes)
-  - [x] `20261230000003_rls_and_security.sql` (RLS enabled, write revokes, public read-only policies, `security_invoker` view)
-- [x] Create server-side Supabase integration under `src/lib/supabase/`:
-  - [x] `database.types.ts`
-  - [x] `env.ts`
-  - [x] `server.ts`
-  - [x] `health.ts`
-- [x] Create read-only database health route (`src/app/api/health/database/route.ts`)
-- [x] Update `.env.example` (placeholders only), `docs/DATABASE_SCHEMA.md`, `docs/SUPABASE_SETUP.md`, `docs/PROJECT_SPEC.md`, and `README.md`
-- [x] Run `npm run lint`, `npm run typecheck`, and `npm run build` (all exited with code `0`; 0 errors, 0 warnings)
-- [x] Verify `/api/health/database` unconfigured response locally (`HTTP 503`, `status: "not_configured"`, `Cache-Control: no-store, max-age=0`) and verify `/` and `/dashboard` return `HTTP 200`
-- [ ] Live migration execution against Supabase PostgreSQL (pending user-provisioned Supabase project; no local `supabase`/`psql`/`docker` available)
-- [x] Generate `docs/PHASE_03_REPORT.md`
+## 2. Real Dataset Pool Inventory (`805` Conflict-Free Verified Observations)
 
-## Explicit Exclusions in Phase 3
+| Batch | Location | Resistant (`R`) | Susceptible (`S`) | Intermediate (`I`) | Non-susceptible (`NS`) | Total | Published |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pilot 2023 (`Tables 3.7, 4.1, 5.1, 5.2`) | Live Supabase | `0` | `160` | `4` | `0` | **`164`** | **`0`** |
+| NARS-Net Step 2A (`2019–2021`) | `data/processed/narsnet_step2a_staged_import.sql` | `90` | `0` | `0` | `0` | **`90`** | **`0`** |
+| ICMR-AMRSN 2023 Step 2D (`Tables 3.10, 3.11, 7.3, 7.9`) | `data/processed/step2d_icmr_2023_import_draft.sql` | `0` | `551` | `0` | `0` | **`551`** | **`0`** |
+| **Total Verified Pool** | **`0` key collisions** | **`90`** | **`711`** | **`4`** | **`0`** | **`805`** | **`0`** |
 
-- No fabricated scientific data or seed datasets inserted
-- No external AMR dataset ingestion
-- No UI redesign or dashboard data binding
-- No authentication, role tables, or public admin interface
-- No Supabase Cron jobs
-- No production deployment or GitHub push
+**Quarantined / Excluded (Kept Outside Import):**
+- Pilot 2023: `18` quarantined rows.
+- Step 2A NARS-Net: `2` quarantined rows (`2019 Table 6` Nitrofurantoin internal source discrepancy).
+- Step 2C/2D ICMR-AMRSN 2023: `61` quarantined rows (`32` suppressed `%` only, `14` zero-denom only, `12` both, `3` PDF printing errors).
+- `amr_india_master_2017_2024.csv` (`9,289` rows): quarantined pending PDF re-extraction.
+- `amr_data_real.csv` (`157`) & `consolidated_amr_its_data.csv` (`120`): quarantined (missing year/N/source/conflicts).
+- `4` patient-level `.dta` files: strictly excluded from aggregate public tables.
+- Missing source PDFs blocking `1,619` rows (`AMRSN_Annual_Report_2022.pdf`, `1763981012_icmramrsnannualreport2024.pdf`): documented with expected SHA-256 & official ICMR URLs in [STEP_02C_DATA_VERIFICATION_REPORT.md](STEP_02C_DATA_VERIFICATION_REPORT.md).
 
-## Remaining Manual Steps Before Phase 4
+---
 
-1. Provision a Supabase project and configure `.env.local` following `docs/SUPABASE_SETUP.md`.
-2. Apply all 3 SQL migrations in order and verify via Security Advisor and `GET /api/health/database`.
-3. Test RLS enforcement with real `anon` and unpublished draft rows in a development Supabase project.
-4. Review `docs/PHASE_03_REPORT.md` and approve proceeding to Phase 4.
+## 3. Consolidated Manual Action Checklist (In Exact Order)
+
+1. **Preflight (`SELECT`-only):** Run `supabase/verification/pre_step2f_preflight.sql` in **Supabase SQL Editor** → verify `P1`–`P5` pass (`has_v2_cols = true`, `has_both_views = true`, `step2d_existing_rows = 0`, public views `0`).
+2. **Stage `90` NARS-Net `% R` rows (unpublished):** Run `data/processed/narsnet_step2a_staged_import.sql` → expect `NOTICE: OK: 90 NARS-Net Step 2A rows staged safely...`
+3. **Stage `551` ICMR-AMRSN 2023 `% S` rows (unpublished):** Run `data/processed/step2d_icmr_2023_import_draft.sql` → expect `NOTICE: OK: 551 Step 2D susceptible rows staged safely (T3.10=173, T3.11=172, T7.3=192, T7.9=14...)`
+4. **Verify combined `805` rows (`SELECT`-only):** Run `supabase/verification/post_step2d_import_verify.sql` → verify `D1`–`D7` pass (`D2=0`, `D3=0`, `D4=0 rows`, `D5=mrsa->staphylococcus-aureus`, `D6=805 total / 0 published`, `D7=0` visible).
+5. **Gate G2 (Auth & RBAC + D1 RPCs):** After reviewing on a scratch project if desired, turn **OFF** public self-signup (`HD-3`) in Supabase Auth, then run `supabase/migrations/20261230000006_auth_and_roles.sql` + `verify_migration_0006.sql`, followed by `supabase/migrations/20261230000007_reference_publish_rpcs.sql` + `verify_migration_0007.sql` (`R1`–`R5`).
+6. **Gate G3 (Private Admin Bootstrap):** Invite your private admin email in Supabase Auth (never commit email/passwords to Git) and grant `'admin'` role privately in `public.user_roles`.
+7. **Gate G4 (Scientific Approval & Publish):** Review staged observations against source PDFs, promote approved observations via `curator_review_observation` → `admin_set_observation_publication`, and publish their parent country/source/organisms/antibiotics/datasets via Migration `0007` RPCs (`review_dataset_publish_readiness` confirms `ready_for_public_view = true`). Real data will immediately appear on `/dashboard`, `/explorer`, `/trends`, `/map`, and `/datasets`.
+8. **Optional Dataset Expansion:** Place `AMRSN_Annual_Report_2022.pdf` and `1763981012_icmramrsnannualreport2024.pdf` into `data/raw/` to verify the remaining `1,619` ICMR-AMRSN rows.
+9. **Deployment & Manual QA:** Configure Vercel env vars (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; keep `SUPABASE_SERVICE_ROLE_KEY` server-only), deploy, and complete [MANUAL_SCREEN_READER_CHECKLIST.md](MANUAL_SCREEN_READER_CHECKLIST.md).

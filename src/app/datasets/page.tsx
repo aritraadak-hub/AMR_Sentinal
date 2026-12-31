@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { CheckCircle2, Database } from "lucide-react";
 import { DatasetsWorkspace } from "@/components/datasets/DatasetsWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
+import { loadPublishedDatasetsStatus } from "@/lib/surveillance/published-loader";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Dataset Library (Demo Catalog)",
+  title: "Dataset Library",
   description:
-    "Searchable and filterable offline surveillance dataset catalog using clearly labelled synthetic demonstration fixtures.",
+    "Published dataset status check (read-only RLS) alongside the searchable offline synthetic dataset catalog preview.",
 };
 
 const PLANNED_METADATA_FIELDS = [
@@ -32,15 +36,68 @@ const PLANNED_METADATA_FIELDS = [
   },
 ] as const;
 
-export default function DatasetsPage() {
+export default async function DatasetsPage() {
+  const liveCatalog = await loadPublishedDatasetsStatus();
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Research"
-        badge="Synthetic Demo Catalog"
+        badge={
+          liveCatalog.status === "ready"
+            ? `${liveCatalog.datasets.length} Published Dataset${liveCatalog.datasets.length === 1 ? "" : "s"}`
+            : "0 Published · Demo Catalog"
+        }
         title="Dataset Library"
-        description="Search and filter dataset metadata, measure coverage, validation status, and provenance cards. Offline preview only — no live datasets are published."
+        description="Read-only status of published datasets in Supabase (via RLS) alongside the offline synthetic catalog preview."
       />
+
+      <SectionCard
+        title="Verified Published Datasets (Live RLS Check)"
+        description="Only explicitly approved and published datasets appear here; draft and pending datasets stay private."
+      >
+        <div className="flex items-start gap-2.5 rounded-lg border border-border bg-background/60 p-3.5 text-xs leading-relaxed text-foreground/85">
+          {liveCatalog.status === "ready" ? (
+            <CheckCircle2
+              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+          ) : (
+            <Database
+              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+          )}
+          <div className="space-y-2">
+            <p className="font-medium text-forest">{liveCatalog.message}</p>
+            {liveCatalog.datasets.length > 0 ? (
+              <ul className="space-y-1.5">
+                {liveCatalog.datasets.map((ds) => (
+                  <li
+                    key={ds.id}
+                    className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded border border-border bg-surface px-3 py-2 text-xs"
+                  >
+                    <span className="font-semibold text-forest">{ds.title}</span>
+                    <span className="font-mono text-[11px] text-foreground/65">
+                      v{ds.version}
+                    </span>
+                    {ds.coverage_start_year && ds.coverage_end_year ? (
+                      <span className="text-foreground/70 tabular-nums">
+                        {ds.coverage_start_year}–{ds.coverage_end_year}
+                      </span>
+                    ) : null}
+                    {ds.record_count !== null ? (
+                      <span className="text-foreground/70 tabular-nums">
+                        {ds.record_count.toLocaleString()} records
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </div>
+      </SectionCard>
 
       <DatasetsWorkspace />
 

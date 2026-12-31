@@ -64,8 +64,8 @@ export function DashboardFilterBar({
   options,
   isSyntheticDemo = true,
 }: DashboardFilterBarProps) {
-  const yearList =
-    options && options.years.length > 0 ? options.years : [...DEMO_YEARS];
+  const hasYears = options ? options.years.length > 0 : true;
+  const yearList = options ? options.years : [...DEMO_YEARS];
   const regionList = options ? options.regions : [...DEMO_REGIONS];
   const organismList = options ? options.organisms : [...DEMO_ORGANISMS];
   const antibioticList = options ? options.antibiotics : [...DEMO_ANTIBIOTICS];
@@ -163,7 +163,8 @@ export function DashboardFilterBar({
           <select
             id="dash-year-start"
             aria-describedby="dash-year-summary"
-            value={filters.yearStart}
+            disabled={!hasYears}
+            value={hasYears ? filters.yearStart : ""}
             onChange={(event) => {
               const nextStart = Number(event.target.value);
               onChange({
@@ -172,13 +173,17 @@ export function DashboardFilterBar({
                 yearEnd: Math.max(nextStart, filters.yearEnd),
               });
             }}
-            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums disabled:opacity-60"
           >
-            {yearList.map((year) => (
-              <option key={year} value={year}>
-                {year} ({optionCounts.years[year] ?? 0})
-              </option>
-            ))}
+            {hasYears ? (
+              yearList.map((year) => (
+                <option key={year} value={year}>
+                  {year} ({optionCounts.years[year] ?? 0})
+                </option>
+              ))
+            ) : (
+              <option value="">—</option>
+            )}
           </select>
         </div>
 
@@ -192,7 +197,8 @@ export function DashboardFilterBar({
           <select
             id="dash-year-end"
             aria-describedby="dash-year-summary"
-            value={filters.yearEnd}
+            disabled={!hasYears}
+            value={hasYears ? filters.yearEnd : ""}
             onChange={(event) => {
               const nextEnd = Number(event.target.value);
               onChange({
@@ -201,13 +207,17 @@ export function DashboardFilterBar({
                 yearStart: Math.min(filters.yearStart, nextEnd),
               });
             }}
-            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums disabled:opacity-60"
           >
-            {yearList.map((year) => (
-              <option key={year} value={year}>
-                {year} ({optionCounts.years[year] ?? 0})
-              </option>
-            ))}
+            {hasYears ? (
+              yearList.map((year) => (
+                <option key={year} value={year}>
+                  {year} ({optionCounts.years[year] ?? 0})
+                </option>
+              ))
+            ) : (
+              <option value="">—</option>
+            )}
           </select>
         </div>
 

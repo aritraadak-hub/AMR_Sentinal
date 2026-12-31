@@ -87,7 +87,8 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
   const isDemo = activeSource === "demo";
   const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
   const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
-  const yearList = activeOptions.years.length > 0 ? activeOptions.years : DEMO_OPTIONS.years;
+  const hasYears = activeOptions.years.length > 0;
+  const yearList = activeOptions.years;
   const minYear = yearList[0] ?? DEMO_YEARS[0];
   const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
   const sourceNoun = isDemo ? "synthetic" : "verified";
@@ -300,7 +301,8 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
             <div className="flex h-9 items-center gap-1.5">
               <select
                 aria-label="Map start year"
-                value={filters.yearStart}
+                disabled={!hasYears}
+                value={hasYears ? filters.yearStart : ""}
                 onChange={(event) => {
                   const next = Number(event.target.value);
                   setFilters((prev) => ({
@@ -309,18 +311,23 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
                     yearEnd: Math.max(next, prev.yearEnd),
                   }));
                 }}
-                className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
+                className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums disabled:opacity-60"
               >
-                {yearList.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
+                {hasYears ? (
+                  yearList.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">—</option>
+                )}
               </select>
               <span className="text-xs text-foreground/50">–</span>
               <select
                 aria-label="Map end year"
-                value={filters.yearEnd}
+                disabled={!hasYears}
+                value={hasYears ? filters.yearEnd : ""}
                 onChange={(event) => {
                   const next = Number(event.target.value);
                   setFilters((prev) => ({
@@ -329,13 +336,17 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
                     yearStart: Math.min(next, prev.yearStart),
                   }));
                 }}
-                className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
+                className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums disabled:opacity-60"
               >
-                {yearList.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
+                {hasYears ? (
+                  yearList.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">—</option>
+                )}
               </select>
             </div>
           </div>

@@ -202,3 +202,75 @@ export async function loadPublishedSurveillance(
     adapterSummary: adapted.summary,
   };
 }
+
+export interface PublishedDatasetEntry {
+  id: string;
+  slug: string;
+  title: string;
+  version: string;
+  coverage_start_year: number | null;
+  coverage_end_year: number | null;
+  record_count: number | null;
+  published_at: string | null;
+  source_url: string | null;
+}
+
+export interface PublishedDatasetsStatus {
+  status: "ready" | "empty" | "unavailable";
+  message: string;
+  datasets: PublishedDatasetEntry[];
+}
+
+/**
+ * Read-only RLS check for published datasets on `/datasets`.
+ * Never returns draft or unpublished datasets.
+ */
+export async function loadPublishedDatasetsStatus(): Promise<PublishedDatasetsStatus> {
+  try {
+    const client = createSupabaseServerClient();
+    const { data, error } = await client
+      .from("datasets")
+      .select(
+        "id, slug, title, version, coverage_start_year, coverage_end_year, record_count, published_at, source_url"
+      )
+      .eq("is_published", true)
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      const safe = formatSupabaseError(error);
+      return {
+        status: "unavailable",
+        message: `Published dataset catalog check unavailable (${safe.code}). Showing synthetic demo catalog only.`,
+        datasets: [],
+      };
+    }
+
+    const rows = (data ?? []) as PublishedDatasetEntry[];
+    if (rows.length === 0) {
+      return {
+        status: "empty",
+        message:
+          "0 datasets are currently published in Supabase. Draft and pending datasets remain private until scientific approval (Gate G4).",
+        datasets: [],
+      };
+    }
+
+    return {
+      status: "ready",
+      message: `${rows.length} verified dataset${rows.length === 1 ? "" : "s"} published in Supabase (read-only via RLS).`,
+      datasets: rows,
+    };
+  } catch (err) {
+    const safe = formatSupabaseError(err);
+    return {
+      status: "unavailable",
+      message:
+        safe.code === "CONFIG_ERROR"
+          ? "Database connection is not configured for this environment. Showing synthetic demo catalog only."
+          : "Unable to check published datasets right now. Showing synthetic demo catalog only.",
+      datasets: [],
+    };
+  }
+}
