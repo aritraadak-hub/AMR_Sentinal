@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Phase 4 M1 — Gate G2 Reviewer Handoff Ready (Stopped at Gate G2 for Qualified Human Review; No SQL Drafted or Executed)**
+Current Phase: **Phase 4 M1 — Migration `0006` & Verification SQL Drafted (Stopped at Gate G2 for Qualified SQL Review; NOT Executed)**
 
 ## Phase Overview
 
@@ -40,7 +40,7 @@ Current Phase: **Phase 4 M1 — Gate G2 Reviewer Handoff Ready (Stopped at Gate 
 | Phase 4 M1 (Readiness) | Authentication Readiness Review | Complete — documentation only; 7 roadmap/code drifts flagged ([report](PHASE_04_M1_READINESS_REVIEW.md)) |
 | Phase 4 M1 (Gate G1) | Gate G1 Approval Documentation & Sign-Off | **Approved (Draft Only)** — `HD-1`–`HD-5` explicitly recorded 2026-12-31 ([report](PHASE_04_M1_GATE_G1_REVIEW.md)) |
 | Phase 4 M1 (Gate G2) | Gate G2 Checklist & Reviewer Handoff | Ready — stopped at Gate G2 for qualified human review; no SQL drafted or executed ([checklist](PHASE_04_M1_GATE_G2_CHECKLIST.md), [handoff](PHASE_04_M1_GATE_G2_HANDOFF.md)) |
-| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | Not started — drafting authorized by `HD-5`, awaiting instruction prior to G2 qualified SQL review |
+| Phase 4 (Live Auth) | Migration `0006` Draft & Live Auth Integration | **Drafted (NOT Executed)** — `20261230000006_auth_and_roles.sql` & `verify_migration_0006.sql` drafted under `HD-5`; stopped at Gate G2 for qualified SQL review |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |
