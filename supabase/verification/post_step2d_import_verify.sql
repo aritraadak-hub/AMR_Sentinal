@@ -48,27 +48,39 @@ WHERE d.slug = 'icmr-amrsn-annual-report-2023'
     OR (ro.source_table_ref IN ('Table 3.10', 'Table 3.11', 'Table 7.3', 'Table 7.9') AND (ro.number_tested IS NULL OR ro.number_tested <= 0))
   );
 
--- D4: Duplicate natural-key group check within 2023 ICMR-AMRSN dataset (expect 0 rows)
+-- D4: Duplicate natural-key group check mirroring uidx_resistance_observations_v2_natural_key (expect 0 rows)
 SELECT
+  ro.dataset_id,
+  ro.country_id,
   ro.organism_id,
   ro.antibiotic_id,
-  ro.surveillance_year,
-  ro.reported_measure_type,
-  ro.specimen_scope,
-  ro.care_setting,
-  ro.subnational_region,
+  COALESCE(ro.surveillance_year, -1) AS eff_year,
+  COALESCE(ro.period_start_year, -1) AS eff_start,
+  COALESCE(ro.period_end_year, -1) AS eff_end,
+  COALESCE(lower(btrim(ro.reported_measure_type)), '') AS eff_measure,
+  COALESCE(lower(btrim(ro.specimen_scope)), lower(btrim(ro.specimen_category)), '') AS eff_specimen,
+  COALESCE(lower(btrim(ro.care_setting)), '') AS eff_care,
+  COALESCE(lower(btrim(ro.subnational_region)), '') AS eff_region,
+  COALESCE(lower(btrim(ro.age_group)), '') AS eff_age,
+  COALESCE(lower(btrim(ro.stratification_label)), '') AS eff_strat,
   COUNT(*) AS dup_count
 FROM public.resistance_observations ro
 JOIN public.datasets d ON d.id = ro.dataset_id
 WHERE d.slug = 'icmr-amrsn-annual-report-2023'
 GROUP BY
+  ro.dataset_id,
+  ro.country_id,
   ro.organism_id,
   ro.antibiotic_id,
-  ro.surveillance_year,
-  ro.reported_measure_type,
-  ro.specimen_scope,
-  ro.care_setting,
-  ro.subnational_region
+  COALESCE(ro.surveillance_year, -1),
+  COALESCE(ro.period_start_year, -1),
+  COALESCE(ro.period_end_year, -1),
+  COALESCE(lower(btrim(ro.reported_measure_type)), ''),
+  COALESCE(lower(btrim(ro.specimen_scope)), lower(btrim(ro.specimen_category)), ''),
+  COALESCE(lower(btrim(ro.care_setting)), ''),
+  COALESCE(lower(btrim(ro.subnational_region)), ''),
+  COALESCE(lower(btrim(ro.age_group)), ''),
+  COALESCE(lower(btrim(ro.stratification_label)), '')
 HAVING COUNT(*) > 1;
 
 -- D5: MRSA phenotype subset parent-link check (expect 1 row: is_phenotype_subset=true, parent='staphylococcus-aureus')
