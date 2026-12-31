@@ -56,13 +56,22 @@
 
 ---
 
-## 4. Human Scientific Review Sign-Off (Pending — Unsigned)
+## 4. Gate G2 Checklist — Automated Checks vs. Human Reviewer Decisions
 
-| Review Item | Evidence Checked | Reviewer | Date | Decision |
+### A. Automated / Technical Checks (Verified — `U1`–`U8` & `18` Offline Suites)
+- [x] **Row reconciliation (`U1`–`U4`):** `164` pilot (`160` S + `4` I) + `90` Step 2A (`90` R) + `551` Step 2D (`551` S) = **`805` total live rows** (`0` published, `0` eligible, `0` non-pending).
+- [x] **Polarity & count consistency (`U5`):** `0` non-resistant rows with `number_resistant`/`reported_resistance_pct` populated; `0` resistant mismatches; `0` null measure types; `0` zero/null denominators.
+- [x] **Quarantine & natural-key uniqueness (`U6`):** `0` `2019` Nitrofurantoin leaks; `0` known PDF-error leaks; `0` duplicate v2 natural-key groups.
+- [x] **MRSA hierarchy & unpublished refs (`U7`):** `mrsa → staphylococcus-aureus`, `ncbi_taxon_id = NULL`, `0` published reference rows.
+- [x] **Public-view isolation (`U8`):** `0` rows visible in `published_resistance_observations` and `published_surveillance_observations`.
+- [x] **Offline pipeline regression (`test:pipeline`):** `4/4` pass (`33` small-sample `n < 30` rows, `26` suppressed-`%` pilot rows, strict `R/S/I/NS` isolation).
+
+### B. Decisions Requiring a Qualified Human Reviewer (Pending — NOT Complete)
+| Review Item | Evidence to Inspect | Reviewer | Date | Decision |
 | --- | --- | --- | --- | :---: |
-| Confirm `164` pilot + `90` Step 2A + `551` Step 2D = `805` total (`C1`/`C5`/`U4`) | `post_combined_805_unified.sql` (`U1`–`U8` ALL PASS, `2026-12-31`) | Technical pass; human sign-off pending | `2026-12-31` | `[ ] Pending sign-off` |
-| Confirm `0` duplicate natural-key groups (`C2`/`U6`) & `0` quarantine/PDF-error leaks (`C3`/`C4`/`U6`) | `post_combined_805_unified.sql` (`U6` PASS, `2026-12-31`) | Technical pass; human sign-off pending | `2026-12-31` | `[ ] Pending sign-off` |
-| Confirm strict `% R` / `% S` / `% I` separation (`0` inversions) | [STEP_02A_NARSNET_VERIFICATION_REPORT.md](STEP_02A_NARSNET_VERIFICATION_REPORT.md), [STEP_02C_DATA_VERIFICATION_REPORT.md](STEP_02C_DATA_VERIFICATION_REPORT.md) | *(Pending)* | *(Pending)* | `[ ] Pending` |
-| Confirm `33` small-sample (`n < 30`) & `26` suppressed-`%` pilot rows accepted with UI warnings | Explorer & Dashboard UI | *(Pending)* | *(Pending)* | `[ ] Pending` |
-| Confirm `mrsa` hierarchy and `NULL` unverified ATC/AWaRe/EML fields | `post_step2d_import_verify.sql` (`D5`) | *(Pending)* | *(Pending)* | `[ ] Pending` |
+| Confirm scientific validity of all `805` live rows against original PDFs | `post_combined_805_unified.sql` + source PDFs | *(Pending)* | *(Pending)* | `[ ] Pending` |
+| Confirm acceptance of `33` small-sample (`n < 30`) & `26` suppressed-`%` pilot rows with UI warnings | Explorer & Dashboard UI badges | *(Pending)* | *(Pending)* | `[ ] Pending` |
+| Confirm exclusion of `18` pilot + `2` Step 2A + `61` Step 2C/2D + `9,289` master CSV + `277` unverified CSVs + `4` `.dta` files | Section 3 above | *(Pending)* | *(Pending)* | `[ ] Pending` |
+| Confirm `NULL` unverified ATC / AWaRe / EML / `mrsa` taxon metadata is acceptable (no inferred codes) | Reference CSVs & `U7` | *(Pending)* | *(Pending)* | `[ ] Pending` |
+| Confirm Migration `0006` & `0007` RLS / RBAC security posture (incl. disabling public self-signup `HD-3`) | `20261230000006_auth_and_roles.sql`, `20261230000007_reference_publish_rpcs.sql` | *(Pending)* | *(Pending)* | `[ ] Pending` |
 | Authorize **Gate G4** publication of reviewed datasets, references & observations | Explicit reviewer confirmation | *(Pending)* | *(Pending)* | `[ ] Pending` |

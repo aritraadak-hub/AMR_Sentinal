@@ -19,21 +19,21 @@ const CAPABILITIES = [
   {
     title: "Global Dashboard",
     description:
-      "Multi-mode summary workspace for R, S, I, and NS indicators, weighted calculations, charts, and CSV/JSON exports using synthetic demo data.",
+      "Multi-mode summary workspace reading verified published observations via RLS, with isolated R/S/I/NS modes, weighted calculations, and CSV/JSON exports.",
     href: "/dashboard",
     icon: LayoutDashboard,
   },
   {
     title: "Resistance Map",
     description:
-      "Geographic filter workspace with R/S/I/NS colour legend, schematic regional preview, and honest empty state when verified data is unavailable.",
+      "Geographic filter workspace with R/S/I/NS colour legend, regional overview, and honest empty state until verified observations are published.",
     href: "/map",
     icon: Globe,
   },
   {
     title: "Resistance Explorer",
     description:
-      "Searchable, sortable, filterable, and paginated table with null-safe sorting, small-sample tags, and CSV/JSON research export.",
+      "Searchable, sortable, filterable table with null-safe sorting, small-sample tags, % suppressed in PDF badges, provenance, and CSV/JSON exports.",
     href: "/explorer",
     icon: Table2,
   },
@@ -47,15 +47,15 @@ const CAPABILITIES = [
   {
     title: "Dataset Library",
     description:
-      "Searchable catalog of clearly labelled synthetic dataset fixtures demonstrating metadata, measure tags, validation state, and provenance cards.",
+      "Live RLS status check for published datasets alongside a searchable catalog demonstrating metadata, measure tags, and provenance cards.",
     href: "/datasets",
     icon: Database,
   },
   {
-    title: "Research Library",
+    title: "Organisms & Antibiotics",
     description:
-      "Searchable reference template slots with copyable APA, BibTeX, and plain-text citations built strictly from available fields.",
-    href: "/research",
+      "Dedicated read-only RLS reference directories for verified bacterial taxonomy (NCBI links, phenotype subsets), ATC codes, and WHO AWaRe status.",
+    href: "/organisms",
     icon: BookOpen,
   },
 ] as const;
@@ -125,22 +125,22 @@ export default function HomePage() {
               <span>Development Status</span>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-foreground/75">
-              All interactive surveillance views run offline using clearly
-              labelled synthetic demonstration data. Staged database migrations
-              (0001–0005) hold 164 unpublished 2023 pilot observations; Migration
-              0006 remains pending at Gate G2.
+              Surveillance and reference routes query Supabase read-only via RLS
+              by default, keeping Synthetic Demo mode strictly separate behind a
+              toggle. All <strong>805 PDF-verified observations</strong> (90 R,
+              711 S, 4 I) are staged live and unpublished pending Gates G2–G4.
             </p>
             <dl className="mt-4 space-y-2 border-t border-border pt-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-foreground/65">Published Datasets</dt>
-                <dd className="font-medium text-forest">0 (164 staged)</dd>
+                <dd className="font-medium text-forest">0 (805 rows staged)</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-foreground/65">Current Status</dt>
-                <dd className="font-medium text-forest">Offline Complete</dd>
+                <dt className="text-foreground/65">Staging (Step 2F)</dt>
+                <dd className="font-medium text-forest">Closed (U1–U8 PASS)</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-foreground/65">Live Auth Gate</dt>
+                <dt className="text-foreground/65">Next Checkpoint</dt>
                 <dd className="font-medium text-forest">Gate G2 Pending</dd>
               </div>
             </dl>
@@ -158,9 +158,9 @@ export default function HomePage() {
             Platform Capabilities
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-foreground/75">
-            Core modules across the AMR Sentinel offline research workflow.
-            Every surveillance screen runs on clearly labelled synthetic demo
-            data pending live database approval gates.
+            Core modules across the 14-route AMR Sentinel research platform.
+            Data-backed routes default to read-only verified RLS queries and
+            show honest empty states until Gate G4 publication is approved.
           </p>
         </div>
 
@@ -259,15 +259,15 @@ export default function HomePage() {
             </span>
             <div className="space-y-2 text-sm leading-relaxed text-foreground/80">
               <p>
-                Interactive screens display clearly labelled{" "}
-                <strong>synthetic demonstration fixtures</strong> only — never
-                fabricated real-world findings, authors, journals, or DOIs.
-                Unavailable metrics display as an em dash (—), never zero.
+                Synthetic demonstration fixtures are strictly separated behind a
+                manual toggle and never substituted silently — zero fabricated
+                findings, authors, journals, or DOIs. Unavailable metrics
+                display as an em dash (—), never zero.
               </p>
               <p>
-                All 164 staged 2023 pilot observations remain pending,
+                All 805 staged observations (90 R, 711 S, 4 I) remain pending,
                 ineligible, and unpublished in Supabase until human approval
-                gates close.
+                gates G2–G4 close.
               </p>
             </div>
           </div>

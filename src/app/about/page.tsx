@@ -27,26 +27,26 @@ const PHASE_ROADMAP = [
     classes: "border-primary/30 bg-light-green text-forest",
   },
   {
-    phase: "Phase 3 & 04.2–04.10",
-    title: "Supabase Schema (0001–0005) & Staged 2023 Pilot Import (164 Rows Unpublished)",
-    status: "Complete (Unpublished)",
+    phase: "Phase 3 & Step 2F",
+    title: "Supabase Schema (0001–0005) & Live Staging (805 Verified Rows Unpublished)",
+    status: "Complete (U1–U8 PASS)",
     classes: "border-primary/30 bg-light-green text-forest",
   },
   {
-    phase: "Offline UI & Exports",
-    title: "Dashboard, Explorer, Trends, Map, Datasets, Research, Methodology & CSV/JSON Exports",
-    status: "Complete (Synthetic Demo)",
+    phase: "Website & Exports (14 Routes)",
+    title: "Read-Only RLS Loader, Surveillance Views, Reference Directories & CSV/JSON Exports",
+    status: "Complete",
     classes: "border-primary/30 bg-light-green text-forest",
   },
   {
-    phase: "Phase 4 Gates G2–G4",
-    title: "Migration 0006 Execution, Live Auth/RBAC & Scientific Publication Sign-Off",
+    phase: "Gates G2–G4",
+    title: "Scientific Sign-Off, Migrations 0006–0007, Private Admin Setup & Publication",
     status: "Pending Gate G2",
     classes: "border-amber-300 bg-amber-50 text-amber-900",
   },
   {
-    phase: "Phase 8",
-    title: "Mandatory Admin MFA, Manual Screen-Reader Pass & Vercel Production Hardening",
+    phase: "Deployment & Final QA",
+    title: "Vercel Preview/Production Hardening, Admin MFA & Manual Screen-Reader Pass",
     status: "Planned",
     classes: "border-border bg-background text-foreground/75",
   },
@@ -74,10 +74,12 @@ export default function AboutPage() {
             <p className="max-w-3xl text-sm leading-relaxed text-foreground/80">
               AMR Sentinel is a research-grade web platform built for academic
               antimicrobial resistance (AMR) surveillance, scientific
-              visualization, and research paper preparation. Every interactive
-              surveillance view currently runs offline on clearly labelled{" "}
-              <strong>synthetic demonstration data</strong> while live
-              authentication and publishing gates remain pending.
+              visualization, and research paper preparation. Data-backed routes
+              query Supabase read-only via RLS by default, showing honest empty
+              states while all <strong>805 staged observations</strong> remain
+              unpublished pending Gates G2–G4, with clearly labelled{" "}
+              <strong>synthetic demo mode</strong> kept separate behind a manual
+              toggle.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
