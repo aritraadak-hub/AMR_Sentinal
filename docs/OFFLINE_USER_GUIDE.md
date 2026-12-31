@@ -66,6 +66,7 @@ npm run start
 ## 5. Offline Verification Commands
 
 ```bash
+npm run test:a11y       # Accessibility & heading-order regression tests (7 tests)
 npm run test:map        # Map colour-scale & null-band tests (4 tests)
 npm run test:library    # Dataset & Research Library filters/citations (4 tests)
 npm run test:export     # CSV/JSON exports, formula safety & citations (6 tests)
