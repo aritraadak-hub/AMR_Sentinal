@@ -28,6 +28,7 @@
     "test:export": "node --test src/lib/export/research-export.test.mjs",
     "test:library": "node --test src/lib/mock/library-demo.test.mjs",
     "test:map": "node --test src/lib/map/map-scale.test.mjs",
+    "test:surveillance": "node --test src/lib/surveillance/published-loader.test.mjs",
     "test:a11y": "node --test src/lib/a11y/a11y-static.test.mjs"
   },
   "dependencies": {

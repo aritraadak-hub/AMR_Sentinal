@@ -5,14 +5,15 @@ import {
   Activity,
   AlertTriangle,
   Database,
-  Info,
   RotateCcw,
   TrendingUp,
 } from "lucide-react";
 import { MeasurementModeSelector } from "@/components/dashboard/MeasurementModeSelector";
 import { ResistanceTrendChart } from "@/components/dashboard/ResistanceTrendChart";
 import { ResearchExportPanel } from "@/components/export/ResearchExportPanel";
+import { DataSourceBanner } from "@/components/surveillance/DataSourceBanner";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { SectionCard } from "@/components/ui/SectionCard";
 import {
@@ -38,25 +39,83 @@ import {
   formatTrendSeriesJson,
   type ExportMetadata,
 } from "@/lib/export/research-export";
+import {
+  deriveFilterOptions,
+  getInitialDataSourceMode,
+  toSurveillanceRecords,
+  type ActiveDataSourceMode,
+  type PublishedSurveillancePayload,
+} from "@/lib/surveillance/types";
 import { cn } from "@/lib/cn";
 
 type CompareByDimension = "organism" | "antibiotic";
 
-const MIN_YEAR = DEMO_YEARS[0];
-const MAX_YEAR = DEMO_YEARS[4];
+const DEMO_OPTIONS = {
+  years: [...DEMO_YEARS],
+  regions: [...DEMO_REGIONS],
+  organisms: [...DEMO_ORGANISMS],
+  antibiotics: [...DEMO_ANTIBIOTICS],
+};
 
-export function TrendsWorkspace() {
+interface TrendsWorkspaceProps {
+  liveData: PublishedSurveillancePayload;
+}
+
+function defaultTrendFilters(
+  years: number[],
+  measureType: MeasureType = "resistant"
+): DashboardFilters {
+  if (years.length === 0) {
+    return resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4], measureType);
+  }
+  return resetDashboardFilters(
+    years[0] ?? DEMO_YEARS[0],
+    years[years.length - 1] ?? DEMO_YEARS[4],
+    measureType
+  );
+}
+
+export function TrendsWorkspace({ liveData }: TrendsWorkspaceProps) {
+  const [activeSource, setActiveSource] = useState<ActiveDataSourceMode>(() =>
+    getInitialDataSourceMode()
+  );
+  const verifiedRecords = useMemo(
+    () => toSurveillanceRecords(liveData.observations),
+    [liveData.observations]
+  );
+  const verifiedOptions = useMemo(
+    () => deriveFilterOptions(verifiedRecords),
+    [verifiedRecords]
+  );
+
+  const isDemo = activeSource === "demo";
+  const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
+  const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
+  const yearList = activeOptions.years.length > 0 ? activeOptions.years : DEMO_OPTIONS.years;
+  const minYear = yearList[0] ?? DEMO_YEARS[0];
+  const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
+  const sourceNoun = isDemo ? "synthetic" : "verified";
+  const verifiedNotReady = !isDemo && liveData.status !== "ready";
+
   const [compareBy, setCompareBy] = useState<CompareByDimension>("organism");
   const [filters, setFilters] = useState<DashboardFilters>(() =>
-    resetDashboardFilters(MIN_YEAR, MAX_YEAR, "resistant")
+    defaultTrendFilters(
+      getInitialDataSourceMode() === "demo"
+        ? DEMO_OPTIONS.years
+        : verifiedOptions.years,
+      "resistant"
+    )
   );
   const [hiddenSeriesIds, setHiddenSeriesIds] = useState<string[]>([]);
 
-  const modeCounts = useMemo(() => countByMeasureType(DEMO_OBSERVATIONS), []);
+  const modeCounts = useMemo(
+    () => countByMeasureType(activeRecords),
+    [activeRecords]
+  );
   const modeMeta = MEASURE_MODE_META[filters.measureType];
   const optionCounts = useMemo(
-    () => getFilterOptionCounts(DEMO_OBSERVATIONS, filters.measureType),
-    [filters.measureType]
+    () => getFilterOptionCounts(activeRecords, filters.measureType),
+    [activeRecords, filters.measureType]
   );
 
   // Scope filters to the non-compared dimension so multi-series comparison stays meaningful
@@ -70,8 +129,8 @@ export function TrendsWorkspace() {
   );
 
   const filteredRows = useMemo(
-    () => filterDemoObservations(DEMO_OBSERVATIONS, scopedFilters),
-    [scopedFilters]
+    () => filterDemoObservations(activeRecords, scopedFilters),
+    [activeRecords, scopedFilters]
   );
 
   const summary = useMemo(
@@ -112,7 +171,7 @@ export function TrendsWorkspace() {
   const exportMetadata = useMemo<ExportMetadata>(
     () => ({
       viewName: "Trend Analysis",
-      syntheticDemo: true,
+      syntheticDemo: isDemo,
       measureType: filters.measureType,
       measureCode: modeMeta.shortCode,
       measureLabel: modeMeta.label,
@@ -133,8 +192,15 @@ export function TrendsWorkspace() {
         nullOrInvalidRows: summary.nullOrInvalidRows,
       },
     }),
-    [compareBy, filters, modeMeta.label, modeMeta.shortCode, summary]
+    [compareBy, filters, isDemo, modeMeta.label, modeMeta.shortCode, summary]
   );
+
+  function handleSourceChange(next: ActiveDataSourceMode) {
+    setActiveSource(next);
+    const nextYears = next === "demo" ? DEMO_OPTIONS.years : verifiedOptions.years;
+    setFilters(defaultTrendFilters(nextYears, filters.measureType));
+    setHiddenSeriesIds([]);
+  }
 
   function handleToggleSeries(id: string) {
     setHiddenSeriesIds((prev) => {
@@ -160,7 +226,7 @@ export function TrendsWorkspace() {
 
   function handleReset() {
     setFilters((prev) =>
-      resetDashboardFilters(MIN_YEAR, MAX_YEAR, prev.measureType)
+      defaultTrendFilters(activeOptions.years, prev.measureType)
     );
     setHiddenSeriesIds([]);
   }
@@ -168,34 +234,20 @@ export function TrendsWorkspace() {
   const hasFilters = Boolean(
     filters.region ||
       (compareBy === "organism" ? filters.antibiotic : filters.organism) ||
-      filters.yearStart !== MIN_YEAR ||
-      filters.yearEnd !== MAX_YEAR
+      filters.yearStart !== minYear ||
+      filters.yearEnd !== maxYear
   );
 
-  const chartCaption = `Synthetic longitudinal ${modeMeta.label} comparison by ${compareBy} (${filters.yearStart}–${filters.yearEnd}). Missing or zero-denominator years appear as broken line gaps rather than 0%.`;
+  const chartCaption = `${isDemo ? "Synthetic" : "Verified published"} longitudinal ${modeMeta.label} comparison by ${compareBy} (${filters.yearStart}–${filters.yearEnd}). Missing or zero-denominator years appear as broken line gaps rather than 0%.`;
 
   return (
     <div className="space-y-6">
-      {/* Synthetic data notice */}
-      <div
-        className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-foreground/80 shadow-[0_1px_2px_0_rgba(20,83,45,0.04)]"
-        role="note"
-      >
-        <Info
-          className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <p>
-          <strong className="font-semibold text-forest">
-            Synthetic Demonstration Data Only — Offline Preview.
-          </strong>{" "}
-          Trajectories below use synthetic demo records (reusing{" "}
-          <code className="font-mono text-[11px]">aggregation.ts</code>) to test
-          organism and antibiotic comparison, missing-year gaps, and polarity
-          isolation. Zero connection to Supabase; all 164 live 2023 pilot
-          observations remain unpublished.
-        </p>
-      </div>
+      <DataSourceBanner
+        activeSource={activeSource}
+        onSourceChange={handleSourceChange}
+        liveData={liveData}
+        routeLabel="Trend Analysis"
+      />
 
       {/* Controls */}
       <section
@@ -264,7 +316,7 @@ export function TrendsWorkspace() {
                 className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
               >
                 <option value="">All antibiotics (pooled)</option>
-                {DEMO_ANTIBIOTICS.map((abx) => (
+                {activeOptions.antibiotics.map((abx) => (
                   <option key={abx} value={abx}>
                     {abx} ({optionCounts.antibiotics[abx] ?? 0})
                   </option>
@@ -291,7 +343,7 @@ export function TrendsWorkspace() {
                 className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
               >
                 <option value="">All organisms (pooled)</option>
-                {DEMO_ORGANISMS.map((org) => (
+                {activeOptions.organisms.map((org) => (
                   <option key={org} value={org}>
                     {org} ({optionCounts.organisms[org] ?? 0})
                   </option>
@@ -316,7 +368,7 @@ export function TrendsWorkspace() {
               className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
               <option value="">All regions</option>
-              {DEMO_REGIONS.map((region) => (
+              {activeOptions.regions.map((region) => (
                 <option key={region} value={region}>
                   {region} ({optionCounts.regions[region] ?? 0})
                 </option>
@@ -342,7 +394,7 @@ export function TrendsWorkspace() {
                 }}
                 className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
               >
-                {DEMO_YEARS.map((y) => (
+                {yearList.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
@@ -362,7 +414,7 @@ export function TrendsWorkspace() {
                 }}
                 className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
               >
-                {DEMO_YEARS.map((y) => (
+                {yearList.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
@@ -396,33 +448,41 @@ export function TrendsWorkspace() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
             label="Compared Series"
-            value={trendSeries.length.toString()}
+            value={verifiedNotReady ? null : trendSeries.length.toString()}
             icon={<TrendingUp className="h-4 w-4" />}
             note={
               compareBy === "organism"
-                ? "Distinct synthetic organisms"
-                : "Distinct synthetic antibiotics"
+                ? `Distinct ${sourceNoun} organisms`
+                : `Distinct ${sourceNoun} antibiotics`
             }
           />
           <MetricCard
             label="Valid Tested ASTs"
-            value={summary.astCount > 0 ? summary.astCount.toLocaleString() : "—"}
+            value={
+              verifiedNotReady || summary.astCount === 0
+                ? "—"
+                : summary.astCount.toLocaleString()
+            }
             icon={<Database className="h-4 w-4" />}
             note="Not unique patient isolates"
           />
           <MetricCard
             label={modeMeta.weightedLabel}
             value={
-              summary.weightedPct !== null
+              !verifiedNotReady && summary.weightedPct !== null
                 ? `${summary.weightedPct.toFixed(1)}%`
                 : "—"
             }
             icon={<Activity className="h-4 w-4" />}
-            note="sum(n) / sum(N) × 100 (demo)"
+            note={`sum(n) / sum(N) × 100${isDemo ? " (demo)" : ""}`}
           />
           <MetricCard
             label="Small n / Invalid N"
-            value={`${summary.smallSampleRows} / ${summary.nullOrInvalidRows}`}
+            value={
+              verifiedNotReady
+                ? "—"
+                : `${summary.smallSampleRows} / ${summary.nullOrInvalidRows}`
+            }
             icon={<AlertTriangle className="h-4 w-4" />}
             note="n < 30 flagged; null/zero excluded"
           />
@@ -439,6 +499,30 @@ export function TrendsWorkspace() {
       />
 
       {/* Main comparison chart */}
+      {!isDemo && liveData.status === "unavailable" ? (
+        <ErrorState
+          title="Verified published trend data is unavailable"
+          description={liveData.message}
+          retryLabel="Switch to Synthetic Demo"
+          onRetry={() => handleSourceChange("demo")}
+        />
+      ) : !isDemo && liveData.status === "empty" ? (
+        <EmptyState
+          icon={<Database className="h-6 w-6" />}
+          statusLabel="0 Published Observations"
+          title="No verified published observations exist yet"
+          description={liveData.message}
+          action={
+            <button
+              type="button"
+              onClick={() => handleSourceChange("demo")}
+              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-forest"
+            >
+              Switch to Synthetic Demo
+            </button>
+          }
+        />
+      ) : (
       <SectionCard
         title={`Longitudinal ${modeMeta.label} Comparison by ${compareBy === "organism" ? "Organism" : "Antibiotic"}`}
         description="Toggle legend pills to isolate trajectories. Missing years and zero denominators emit honest gaps."
@@ -453,12 +537,12 @@ export function TrendsWorkspace() {
             }
             title={
               modeCounts[filters.measureType] === 0
-                ? `No synthetic ${modeMeta.label} series available`
+                ? `No ${sourceNoun} ${modeMeta.label} series available`
                 : "No observations match the selected trend filters"
             }
             description={
               modeCounts[filters.measureType] === 0
-                ? "Non-susceptible (NS) is intentionally empty in the demo fixture so empty modes never borrow R, S, or I data."
+                ? `This ${sourceNoun} mode currently contains zero observations so empty modes never borrow R, S, I, or NS data.`
                 : "Adjust the time window, region, or scope filter to display trajectories."
             }
             action={
@@ -468,7 +552,7 @@ export function TrendsWorkspace() {
                   onClick={() => handleModeChange("resistant")}
                   className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-background"
                 >
-                  Switch to Resistant (R) demo
+                  Switch to Resistant (R)
                 </button>
               ) : (
                 <button
@@ -491,11 +575,12 @@ export function TrendsWorkspace() {
           />
         )}
       </SectionCard>
+      )}
 
       {/* Year-by-year exact values table */}
-      {trendSeries.length > 0 ? (
+      {!verifiedNotReady && trendSeries.length > 0 ? (
         <SectionCard
-          title="Year-by-Year Weighted Values (Demo)"
+          title={`Year-by-Year Weighted Values${isDemo ? " (Demo)" : ""}`}
           description={`Exact ${modeMeta.shortLabel} values, AST denominators (n/N), and small-sample indicators backing the chart above.`}
         >
           <div className="w-full overflow-x-auto rounded-lg border border-border">

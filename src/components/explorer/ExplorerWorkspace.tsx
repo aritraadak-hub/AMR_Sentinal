@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
-  Info,
   RotateCcw,
   Search,
   Table2,
@@ -19,7 +18,9 @@ import {
 import { MeasurementModeSelector } from "@/components/dashboard/MeasurementModeSelector";
 import { ResearchExportPanel } from "@/components/export/ResearchExportPanel";
 import { MeasurePolarityBadge } from "@/components/review/MeasurePolarityBadge";
+import { DataSourceBanner } from "@/components/surveillance/DataSourceBanner";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import {
   DEMO_ANTIBIOTICS,
@@ -48,11 +49,27 @@ import {
   formatObservationsJson,
   type ExportMetadata,
 } from "@/lib/export/research-export";
+import {
+  deriveFilterOptions,
+  formatProvenanceLabel,
+  getInitialDataSourceMode,
+  toSurveillanceRecords,
+  type ActiveDataSourceMode,
+  type PublishedSurveillancePayload,
+} from "@/lib/surveillance/types";
 import { cn } from "@/lib/cn";
 
-const MIN_YEAR = DEMO_YEARS[0];
-const MAX_YEAR = DEMO_YEARS[4];
+const DEMO_OPTIONS = {
+  years: [...DEMO_YEARS],
+  regions: [...DEMO_REGIONS],
+  organisms: [...DEMO_ORGANISMS],
+  antibiotics: [...DEMO_ANTIBIOTICS],
+};
 const PAGE_SIZE_OPTIONS = [15, 25, 50] as const;
+
+interface ExplorerWorkspaceProps {
+  liveData: PublishedSurveillancePayload;
+}
 
 interface SortableColumn {
   key: ObservationSortKey;
@@ -60,20 +77,66 @@ interface SortableColumn {
   align?: "left" | "right";
 }
 
-const EXPLORER_COLUMNS: SortableColumn[] = [
-  { key: "id", label: "Demo ID" },
-  { key: "region", label: "Region" },
-  { key: "year", label: "Year", align: "right" },
-  { key: "organism", label: "Organism" },
-  { key: "antibiotic", label: "Antibiotic" },
-  { key: "numeratorCount", label: "n (Numerator)", align: "right" },
-  { key: "testedCount", label: "N (Tested ASTs)", align: "right" },
-  { key: "percentage", label: "% Value", align: "right" },
-];
+function defaultExplorerFilters(
+  years: number[],
+  measureType: MeasureType = "resistant"
+): DashboardFilters {
+  if (years.length === 0) {
+    return resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4], measureType);
+  }
+  return resetDashboardFilters(
+    years[0] ?? DEMO_YEARS[0],
+    years[years.length - 1] ?? DEMO_YEARS[4],
+    measureType
+  );
+}
 
-export function ExplorerWorkspace() {
+export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
+  const [activeSource, setActiveSource] = useState<ActiveDataSourceMode>(() =>
+    getInitialDataSourceMode()
+  );
+  const verifiedRecords = useMemo(
+    () => toSurveillanceRecords(liveData.observations),
+    [liveData.observations]
+  );
+  const verifiedOptions = useMemo(
+    () => deriveFilterOptions(verifiedRecords),
+    [verifiedRecords]
+  );
+  const provenanceById = useMemo(
+    () => new Map(liveData.observations.map((obs) => [obs.id, obs])),
+    [liveData.observations]
+  );
+
+  const isDemo = activeSource === "demo";
+  const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
+  const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
+  const yearList = activeOptions.years.length > 0 ? activeOptions.years : DEMO_OPTIONS.years;
+  const minYear = yearList[0] ?? DEMO_YEARS[0];
+  const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
+  const sourceNoun = isDemo ? "synthetic" : "verified";
+
+  const explorerColumns: SortableColumn[] = useMemo(
+    () => [
+      { key: "id", label: isDemo ? "Demo ID" : "Obs. ID" },
+      { key: "region", label: "Region" },
+      { key: "year", label: "Year", align: "right" },
+      { key: "organism", label: "Organism" },
+      { key: "antibiotic", label: "Antibiotic" },
+      { key: "numeratorCount", label: "n (Numerator)", align: "right" },
+      { key: "testedCount", label: "N (Tested ASTs)", align: "right" },
+      { key: "percentage", label: "% Value", align: "right" },
+    ],
+    [isDemo]
+  );
+
   const [filters, setFilters] = useState<DashboardFilters>(() =>
-    resetDashboardFilters(MIN_YEAR, MAX_YEAR, "resistant")
+    defaultExplorerFilters(
+      getInitialDataSourceMode() === "demo"
+        ? DEMO_OPTIONS.years
+        : verifiedOptions.years,
+      "resistant"
+    )
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [onlySmallN, setOnlySmallN] = useState(false);
@@ -83,15 +146,18 @@ export function ExplorerWorkspace() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(25);
 
-  const modeCounts = useMemo(() => countByMeasureType(DEMO_OBSERVATIONS), []);
+  const modeCounts = useMemo(
+    () => countByMeasureType(activeRecords),
+    [activeRecords]
+  );
   const modeMeta = MEASURE_MODE_META[filters.measureType];
   const optionCounts = useMemo(
-    () => getFilterOptionCounts(DEMO_OBSERVATIONS, filters.measureType),
-    [filters.measureType]
+    () => getFilterOptionCounts(activeRecords, filters.measureType),
+    [activeRecords, filters.measureType]
   );
 
   const filteredRows = useMemo(() => {
-    const base = filterDemoObservations(DEMO_OBSERVATIONS, filters);
+    const base = filterDemoObservations(activeRecords, filters);
     const q = searchQuery.trim().toLowerCase();
 
     return base.filter((row) => {
@@ -111,12 +177,15 @@ export function ExplorerWorkspace() {
       if (onlyInvalidDenom && !isInvalid) return false;
 
       if (q) {
+        const obs = !isDemo ? provenanceById.get(row.id) : undefined;
         const haystack = [
           row.id,
           row.region,
           row.organism,
           row.antibiotic,
           String(row.year),
+          obs?.specimenLabel ?? "",
+          formatProvenanceLabel(obs),
         ]
           .join(" ")
           .toLowerCase();
@@ -125,7 +194,7 @@ export function ExplorerWorkspace() {
 
       return true;
     });
-  }, [filters, onlyInvalidDenom, onlySmallN, searchQuery]);
+  }, [activeRecords, filters, isDemo, onlyInvalidDenom, onlySmallN, provenanceById, searchQuery]);
 
   const sortedRows = useMemo(
     () => sortObservations(filteredRows, sortKey, sortDir),
@@ -145,7 +214,7 @@ export function ExplorerWorkspace() {
   const exportMetadata = useMemo<ExportMetadata>(
     () => ({
       viewName: "Resistance Explorer",
-      syntheticDemo: true,
+      syntheticDemo: isDemo,
       measureType: filters.measureType,
       measureCode: modeMeta.shortCode,
       measureLabel: modeMeta.label,
@@ -172,6 +241,7 @@ export function ExplorerWorkspace() {
     }),
     [
       filters,
+      isDemo,
       modeMeta.label,
       modeMeta.shortCode,
       onlyInvalidDenom,
@@ -180,6 +250,16 @@ export function ExplorerWorkspace() {
       summary,
     ]
   );
+
+  function handleSourceChange(next: ActiveDataSourceMode) {
+    setActiveSource(next);
+    const nextYears = next === "demo" ? DEMO_OPTIONS.years : verifiedOptions.years;
+    setFilters(defaultExplorerFilters(nextYears, filters.measureType));
+    setSearchQuery("");
+    setOnlySmallN(false);
+    setOnlyInvalidDenom(false);
+    setPage(1);
+  }
 
   function updateFilters(patch: Partial<DashboardFilters>) {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -210,7 +290,7 @@ export function ExplorerWorkspace() {
 
   function handleReset() {
     setFilters((prev) =>
-      resetDashboardFilters(MIN_YEAR, MAX_YEAR, prev.measureType)
+      defaultExplorerFilters(activeOptions.years, prev.measureType)
     );
     setSearchQuery("");
     setOnlySmallN(false);
@@ -253,11 +333,11 @@ export function ExplorerWorkspace() {
       onRemove: () => updateFilters({ antibiotic: "" }),
     });
   }
-  if (filters.yearStart !== MIN_YEAR || filters.yearEnd !== MAX_YEAR) {
+  if (filters.yearStart !== minYear || filters.yearEnd !== maxYear) {
     activeChips.push({
       id: "years",
       label: `Years: ${filters.yearStart}–${filters.yearEnd}`,
-      onRemove: () => updateFilters({ yearStart: MIN_YEAR, yearEnd: MAX_YEAR }),
+      onRemove: () => updateFilters({ yearStart: minYear, yearEnd: maxYear }),
     });
   }
   if (onlySmallN) {
@@ -281,27 +361,16 @@ export function ExplorerWorkspace() {
     });
   }
 
+  const verifiedNotReady = !isDemo && liveData.status !== "ready";
+
   return (
     <div className="space-y-6">
-      {/* Synthetic data notice */}
-      <div
-        className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-foreground/80 shadow-[0_1px_2px_0_rgba(20,83,45,0.04)]"
-        role="note"
-      >
-        <Info
-          className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <p>
-          <strong className="font-semibold text-forest">
-            Synthetic Demonstration Data Only — Offline Preview.
-          </strong>{" "}
-          Records below are synthetic placeholders reused from the dashboard
-          fixture to verify search, sorting, pagination, and strict polarity
-          isolation. Zero connection to Supabase; all 164 live 2023 pilot
-          observations remain unpublished.
-        </p>
-      </div>
+      <DataSourceBanner
+        activeSource={activeSource}
+        onSourceChange={handleSourceChange}
+        liveData={liveData}
+        routeLabel="Resistance Explorer"
+      />
 
       {/* Mode + filters */}
       <section
@@ -350,7 +419,7 @@ export function ExplorerWorkspace() {
               className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
               <option value="">All regions</option>
-              {DEMO_REGIONS.map((region) => (
+              {activeOptions.regions.map((region) => (
                 <option key={region} value={region}>
                   {region} ({optionCounts.regions[region] ?? 0})
                 </option>
@@ -374,7 +443,7 @@ export function ExplorerWorkspace() {
               className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
               <option value="">All organisms</option>
-              {DEMO_ORGANISMS.map((org) => (
+              {activeOptions.organisms.map((org) => (
                 <option key={org} value={org}>
                   {org} ({optionCounts.organisms[org] ?? 0})
                 </option>
@@ -398,7 +467,7 @@ export function ExplorerWorkspace() {
               className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
               <option value="">All antibiotics</option>
-              {DEMO_ANTIBIOTICS.map((abx) => (
+              {activeOptions.antibiotics.map((abx) => (
                 <option key={abx} value={abx}>
                   {abx} ({optionCounts.antibiotics[abx] ?? 0})
                 </option>
@@ -428,7 +497,7 @@ export function ExplorerWorkspace() {
                 }}
                 className="h-8 rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
               >
-                {DEMO_YEARS.map((y) => (
+                {yearList.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
@@ -452,7 +521,7 @@ export function ExplorerWorkspace() {
                 }}
                 className="h-8 rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
               >
-                {DEMO_YEARS.map((y) => (
+                {yearList.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
@@ -509,7 +578,7 @@ export function ExplorerWorkspace() {
 
           <p className="text-xs text-foreground/65 tabular-nums" role="status">
             {paged.totalItems === 0
-              ? `0 matching ${modeMeta.shortCode} synthetic rows`
+              ? `0 matching ${modeMeta.shortCode} ${sourceNoun} rows`
               : `Showing ${paged.startIndex}–${paged.endIndex} of ${paged.totalItems} ${modeMeta.shortCode} rows`}
           </p>
         </div>
@@ -537,29 +606,37 @@ export function ExplorerWorkspace() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
             label={`Matching ${modeMeta.shortCode} Rows`}
-            value={summary.observationCount.toLocaleString()}
+            value={verifiedNotReady ? null : summary.observationCount.toLocaleString()}
             icon={<Table2 className="h-4 w-4" />}
-            note="Aggregate synthetic rows"
+            note={isDemo ? "Aggregate synthetic rows" : "Verified published rows"}
           />
           <MetricCard
             label="Valid Tested ASTs"
-            value={summary.astCount > 0 ? summary.astCount.toLocaleString() : "—"}
+            value={
+              verifiedNotReady || summary.astCount === 0
+                ? "—"
+                : summary.astCount.toLocaleString()
+            }
             icon={<Database className="h-4 w-4" />}
             note="Not unique patient isolates"
           />
           <MetricCard
             label={modeMeta.weightedLabel}
             value={
-              summary.weightedPct !== null
+              !verifiedNotReady && summary.weightedPct !== null
                 ? `${summary.weightedPct.toFixed(1)}%`
                 : "—"
             }
             icon={<Activity className="h-4 w-4" />}
-            note="sum(n) / sum(N) × 100 (demo)"
+            note={`sum(n) / sum(N) × 100${isDemo ? " (demo)" : ""}`}
           />
           <MetricCard
             label="Small n / Invalid N"
-            value={`${summary.smallSampleRows} / ${summary.nullOrInvalidRows}`}
+            value={
+              verifiedNotReady
+                ? "—"
+                : `${summary.smallSampleRows} / ${summary.nullOrInvalidRows}`
+            }
             icon={<AlertTriangle className="h-4 w-4" />}
             note="n < 30 flagged; null/zero excluded"
           />
@@ -576,13 +653,37 @@ export function ExplorerWorkspace() {
       />
 
       {/* Sortable, paginated table */}
+      {!isDemo && liveData.status === "unavailable" ? (
+        <ErrorState
+          title="Verified published observations are unavailable"
+          description={liveData.message}
+          retryLabel="Switch to Synthetic Demo"
+          onRetry={() => handleSourceChange("demo")}
+        />
+      ) : !isDemo && liveData.status === "empty" ? (
+        <EmptyState
+          icon={<Database className="h-6 w-6" />}
+          statusLabel="0 Published Observations"
+          title="No verified published observations exist yet"
+          description={liveData.message}
+          action={
+            <button
+              type="button"
+              onClick={() => handleSourceChange("demo")}
+              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-forest"
+            >
+              Switch to Synthetic Demo
+            </button>
+          }
+        />
+      ) : (
       <section aria-labelledby="explorer-table-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="explorer-table-heading"
             className="text-sm font-semibold uppercase tracking-[0.06em] text-foreground/65"
           >
-            Synthetic Observation Table ({modeMeta.label})
+            {isDemo ? "Synthetic Observation Table" : "Verified Observation Table"} ({modeMeta.label})
           </h2>
           <div className="flex items-center gap-2 text-xs text-foreground/70">
             <label htmlFor="explorer-page-size">Rows per page</label>
@@ -608,11 +709,11 @@ export function ExplorerWorkspace() {
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[780px] border-collapse text-left text-sm">
               <caption className="sr-only">
-                Sortable synthetic {modeMeta.label} surveillance observations
+                Sortable {sourceNoun} {modeMeta.label} surveillance observations
               </caption>
               <thead className="border-b border-border bg-background/80 text-xs font-semibold uppercase tracking-[0.04em] text-foreground/70">
                 <tr>
-                  {EXPLORER_COLUMNS.map((col) => {
+                  {explorerColumns.map((col) => {
                     const isActive = sortKey === col.key;
                     const ariaSort = isActive
                       ? sortDir === "asc"
@@ -656,6 +757,16 @@ export function ExplorerWorkspace() {
                   <th scope="col" className="whitespace-nowrap px-4 py-3">
                     Polarity / Flags
                   </th>
+                  {!isDemo ? (
+                    <>
+                      <th scope="col" className="whitespace-nowrap px-4 py-3">
+                        Specimen Scope
+                      </th>
+                      <th scope="col" className="whitespace-nowrap px-4 py-3">
+                        Source Ref
+                      </th>
+                    </>
+                  ) : null}
                 </tr>
               </thead>
 
@@ -738,6 +849,16 @@ export function ExplorerWorkspace() {
                             ) : null}
                           </div>
                         </td>
+                        {!isDemo ? (
+                          <>
+                            <td className="whitespace-nowrap px-4 py-2.5 text-xs text-foreground/80">
+                              {provenanceById.get(row.id)?.specimenLabel ?? "—"}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-2.5 text-xs text-foreground/75">
+                              {formatProvenanceLabel(provenanceById.get(row.id))}
+                            </td>
+                          </>
+                        ) : null}
                       </tr>
                     );
                   })}
@@ -757,13 +878,13 @@ export function ExplorerWorkspace() {
                 }
                 title={
                   modeCounts[filters.measureType] === 0
-                    ? `No synthetic ${modeMeta.label} rows available`
-                    : "No synthetic observations match your filters"
+                    ? `No ${sourceNoun} ${modeMeta.label} rows available`
+                    : `No ${sourceNoun} observations match your filters`
                 }
                 description={
                   modeCounts[filters.measureType] === 0
-                    ? "Non-susceptible (NS) is intentionally empty in the demo fixture to verify graceful empty-mode handling without borrowing R, S, or I rows."
-                    : "Adjust your search or reset active filters to view synthetic records."
+                    ? `This ${sourceNoun} mode currently contains zero observations without borrowing R, S, I, or NS rows from other modes.`
+                    : `Adjust your search or reset active filters to view ${sourceNoun} records.`
                 }
                 action={
                   modeCounts[filters.measureType] === 0 ? (
@@ -772,7 +893,7 @@ export function ExplorerWorkspace() {
                       onClick={() => handleModeChange("resistant")}
                       className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-background"
                     >
-                      Switch to Resistant (R) demo
+                      Switch to Resistant (R)
                     </button>
                   ) : (
                     <button
@@ -818,6 +939,7 @@ export function ExplorerWorkspace() {
           )}
         </div>
       </section>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Step 2A-SQL Offline Staging Complete (`90` `% R` Rows in Draft SQL + Verified NCBI/WHO Refs; `2` Quarantined; Zero Live Writes; Gate G2 Pending)**
+Current Phase: **Step 2B Read-Only Live Data Loader & 4-Route Integration Complete (`42/42` Browser QA; Zero Live Writes; Gate G2 Pending)**
 
 ## Phase Overview
 
@@ -49,6 +49,7 @@ Current Phase: **Step 2A-SQL Offline Staging Complete (`90` `% R` Rows in Draft 
 | Real-Data Step 1 | Offline Audit of 7 Remaining Raw CSVs (`4,431` rows) & JSON Metadata | **COMPLETE** — `643` ready (`537` RC S, `92` NARS-Net R, `14` national S), `2,629` verify, `1,159` quarantined ([report](STEP_01_RAW_CSV_AUDIT_REPORT.md)) |
 | Real-Data Step 2A | NARS-Net `% R` PDF Cross-Check & Offline Staging (`92` candidates) | **COMPLETE** — `92/92` PDF cell matches; **`90` validated** + **`2` quarantined** (2019 Table 6 Nitrofurantoin source discrepancy); `0` live writes ([report](STEP_02A_NARSNET_VERIFICATION_REPORT.md)) |
 | Real-Data Step 2A-SQL | NCBI/WHO Reference Verification & Staged Import SQL (`90` `% R` rows) | **COMPLETE (OFFLINE)** — `2` NCBI taxon IDs + `10` WHO ATC/AWaRe verified; `narsnet_step2a_staged_import.sql` generated (`36/24/30`, `2` excluded, `ro.`-safe); `0` live writes ([report](STEP_02A_SQL_STAGING_REPORT.md)) |
+| Real-Data Step 2B | Read-Only `published_surveillance_observations` Loader & 4-Route Integration | **COMPLETE** — RLS anon loader wired to `/dashboard`, `/explorer`, `/trends`, `/map`; honest empty default + Synthetic Demo toggle; `6/6` loader tests, `42/42` Playwright QA, lint/typecheck/build green; `0` live writes ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)) |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |

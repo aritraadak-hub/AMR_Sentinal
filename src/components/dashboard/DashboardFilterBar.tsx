@@ -27,6 +27,13 @@ interface DashboardFilterBarProps {
   onPreviewModeChange: (mode: DashboardPreviewMode) => void;
   matchCount: number;
   modeTotalCount: number;
+  options?: {
+    years: number[];
+    regions: string[];
+    organisms: string[];
+    antibiotics: string[];
+  };
+  isSyntheticDemo?: boolean;
 }
 
 interface ActiveChip {
@@ -37,7 +44,7 @@ interface ActiveChip {
 }
 
 const PREVIEW_MODES: Array<{ id: DashboardPreviewMode; label: string }> = [
-  { id: "demo", label: "Demo Data" },
+  { id: "demo", label: "Active Data" },
   { id: "loading", label: "Loading" },
   { id: "empty", label: "Empty" },
   { id: "error", label: "Error" },
@@ -54,9 +61,18 @@ export function DashboardFilterBar({
   onPreviewModeChange,
   matchCount,
   modeTotalCount,
+  options,
+  isSyntheticDemo = true,
 }: DashboardFilterBarProps) {
-  const minYear = DEMO_YEARS[0];
-  const maxYear = DEMO_YEARS[4];
+  const yearList =
+    options && options.years.length > 0 ? options.years : [...DEMO_YEARS];
+  const regionList = options ? options.regions : [...DEMO_REGIONS];
+  const organismList = options ? options.organisms : [...DEMO_ORGANISMS];
+  const antibioticList = options ? options.antibiotics : [...DEMO_ANTIBIOTICS];
+  const minYear = yearList[0] ?? DEMO_YEARS[0];
+  const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
+  const sourceNoun = isSyntheticDemo ? "synthetic" : "verified";
+  const labelSuffix = isSyntheticDemo ? " (Demo)" : "";
   const isYearFiltered =
     filters.yearStart !== minYear || filters.yearEnd !== maxYear;
   const yearSpan = filters.yearEnd - filters.yearStart + 1;
@@ -118,7 +134,7 @@ export function DashboardFilterBar({
             htmlFor="dash-region"
             className="mb-1.5 block text-xs font-medium text-foreground/75"
           >
-            Geography (Demo)
+            Geography{labelSuffix}
           </label>
           <select
             id="dash-region"
@@ -129,7 +145,7 @@ export function DashboardFilterBar({
             className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground"
           >
             <option value="">All regions ({modeTotalCount})</option>
-            {DEMO_REGIONS.map((region) => (
+            {regionList.map((region) => (
               <option key={region} value={region}>
                 {region} ({optionCounts.regions[region] ?? 0})
               </option>
@@ -158,7 +174,7 @@ export function DashboardFilterBar({
             }}
             className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums"
           >
-            {DEMO_YEARS.map((year) => (
+            {yearList.map((year) => (
               <option key={year} value={year}>
                 {year} ({optionCounts.years[year] ?? 0})
               </option>
@@ -187,7 +203,7 @@ export function DashboardFilterBar({
             }}
             className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground tabular-nums"
           >
-            {DEMO_YEARS.map((year) => (
+            {yearList.map((year) => (
               <option key={year} value={year}>
                 {year} ({optionCounts.years[year] ?? 0})
               </option>
@@ -200,7 +216,7 @@ export function DashboardFilterBar({
             htmlFor="dash-organism"
             className="mb-1.5 block text-xs font-medium text-foreground/75"
           >
-            Organism (Demo)
+            Organism{labelSuffix}
           </label>
           <select
             id="dash-organism"
@@ -211,7 +227,7 @@ export function DashboardFilterBar({
             className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground"
           >
             <option value="">All organisms ({modeTotalCount})</option>
-            {DEMO_ORGANISMS.map((org) => (
+            {organismList.map((org) => (
               <option key={org} value={org}>
                 {org} ({optionCounts.organisms[org] ?? 0})
               </option>
@@ -224,7 +240,7 @@ export function DashboardFilterBar({
             htmlFor="dash-antibiotic"
             className="mb-1.5 block text-xs font-medium text-foreground/75"
           >
-            Antibiotic (Demo)
+            Antibiotic{labelSuffix}
           </label>
           <select
             id="dash-antibiotic"
@@ -235,7 +251,7 @@ export function DashboardFilterBar({
             className="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm text-foreground"
           >
             <option value="">All agents ({modeTotalCount})</option>
-            {DEMO_ANTIBIOTICS.map((abx) => (
+            {antibioticList.map((abx) => (
               <option key={abx} value={abx}>
                 {abx} ({optionCounts.antibiotics[abx] ?? 0})
               </option>
@@ -327,7 +343,7 @@ export function DashboardFilterBar({
                       activeChips.length === 1 ? "" : "s"
                     } · `
                   : ""
-              }Showing ${matchCount} of ${modeTotalCount} synthetic ${modeMeta.shortCode} records`
+              }Showing ${matchCount} of ${modeTotalCount} ${sourceNoun} ${modeMeta.shortCode} records`
             : `Previewing ${previewMode} state`}
         </p>
       </div>

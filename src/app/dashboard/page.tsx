@@ -3,21 +3,30 @@ import Link from "next/link";
 import { Database } from "lucide-react";
 import { DashboardWorkspace } from "@/components/dashboard/DashboardWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { loadPublishedSurveillance } from "@/lib/surveillance/published-loader";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Global Dashboard (Synthetic Demo)",
+  title: "Global Dashboard",
   description:
-    "Presentation-only scientific dashboard foundation supporting strictly isolated R, S, I, and NS measurement modes using synthetic demo data.",
+    "Scientific AMR surveillance dashboard reading verified published observations via RLS, with an isolated synthetic demonstration preview mode.",
 };
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const liveData = await loadPublishedSurveillance();
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Surveillance"
-        badge="Synthetic Demo Preview"
+        badge={
+          liveData.status === "ready"
+            ? "Verified Published Data"
+            : "Verified Empty · Demo Available"
+        }
         title="Global Dashboard"
-        description="Interactive scientific dashboard foundation supporting isolated Resistant (R), Susceptible (S), Intermediate (I), and Non-susceptible (NS) measurement modes."
+        description="Interactive scientific dashboard supporting strictly isolated Resistant (R), Susceptible (S), Intermediate (I), and Non-susceptible (NS) measurement modes."
         actions={
           <Link
             href="/datasets"
@@ -29,7 +38,7 @@ export default function DashboardPage() {
         }
       />
 
-      <DashboardWorkspace />
+      <DashboardWorkspace liveData={liveData} />
     </div>
   );
 }

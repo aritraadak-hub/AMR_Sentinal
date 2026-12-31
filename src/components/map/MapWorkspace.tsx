@@ -7,12 +7,13 @@ import {
   AlertTriangle,
   Database,
   Globe,
-  Info,
   MapPin,
   RotateCcw,
 } from "lucide-react";
 import { MeasurementModeSelector } from "@/components/dashboard/MeasurementModeSelector";
+import { DataSourceBanner } from "@/components/surveillance/DataSourceBanner";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { SectionCard } from "@/components/ui/SectionCard";
 import {
@@ -36,25 +37,79 @@ import {
   getMapBandForPercentage,
   getMapColorBands,
 } from "@/lib/map/map-scale";
+import {
+  deriveFilterOptions,
+  getInitialDataSourceMode,
+  toSurveillanceRecords,
+  type ActiveDataSourceMode,
+  type PublishedSurveillancePayload,
+} from "@/lib/surveillance/types";
 import { cn } from "@/lib/cn";
 
-type MapDataView = "demo" | "verified";
+const DEMO_OPTIONS = {
+  years: [...DEMO_YEARS],
+  regions: [...DEMO_REGIONS],
+  organisms: [...DEMO_ORGANISMS],
+  antibiotics: [...DEMO_ANTIBIOTICS],
+};
 
-const MIN_YEAR = DEMO_YEARS[0];
-const MAX_YEAR = DEMO_YEARS[4];
+interface MapWorkspaceProps {
+  liveData: PublishedSurveillancePayload;
+}
 
-export function MapWorkspace() {
-  const [dataView, setDataView] = useState<MapDataView>("demo");
+function defaultMapFilters(
+  years: number[],
+  measureType: MeasureType = "resistant"
+): DashboardFilters {
+  if (years.length === 0) {
+    return resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4], measureType);
+  }
+  return resetDashboardFilters(
+    years[0] ?? DEMO_YEARS[0],
+    years[years.length - 1] ?? DEMO_YEARS[4],
+    measureType
+  );
+}
+
+export function MapWorkspace({ liveData }: MapWorkspaceProps) {
+  const [activeSource, setActiveSource] = useState<ActiveDataSourceMode>(() =>
+    getInitialDataSourceMode()
+  );
+  const verifiedRecords = useMemo(
+    () => toSurveillanceRecords(liveData.observations),
+    [liveData.observations]
+  );
+  const verifiedOptions = useMemo(
+    () => deriveFilterOptions(verifiedRecords),
+    [verifiedRecords]
+  );
+
+  const isDemo = activeSource === "demo";
+  const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
+  const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
+  const yearList = activeOptions.years.length > 0 ? activeOptions.years : DEMO_OPTIONS.years;
+  const minYear = yearList[0] ?? DEMO_YEARS[0];
+  const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
+  const sourceNoun = isDemo ? "synthetic" : "verified";
+
   const [filters, setFilters] = useState<DashboardFilters>(() =>
-    resetDashboardFilters(MIN_YEAR, MAX_YEAR, "resistant")
+    defaultMapFilters(
+      getInitialDataSourceMode() === "demo"
+        ? DEMO_OPTIONS.years
+        : verifiedOptions.years,
+      "resistant"
+    )
   );
   const [selectedTileRegion, setSelectedTileRegion] = useState<string>("");
 
-  const modeCounts = useMemo(() => countByMeasureType(DEMO_OBSERVATIONS), []);
+  const modeCounts = useMemo(
+    () => countByMeasureType(activeRecords),
+    [activeRecords]
+  );
   const modeMeta = MEASURE_MODE_META[filters.measureType];
   const optionCounts = useMemo(
-    () => getFilterOptionCounts(DEMO_OBSERVATIONS, filters.measureType),
-    [filters.measureType]
+    () => getFilterOptionCounts(activeRecords, filters.measureType),
+    [activeRecords, filters.measureType]
   );
 
   const legendBands = useMemo(
@@ -63,8 +118,8 @@ export function MapWorkspace() {
   );
 
   const filteredRows = useMemo(
-    () => filterDemoObservations(DEMO_OBSERVATIONS, filters),
-    [filters]
+    () => filterDemoObservations(activeRecords, filters),
+    [activeRecords, filters]
   );
 
   const regionAggs = useMemo(
@@ -72,10 +127,12 @@ export function MapWorkspace() {
     [filteredRows, filters.region]
   );
 
-  // Build fixed 4-region schematic slots so missing regions render explicit No-Data tiles
+  // Build region schematic slots from the active source so missing regions render explicit No-Data tiles
   const schematicSlots = useMemo(() => {
     const byName = new Map(regionAggs.map((item) => [item.label, item]));
-    const slotNames = filters.region ? [filters.region] : [...DEMO_REGIONS];
+    const slotNames = filters.region
+      ? [filters.region]
+      : [...activeOptions.regions];
 
     return slotNames.map((name) => {
       const stats = byName.get(name) ?? null;
@@ -83,7 +140,7 @@ export function MapWorkspace() {
       const band = getMapBandForPercentage(pct, filters.measureType);
       return { name, stats, band };
     });
-  }, [filters.measureType, filters.region, regionAggs]);
+  }, [activeOptions.regions, filters.measureType, filters.region, regionAggs]);
 
   const summary = useMemo(
     () => computeWeightedSummary(filteredRows),
@@ -100,13 +157,20 @@ export function MapWorkspace() {
     filters.region ||
       filters.organism ||
       filters.antibiotic ||
-      filters.yearStart !== MIN_YEAR ||
-      filters.yearEnd !== MAX_YEAR
+      filters.yearStart !== minYear ||
+      filters.yearEnd !== maxYear
   );
+
+  function handleSourceChange(next: ActiveDataSourceMode) {
+    setActiveSource(next);
+    const nextYears = next === "demo" ? DEMO_OPTIONS.years : verifiedOptions.years;
+    setFilters(defaultMapFilters(nextYears, filters.measureType));
+    setSelectedTileRegion("");
+  }
 
   function handleReset() {
     setFilters((prev) =>
-      resetDashboardFilters(MIN_YEAR, MAX_YEAR, prev.measureType)
+      defaultMapFilters(activeOptions.years, prev.measureType)
     );
     setSelectedTileRegion("");
   }
@@ -116,58 +180,27 @@ export function MapWorkspace() {
     setSelectedTileRegion("");
   }
 
-  const showEmptyVerified = dataView === "verified";
-  const showEmptyMode = dataView === "demo" && modeCounts[filters.measureType] === 0;
+  const showVerifiedUnavailable = !isDemo && liveData.status === "unavailable";
+  const showEmptyVerified = !isDemo && liveData.status === "empty";
+  const showEmptyMode =
+    !showVerifiedUnavailable &&
+    !showEmptyVerified &&
+    modeCounts[filters.measureType] === 0;
   const showEmptyFilters =
-    dataView === "demo" && !showEmptyMode && filteredRows.length === 0;
+    !showVerifiedUnavailable &&
+    !showEmptyVerified &&
+    !showEmptyMode &&
+    filteredRows.length === 0;
+  const hideStats = showVerifiedUnavailable || showEmptyVerified;
 
   return (
     <div className="space-y-6">
-      {/* Synthetic disclaimer & data-view toggle */}
-      <div
-        role="note"
-        className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-foreground/80 shadow-[0_1px_2px_0_rgba(20,83,45,0.04)] sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div className="flex items-start gap-2.5">
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-            aria-hidden="true"
-          />
-          <p>
-            <strong className="font-semibold text-forest">
-              Offline Schematic Preview — Not Geographic Boundaries or Real Findings.
-            </strong>{" "}
-            Uses synthetic regional placeholders only. No live mapping library or
-            Supabase data is connected; all 164 pilot observations remain
-            unpublished.
-          </p>
-        </div>
-        <div
-          role="group"
-          aria-label="Map data source preview toggle"
-          className="inline-flex shrink-0 rounded-lg border border-border bg-background/60 p-0.5"
-        >
-          {(["demo", "verified"] as const).map((mode) => {
-            const active = dataView === mode;
-            return (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setDataView(mode)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
-                  active
-                    ? "bg-surface text-forest shadow-[0_1px_2px_0_rgba(20,83,45,0.08)]"
-                    : "text-foreground/65 hover:text-forest"
-                )}
-              >
-                {mode === "demo" ? "Synthetic Demo" : "Verified Data (Empty)"}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <DataSourceBanner
+        activeSource={activeSource}
+        onSourceChange={handleSourceChange}
+        liveData={liveData}
+        routeLabel="Resistance Map"
+      />
 
       {/* Mode + geographic filters */}
       <section
@@ -197,8 +230,8 @@ export function MapWorkspace() {
               }}
               className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
-              <option value="">All demo regions</option>
-              {DEMO_REGIONS.map((region) => (
+              <option value="">All regions</option>
+              {activeOptions.regions.map((region) => (
                 <option key={region} value={region}>
                   {region} ({optionCounts.regions[region] ?? 0})
                 </option>
@@ -225,7 +258,7 @@ export function MapWorkspace() {
               className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
               <option value="">All organisms</option>
-              {DEMO_ORGANISMS.map((org) => (
+              {activeOptions.organisms.map((org) => (
                 <option key={org} value={org}>
                   {org} ({optionCounts.organisms[org] ?? 0})
                 </option>
@@ -252,7 +285,7 @@ export function MapWorkspace() {
               className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
             >
               <option value="">All antibiotics</option>
-              {DEMO_ANTIBIOTICS.map((abx) => (
+              {activeOptions.antibiotics.map((abx) => (
                 <option key={abx} value={abx}>
                   {abx} ({optionCounts.antibiotics[abx] ?? 0})
                 </option>
@@ -278,7 +311,7 @@ export function MapWorkspace() {
                 }}
                 className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
               >
-                {DEMO_YEARS.map((y) => (
+                {yearList.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
@@ -298,7 +331,7 @@ export function MapWorkspace() {
                 }}
                 className="h-9 w-full rounded-lg border border-border bg-surface px-2 text-xs text-foreground tabular-nums"
               >
-                {DEMO_YEARS.map((y) => (
+                {yearList.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
@@ -310,9 +343,11 @@ export function MapWorkspace() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <p className="text-xs text-foreground/65 tabular-nums" role="status">
-            {showEmptyVerified
-              ? "Verified data mode: 0 published geographic rows connected"
-              : `${regionAggs.length} of ${filters.region ? 1 : DEMO_REGIONS.length} demo regions with matching ${modeMeta.shortCode} rows`}
+            {hideStats
+              ? showVerifiedUnavailable
+                ? "Verified data mode: database unavailable"
+                : "Verified data mode: 0 published geographic rows"
+              : `${regionAggs.length} of ${filters.region ? 1 : activeOptions.regions.length} ${sourceNoun} regions with matching ${modeMeta.shortCode} rows`}
           </p>
           {hasFilters ? (
             <button
@@ -331,18 +366,20 @@ export function MapWorkspace() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Regions Shown"
-          value={showEmptyVerified ? "0" : regionAggs.length.toString()}
+          value={hideStats ? "0" : regionAggs.length.toString()}
           icon={<MapPin className="h-4 w-4" />}
           note={
-            showEmptyVerified
+            hideStats
               ? "No verified published data connected"
-              : "Synthetic placeholder regions"
+              : isDemo
+                ? "Synthetic placeholder regions"
+                : "Verified published regions"
           }
         />
         <MetricCard
           label="Valid Tested ASTs"
           value={
-            showEmptyVerified || summary.astCount === 0
+            hideStats || summary.astCount === 0
               ? "—"
               : summary.astCount.toLocaleString()
           }
@@ -352,17 +389,17 @@ export function MapWorkspace() {
         <MetricCard
           label={modeMeta.weightedLabel}
           value={
-            showEmptyVerified || summary.weightedPct === null
+            hideStats || summary.weightedPct === null
               ? "—"
               : `${summary.weightedPct.toFixed(1)}%`
           }
           icon={<Activity className="h-4 w-4" />}
-          note="sum(n) / sum(N) × 100 (demo)"
+          note={`sum(n) / sum(N) × 100${isDemo ? " (demo)" : ""}`}
         />
         <MetricCard
           label="Small n / Invalid N"
           value={
-            showEmptyVerified
+            hideStats
               ? "—"
               : `${summary.smallSampleRows} / ${summary.nullOrInvalidRows}`
           }
@@ -409,30 +446,37 @@ export function MapWorkspace() {
       {/* Spatial canvas / empty state */}
       <SectionCard
         title={
-          showEmptyVerified
+          hideStats
             ? "Verified Geographic Surveillance Map"
-            : `Schematic Regional Grid — ${modeMeta.label} (Synthetic Demo)`
+            : `Schematic Regional Grid — ${modeMeta.label} (${isDemo ? "Synthetic Demo" : "Verified Published"})`
         }
         description={
-          showEmptyVerified
-            ? "Real published spatial layers are intentionally empty until Gate G2–G4 close and records are verified."
-            : "Schematic placeholder tiles illustrating colour-scale encoding, missing-data neutrality, and small-sample warnings — not real geographic boundaries."
+          hideStats
+            ? "Real published spatial layers remain empty until verified records are approved and published."
+            : "Schematic regional tiles illustrating colour-scale encoding, missing-data neutrality, and small-sample warnings — not geographic boundary polygons."
         }
       >
-        {showEmptyVerified ? (
+        {showVerifiedUnavailable ? (
+          <ErrorState
+            title="Verified published geographic data is unavailable"
+            description={liveData.message}
+            retryLabel="Switch to Synthetic Demo"
+            onRetry={() => handleSourceChange("demo")}
+          />
+        ) : showEmptyVerified ? (
           <EmptyState
             icon={<Globe className="h-6 w-6" />}
-            statusLabel="Verified Data Unavailable"
-            title="No verified published geographic data is connected"
-            description="All 164 verified 2023 pilot observations remain staged, pending, and unpublished in Supabase (Gate G2 pending). Toggle back to Synthetic Demo to inspect the interactive offline preview."
+            statusLabel="0 Published Observations"
+            title="No verified published geographic data exists yet"
+            description={liveData.message}
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setDataView("demo")}
+                  onClick={() => handleSourceChange("demo")}
                   className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-forest"
                 >
-                  View Synthetic Demo Preview
+                  Switch to Synthetic Demo
                 </button>
                 <Link
                   href="/methodology"
@@ -447,15 +491,15 @@ export function MapWorkspace() {
           <EmptyState
             icon={<Globe className="h-6 w-6" />}
             statusLabel="Empty Measurement Mode"
-            title={`No synthetic ${modeMeta.label} spatial records available`}
-            description="Non-susceptible (NS) is intentionally empty in the demo fixture so missing modes never borrow R, S, or I data."
+            title={`No ${sourceNoun} ${modeMeta.label} spatial records available`}
+            description={`This ${sourceNoun} mode currently contains zero observations so missing modes never borrow R, S, I, or NS data.`}
             action={
               <button
                 type="button"
                 onClick={() => handleModeChange("resistant")}
                 className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-background"
               >
-                Switch to Resistant (R) demo
+                Switch to Resistant (R)
               </button>
             }
           />
@@ -463,7 +507,7 @@ export function MapWorkspace() {
           <EmptyState
             icon={<Globe className="h-6 w-6" />}
             statusLabel="No Matches"
-            title="No demo regions match your selected filters"
+            title={`No ${sourceNoun} regions match your selected filters`}
             description="Adjust your region, organism, antibiotic, or year filters to display schematic tiles."
             action={
               <button
@@ -513,7 +557,7 @@ export function MapWorkspace() {
                           : `${stats.weightedPct.toFixed(1)}%`}
                       </span>
                       <span className="text-xs font-medium text-foreground/75">
-                        {modeMeta.shortLabel} (demo)
+                        {modeMeta.shortLabel}{isDemo ? " (demo)" : ""}
                       </span>
                     </div>
 
@@ -542,7 +586,7 @@ export function MapWorkspace() {
             {activeRegionDetail ? (
               <div className="rounded-lg border border-border bg-background/50 p-4 text-xs">
                 <p className="font-semibold text-forest">
-                  Selected Region Detail: {activeRegionDetail.label} (Synthetic Demo)
+                  Selected Region Detail: {activeRegionDetail.label} ({isDemo ? "Synthetic Demo" : "Verified Published"})
                 </p>
                 <p className="mt-1 text-foreground/80 tabular-nums">
                   {activeRegionDetail.observationCount} aggregate rows ·{" "}
