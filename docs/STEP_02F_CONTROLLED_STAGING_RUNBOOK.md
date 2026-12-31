@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31  
 **Baseline Commit:** `b2f8d5d`  
-**Status:** **STOPPED AT MANUAL APPROVAL CHECKPOINT — Zero Live Database Writes; Zero Observations Published; Migration `0006` Not Executed**
+**Status:** **PREFLIGHT `P1`–`P5` VERIFIED LIVE (`2026-12-31`) — STOPPED AT STEP 2/3 MANUAL IMPORT CHECKPOINT (Zero New Writes Executed; Zero Observations Published; Migration `0006` Not Executed)**
 
 ---
 
@@ -26,15 +26,15 @@ Execute only the exact audited files below in **Supabase Dashboard → SQL Edito
 
 ## 2. Exact Execution Sequence & Expected Results
 
-### Phase A — Pre-Import Checks (`pre_step2f_preflight.sql`, `SELECT`-only)
+### Phase A — Pre-Import Checks (`pre_step2f_preflight.sql`, `SELECT`-only) — **VERIFIED LIVE `2026-12-31`**
 
-| Query | Expected Result | Stop Condition |
-| :---: | --- | --- |
-| **`P1`** | `1` row: `has_v2_cols = true`, `has_both_views = true` | Stop if either is `false` (Migration `0005` missing). |
-| **`P2`** | `icmr-amrsn-annual-report-2023`: `160` `susceptible` + `4` `intermediate`, `published_rows = 0` *(plus `narsnet` only if Step 2A already ran)* | Stop if any `published_rows > 0` unexpectedly. |
-| **`P3`** | `1` row: `status = 'draft'`, `validation_status = 'pending'`, `is_published = false`; `s_aureus_count = 0` or `1`, `mrsa_count = 0` or `1` | Stop if `is_published = true` or `0` rows returned. |
-| **`P4`** | `step2d_existing_rows = 0` | Stop if `> 0` (already partially/fully staged). |
-| **`P5`** | `published_resistance_observations = 0`, `published_surveillance_observations = 0` | Stop if either public view shows `> 0` unexpectedly. |
+| Query | Expected Result | Verified Live Result (`2026-12-31`) | Status |
+| :---: | --- | --- | :---: |
+| **`P1`** | `1` row: `has_v2_cols = true`, `has_both_views = true` | Both `true` | **PASS** |
+| **`P2`** | `icmr-amrsn-annual-report-2023`: `160` `susceptible` + `4` `intermediate`, `published_rows = 0` *(plus `narsnet` only if Step 2A already ran)* | `160` `susceptible`, `4` `intermediate`, `0` published | **PASS** |
+| **`P3`** | `1` row: `status = 'draft'`, `validation_status = 'pending'`, `is_published = false`; `s_aureus_count = 0` or `1`, `mrsa_count = 0` or `1` | `draft`, `pending`, unpublished; `s_aureus_count = 0`, `mrsa_count = 0` | **PASS** |
+| **`P4`** | `step2d_existing_rows = 0` | `0` | **PASS** |
+| **`P5`** | `published_resistance_observations = 0`, `published_surveillance_observations = 0` | Both public views `0` | **PASS** |
 
 ### Phase B — Controlled Staging Execution *(Manual Approval Required First)*
 
@@ -96,7 +96,7 @@ Execute only the exact audited files below in **Supabase Dashboard → SQL Edito
 
 Do **not** execute any staging SQL until you explicitly confirm each item:
 
-- [ ] Preflight `P1`–`P5` executed in Supabase SQL Editor and matched expected results.
+- [x] Preflight `P1`–`P5` executed in Supabase SQL Editor and matched expected results (`2026-12-31`: `P1` both `true`, `P2` `160` S / `4` I / `0` pub, `P3` `draft`/`pending`/unpublished/`0`/`0`, `P4` `0`, `P5` both views `0`).
 - [ ] Optional: Decided whether to include `narsnet_step2a_staged_import.sql` (`90` `% R` rows) in this staging session.
 - [ ] Explicitly approve executing `step2d_icmr_2023_import_draft.sql` (`551` unpublished `% S` rows).
 - [ ] Post-import verification `D1`–`D7` executed and exported/saved for Step 2G closure.

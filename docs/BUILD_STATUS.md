@@ -1,7 +1,7 @@
 # AMR Sentinel — Consolidated Implementation & Build Status
 
 **Last updated:** 2026-12-31  
-**Current State:** **Offline Engineering, Real-Data Staging Prep, Read-Only RLS Integration, Security Headers & Migration `0006`/`0007` Drafts COMPLETE — Stopped at Manual Live-Execution Gates (`Step 2F`, `G2`, `G3`, `G4`, Deploy)**
+**Current State:** **Step 2F Preflight `P1`–`P5` PASSED Live (`2026-12-31`) — Next Manual Action: Stage `90` `% R` (`narsnet_step2a_staged_import.sql`) & `551` `% S` (`step2d_icmr_2023_import_draft.sql`); Zero New Writes Executed; Gate G2 Pending**
 
 > This document is the single consolidated status tracker for AMR Sentinel. All completed historical phase reports remain preserved in `docs/`.
 
@@ -47,7 +47,7 @@
 
 ## 3. Consolidated Manual Action Checklist (In Exact Order)
 
-1. **Preflight (`SELECT`-only):** Run `supabase/verification/pre_step2f_preflight.sql` in **Supabase SQL Editor** → verify `P1`–`P5` pass (`has_v2_cols = true`, `has_both_views = true`, `step2d_existing_rows = 0`, public views `0`).
+1. **Preflight (`SELECT`-only) — DONE `2026-12-31`:** `supabase/verification/pre_step2f_preflight.sql` PASSED live (`P1` both `true`, `P2` `160` S / `4` I / `0` published, `P3` `draft`/`pending`/unpublished/`s_aureus=0`/`mrsa=0`, `P4` `0`, `P5` both public views `0`).
 2. **Stage `90` NARS-Net `% R` rows (unpublished):** Run `data/processed/narsnet_step2a_staged_import.sql` → expect `NOTICE: OK: 90 NARS-Net Step 2A rows staged safely...`
 3. **Stage `551` ICMR-AMRSN 2023 `% S` rows (unpublished):** Run `data/processed/step2d_icmr_2023_import_draft.sql` → expect `NOTICE: OK: 551 Step 2D susceptible rows staged safely (T3.10=173, T3.11=172, T7.3=192, T7.9=14...)`
 4. **Verify combined `805` rows (`SELECT`-only):** Run `supabase/verification/post_step2d_import_verify.sql` (`D1`–`D7`) **and** `supabase/verification/post_combined_805_verify.sql` (`C1`–`C6`) → confirm `C1` (`711` S + `4` I + `36`/`24`/`30` R), `C2` (`0`/`0`/`0`), `C3` (`0`/`0`/`0`), `C4` (`0` rows), `C5` (`805` total / `0` published / `mrsa→staphylococcus-aureus`), `C6` (`0` visible in both public views).
