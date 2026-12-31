@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Offline Phase Complete — Real-Data Integration Plan Ready (Gate G2 Pending; `164` Pilot Rows Unpublished; Live DB Untouched)**
+Current Phase: **Step 1 Raw CSV Audit Complete (`643` Ready Candidates, `2,629` Needs Verification, `1,159` Quarantined; Zero Live Writes; Gate G2 Pending)**
 
 ## Phase Overview
 
@@ -45,7 +45,8 @@ Current Phase: **Offline Phase Complete — Real-Data Integration Plan Ready (Ga
 | Offline UI Phase | Explorer & Trends (`b696a08`), Exports (`991164a`), Datasets & Research (`defbe2a`), Map & Methodology (`9cef694`), Overview/About Polish (`9ceb19f`) & User Guide | **COMPLETE** — all 12 routes + offline user guide ([guide](OFFLINE_USER_GUIDE.md)); synthetic demo data only |
 | Accessibility Readiness | Automated A11y Audit (`0` issues across 12 routes), `/datasets` & `/research` Heading Fixes, Static Regression Tests & Manual NVDA/VoiceOver Checklist | **Automated checks complete**; **manual NVDA/VoiceOver pending** ([checklist](MANUAL_SCREEN_READER_CHECKLIST.md)) |
 | Release Preparation | README Refresh, Solo Deployment & Approval Gates Guide | **COMPLETE** ([deployment & gates guide](DEPLOYMENT_AND_GATES_GUIDE.md)); live Supabase untouched |
-| Real-Data Planning | Original Dataset Inventory (`69` files) & Real-Data Integration Plan | **PLAN READY** ([plan](REAL_DATA_INTEGRATION_PLAN.md)); only `164` pilot rows staged/unpublished; `7` other raw CSVs unaudited |
+| Real-Data Planning | Original Dataset Inventory (`69` files) & Real-Data Integration Plan | **PLAN READY** ([plan](REAL_DATA_INTEGRATION_PLAN.md)); only `164` pilot rows staged/unpublished |
+| Real-Data Step 1 | Offline Audit of 7 Remaining Raw CSVs (`4,431` rows) & JSON Metadata | **COMPLETE** — `643` ready (`537` RC S, `92` NARS-Net R, `14` national S), `2,629` verify, `1,159` quarantined ([report](STEP_01_RAW_CSV_AUDIT_REPORT.md)) |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |

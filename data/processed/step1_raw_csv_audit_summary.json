@@ -1,0 +1,456 @@
+{
+  "step": "Step 1 — Offline Audit of 7 Remaining Raw CSV Datasets",
+  "rawFilesModified": false,
+  "liveDatabaseTouched": false,
+  "susceptibilityConvertedToResistance": false,
+  "localPdfCount": 31,
+  "totals": {
+    "totalFiles": 7,
+    "totalRows": 4431,
+    "ready_candidate": 643,
+    "needs_source_verification": 2629,
+    "quarantined": 1159
+  },
+  "metadataReportCrossCheck": {
+    "extraction_report_total_rows": 1286,
+    "extraction_report_failed": 0,
+    "rc_extraction_report_total_rows": 1365,
+    "rc_extraction_report_failed": 0,
+    "narsnet_extraction_report_total_rows": 649,
+    "narsnet_corrupt_numerators": {
+      "description": "Cells whose printed Number Resistant is not that cell's numerator. They are carried exactly as printed and flagged numerator_corrupt_in_source; numerator_status is corrupt_in_source, reconcilable is false, and no computed_pct is derived from them. Nothing is corrected and nothing is dropped. This is a different finding from printed_pct_vs_printed_counts below, where the numerator IS the cell's own figure and disagrees with the percentage beside it. Which cells these are is declared from a hand-read of the printed page rather than inferred from the size of the disagreement. cells_agreeing_with_their_printed_pct counts the cells inside a declared block whose printed numerator does nonetheless agree with the percentage printed beside it; they are reported here rather than exempted, because where the unit of a printing defect is the sub-column, which values came to rest on their own row is not something the printed table lets a reader establish.",
+      "count": 2,
+      "cells": 15,
+      "blocks": [
+        {
+          "source_report_year": 2021,
+          "organism": "Escherichia coli",
+          "specimen": "blood",
+          "scope": "whole sub-column",
+          "cells": 13,
+          "cells_agreeing_with_their_printed_pct": 2,
+          "agreeing": [
+            {
+              "antibiotic": "amoxicillin-clavulanate",
+              "tested_n": 680,
+              "resistant_n": 390,
+              "reported_pct": 57,
+              "computed_pct": 57.35
+            },
+            {
+              "antibiotic": "colistin",
+              "tested_n": 914,
+              "resistant_n": 0,
+              "reported_pct": 0,
+              "computed_pct": 0
+            }
+          ],
+          "note": "2021 Table 6, the whole Blood `Number Resistant` sub-column. Eleven of its thirteen printed figures do not follow from the denominator and the percentage printed beside them, and meropenem prints 981 resistant of 854 tested, which no count of one set of isolates can produce. The `Number Tested` and percentage columns are sound, and the Pus Aspirate and OSBF numerators in the same table reconcile throughout, so what did not survive printing is this one sub-column."
+        },
+        {
+          "source_report_year": 2021,
+          "organism": "Escherichia coli",
+          "specimen": "urine",
+          "scope": [
+            "cotrimoxazole",
+            "piperacillin-tazobactam"
+          ],
+          "cells": 2,
+          "cells_agreeing_with_their_printed_pct": 0,
+          "agreeing": [],
+          "note": "2021 Table 6, two Urine cells. Piperacillin/tazobactam prints 2,937 resistant of 2,937 tested and trimethoprim/sulfamethoxazole prints 8,918 of 8,918, each beside a printed percentage -- 29 and 59 -- that is not 100. The numerator repeats the denominator instead of recording a count. Every other Urine numerator in the table reconciles."
+        }
+      ]
+    },
+    "narsnet_failed": 0
+  },
+  "files": {
+    "amr_trends.csv": {
+      "sha256": "0bdf50c5e9b15d01961e1f1bc52beb2a37e00b911c4e3a142b7f6761270e9860",
+      "headers": [
+        "organism",
+        "antibiotic",
+        "year",
+        "susceptible_n",
+        "tested_n",
+        "susceptible_pct",
+        "source_report_year",
+        "source_table",
+        "source_url",
+        "extracted_date",
+        "reported_pct",
+        "computed_pct",
+        "flags"
+      ],
+      "rows": 1286,
+      "measureType": "susceptible",
+      "hasCountsBoth": 1286,
+      "missingTested": 0,
+      "missingNumerator": 0,
+      "missingReportedPct": 36,
+      "missingSourceUrl": 0,
+      "missingSourceTable": 0,
+      "invalidNumeric": 0,
+      "negativeCount": 0,
+      "numeratorGtTested": 0,
+      "zeroDenominator": 3,
+      "pctOutOfRange": 0,
+      "diffGt025pp": 1,
+      "diffGt100pp": 2,
+      "corruptInSource": 0,
+      "numeratorNotPrinted": 0,
+      "pctSuppressedInSource": 16,
+      "smallSampleLt30": 37,
+      "panelChangedFlagged": 0,
+      "sourceReportYears": {
+        "2022": 372,
+        "2023": 434,
+        "2024": 480
+      },
+      "uniqueNaturalKeysWithoutReportYear": 494,
+      "duplicateGroupsWithoutReportYear": 432,
+      "duplicateRowsWithoutReportYear": 1224,
+      "duplicateGroupsWithReportYear": 0,
+      "referencedPdfs": {
+        "amrsn_annual_report_2022.pdf": {
+          "rows": 372,
+          "localPresent": false
+        },
+        "1725536060_annual_report_2023.pdf": {
+          "rows": 434,
+          "localPresent": true
+        },
+        "1763981012_icmramrsnannualreport2024.pdf": {
+          "rows": 480,
+          "localPresent": false
+        }
+      },
+      "localPdfMatchedRows": 434,
+      "localPdfMissingRows": 852,
+      "classification": {
+        "ready_candidate": 14,
+        "needs_source_verification": 479,
+        "quarantined": 793
+      },
+      "reasonCounts": {
+        "superseded_by_newer_edition": 792,
+        "source_pdf_not_local": 468,
+        "pct_diff_025_to_1pp": 1,
+        "pct_suppressed_in_source": 16,
+        "zero_denominator": 3,
+        "pct_diff_gt_1pp": 2
+      },
+      "pairedJsonRows": 1286
+    },
+    "amr_rc_trends.csv": {
+      "sha256": "9ab36d94b936dcfc1701b9c1579cf53f4582d1e303479209083ea46a39d2db4b",
+      "headers": [
+        "organism",
+        "regional_centre",
+        "antibiotic",
+        "year",
+        "susceptible_n",
+        "tested_n",
+        "susceptible_pct",
+        "source_report_year",
+        "source_table",
+        "source_url",
+        "extracted_date",
+        "reported_pct",
+        "computed_pct",
+        "flags"
+      ],
+      "rows": 1365,
+      "measureType": "susceptible",
+      "hasCountsBoth": 1365,
+      "missingTested": 0,
+      "missingNumerator": 0,
+      "missingReportedPct": 160,
+      "missingSourceUrl": 0,
+      "missingSourceTable": 0,
+      "invalidNumeric": 0,
+      "negativeCount": 0,
+      "numeratorGtTested": 0,
+      "zeroDenominator": 63,
+      "pctOutOfRange": 0,
+      "diffGt025pp": 0,
+      "diffGt100pp": 3,
+      "corruptInSource": 0,
+      "numeratorNotPrinted": 0,
+      "pctSuppressedInSource": 145,
+      "smallSampleLt30": 116,
+      "panelChangedFlagged": 778,
+      "sourceReportYears": {
+        "2022": 209,
+        "2023": 598,
+        "2024": 558
+      },
+      "uniqueNaturalKeysWithoutReportYear": 1365,
+      "duplicateGroupsWithoutReportYear": 0,
+      "duplicateRowsWithoutReportYear": 0,
+      "duplicateGroupsWithReportYear": 0,
+      "referencedPdfs": {
+        "1725536060_annual_report_2023.pdf": {
+          "rows": 598,
+          "localPresent": true
+        },
+        "1763981012_icmramrsnannualreport2024.pdf": {
+          "rows": 558,
+          "localPresent": false
+        },
+        "amrsn_annual_report_2022.pdf": {
+          "rows": 209,
+          "localPresent": false
+        }
+      },
+      "localPdfMatchedRows": 598,
+      "localPdfMissingRows": 767,
+      "classification": {
+        "ready_candidate": 537,
+        "needs_source_verification": 762,
+        "quarantined": 66
+      },
+      "reasonCounts": {
+        "pct_suppressed_in_source": 145,
+        "source_pdf_not_local": 666,
+        "zero_denominator": 63,
+        "pct_diff_gt_1pp": 3
+      },
+      "pairedJsonRows": 1365
+    },
+    "narsnet_trends.csv": {
+      "sha256": "131c7cf33ee7661baf0fb3537b9732e5cdeffdea0087187297cb3343c772f4a4",
+      "headers": [
+        "network",
+        "organism",
+        "antibiotic",
+        "specimen",
+        "year",
+        "tested_n",
+        "resistant_n",
+        "resistant_pct",
+        "numerator_status",
+        "reconcilable",
+        "ci_low",
+        "ci_high",
+        "source_report_year",
+        "source_cover_year",
+        "source_table",
+        "source_url",
+        "extracted_date",
+        "reported_pct",
+        "computed_pct",
+        "flags"
+      ],
+      "rows": 649,
+      "measureType": "resistant",
+      "hasCountsBoth": 191,
+      "missingTested": 0,
+      "missingNumerator": 458,
+      "missingReportedPct": 2,
+      "missingSourceUrl": 0,
+      "missingSourceTable": 0,
+      "invalidNumeric": 0,
+      "negativeCount": 0,
+      "numeratorGtTested": 1,
+      "zeroDenominator": 0,
+      "pctOutOfRange": 0,
+      "diffGt025pp": 83,
+      "diffGt100pp": 13,
+      "corruptInSource": 15,
+      "numeratorNotPrinted": 458,
+      "pctSuppressedInSource": 2,
+      "smallSampleLt30": 3,
+      "panelChangedFlagged": 326,
+      "sourceReportYears": {
+        "2017": 48,
+        "2018": 60,
+        "2019": 58,
+        "2020": 50,
+        "2021": 84,
+        "2022": 84,
+        "2023": 87,
+        "2024": 87,
+        "2025": 91
+      },
+      "uniqueNaturalKeysWithoutReportYear": 649,
+      "duplicateGroupsWithoutReportYear": 0,
+      "duplicateRowsWithoutReportYear": 0,
+      "duplicateGroupsWithReportYear": 0,
+      "referencedPdfs": {
+        "amr35.pdf": {
+          "rows": 84,
+          "localPresent": true
+        },
+        "amr34.pdf": {
+          "rows": 84,
+          "localPresent": true
+        },
+        "amr32.pdf": {
+          "rows": 87,
+          "localPresent": true
+        },
+        "amr30.pdf": {
+          "rows": 87,
+          "localPresent": true
+        },
+        "amr301.pdf": {
+          "rows": 91,
+          "localPresent": true
+        },
+        "amr39.pdf": {
+          "rows": 48,
+          "localPresent": true
+        },
+        "amr38.pdf": {
+          "rows": 60,
+          "localPresent": true
+        },
+        "amr37.pdf": {
+          "rows": 58,
+          "localPresent": true
+        },
+        "amr36.pdf": {
+          "rows": 50,
+          "localPresent": true
+        }
+      },
+      "localPdfMatchedRows": 649,
+      "localPdfMissingRows": 0,
+      "classification": {
+        "ready_candidate": 92,
+        "needs_source_verification": 541,
+        "quarantined": 16
+      },
+      "reasonCounts": {
+        "pct_diff_gt_1pp": 13,
+        "corrupt_in_source": 15,
+        "numerator_not_printed_in_source": 458,
+        "pct_diff_025_to_1pp": 83,
+        "pct_suppressed_in_source": 2,
+        "numerator_gt_tested": 1
+      },
+      "pairedJsonRows": 649
+    },
+    "amr_data_geocoded.csv": {
+      "sha256": "63c78feea798455f7bdc8f4884e9c36093b4cc1a75119fafb3411c8fee39e4de",
+      "headers": [
+        "Year",
+        "Center_Name",
+        "Pathogen",
+        "Antibiotic",
+        "Total_Isolates",
+        "Resistant_Isolates",
+        "Resistance_Percentage",
+        "Latitude",
+        "Longitude",
+        "resistance_prop"
+      ],
+      "rows": 840,
+      "measureType": "resistant (claimed — NO source citation)",
+      "uniqueKeys": 840,
+      "duplicateGroups": 0,
+      "invalidCoords": 0,
+      "missingCounts": 0,
+      "numeratorGtTested": 0,
+      "pctOutOfRange": 0,
+      "diffGt025to1pp": 153,
+      "diffGt100pp": 7,
+      "hasSourceUrl": false,
+      "hasSourceTable": false,
+      "classification": {
+        "ready_candidate": 0,
+        "needs_source_verification": 833,
+        "quarantined": 7
+      },
+      "reasonCounts": {
+        "missing_source_provenance": 840,
+        "pct_diff_gt_1pp": 7,
+        "pct_diff_025_to_1pp": 153
+      }
+    },
+    "amr_data_real.csv": {
+      "sha256": "d67739b9a0fbe6aa95ba86186f6d75fad56aaa070b7edef27192e5932f6ffa64",
+      "headers": [
+        "RC_Code",
+        "Center_Name",
+        "Pathogen",
+        "Antibiotic_Gene",
+        "Resistance_Percentage",
+        "Latitude",
+        "Longitude"
+      ],
+      "rows": 157,
+      "measureType": "resistant (claimed — NO year, NO denominator, NO source citation)",
+      "uniqueKeys": 157,
+      "duplicateGroups": 0,
+      "invalidCoords": 0,
+      "pctOutOfRange": 0,
+      "hasYear": false,
+      "hasDenominator": false,
+      "hasSourceUrl": false,
+      "classification": {
+        "ready_candidate": 0,
+        "needs_source_verification": 0,
+        "quarantined": 157
+      },
+      "reasonCounts": {
+        "missing_surveillance_year": 157,
+        "missing_denominator": 157,
+        "missing_source_provenance": 157
+      }
+    },
+    "consolidated_amr_its_data.csv": {
+      "sha256": "c121dbc03e25ec803756579efe55b29c0dd2fec7e61c239002a14ea728cb32e9",
+      "headers": [
+        "Year",
+        "Pathogen",
+        "Antibiotic",
+        "Resistance_Pct",
+        "Source",
+        "Pathogen_Standard"
+      ],
+      "rows": 120,
+      "measureType": "resistant (claimed — generic Source label only, NO denominator)",
+      "uniqueKeys": 70,
+      "duplicateGroups": 31,
+      "duplicateRows": 81,
+      "pctOutOfRange": 0,
+      "hasDenominator": false,
+      "hasSourceUrl": false,
+      "classification": {
+        "ready_candidate": 0,
+        "needs_source_verification": 0,
+        "quarantined": 120
+      },
+      "reasonCounts": {
+        "missing_denominator": 120,
+        "missing_source_provenance": 120,
+        "conflicting_duplicate_keys": 81
+      }
+    },
+    "hospital_locations.csv": {
+      "sha256": "18a65fd0603bfe4ab9e5271f2b8b70364b2aae40d63c6a32033c5f2e4999fbd8",
+      "headers": [
+        "Center_Name",
+        "Latitude",
+        "Longitude"
+      ],
+      "rows": 14,
+      "measureType": "reference_geocoding_only (NOT surveillance observations)",
+      "uniqueCenters": 14,
+      "duplicateCenters": 0,
+      "invalidCoords": 0,
+      "hasSourceUrl": false,
+      "classification": {
+        "ready_candidate": 0,
+        "needs_source_verification": 14,
+        "quarantined": 0
+      },
+      "reasonCounts": {
+        "non_observation_reference_table": 14,
+        "missing_source_provenance": 14
+      }
+    }
+  }
+}
