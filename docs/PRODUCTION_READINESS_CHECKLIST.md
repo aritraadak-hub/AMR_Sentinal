@@ -1,7 +1,7 @@
 # AMR Sentinel — Production Readiness, Backup & Gate G2–G4 Checklist
 
 **Last updated:** 2026-12-31  
-**Current state:** **Step 2F & Gate G2 CLOSED (`2026-12-31`) — Migrations `0001`–`0007` live & verified (`V1`–`V13` & `R1`–`R5` PASS); all `805` observations live & unpublished (`90` R + `711` S + `4` I, `0` published, `0` visible in public views).** Offline software (`14` routes), `18` automated test suites (`110/110`), and Playwright QA (`65/65`) are complete. **Gates `G3`–`G4` and public deployment remain PENDING MANUAL APPROVAL.**
+**Current state:** **Step 2F & Gates G2–G4 CLOSED (`2026-12-31`) — Migrations `0001`–`0008` live & verified; ALL `805` observations published live (`90` R + `711` S + `4` I, `4` datasets, `7` organisms, `35` antibiotics, `2` sources, India; `41/41` live real-data Playwright QA PASS).** Only **Vercel deployment** and **manual NVDA/VoiceOver QA** remain.
 
 > No credentials, private emails, tokens, or live database passwords appear in this document.
 
@@ -20,15 +20,19 @@ Configure these in **Vercel Project Settings → Environment Variables** (never 
 
 ---
 
-## 2. Vercel Deployment Checklist
+## 2. Vercel Deployment Checklist (Beginner-Friendly Web Dashboard Path)
 
 - [x] `next.config.ts` sets `poweredByHeader: false` and baseline security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`).
 - [x] `npm run lint`, `npm run typecheck`, `npm run build` pass cleanly on `Next.js 16.5.3` / `React 19.3.1` / TypeScript strict.
-- [x] All `14` routes render HTTP `200` with honest empty states when `0` rows are published.
-- [ ] Configure the 3 required `NEXT_PUBLIC_*` env vars in Vercel (Production + Preview).
-- [ ] Confirm public self-signup is disabled in Supabase Auth (`HD-3`) before enabling live auth UI.
-- [ ] Deploy preview build first and smoke-test `/`, `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets`, `/organisms`, `/antibiotics`, `/methodology`.
-- [ ] Confirm zero console errors, zero `404`s, and zero unpublished rows leaked before attaching a production domain.
+- [x] All `14` routes + `/api/health/database` + `/robots.txt` + `/sitemap.xml` render HTTP `200` with **`805` live published rows** (`41/41` live Playwright QA PASS, `0` hydration errors).
+- [x] Public self-signup disabled in Supabase Auth (`HD-3`).
+- [ ] In **Vercel → Add New → Project**, import `aritraadak-hub/AMR_Sentinal`, branch `main` (auto-detected Next.js, build command `npm run build`).
+- [ ] Add **only these 3 Environment Variables** (leave `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` out of Vercel for now since the public site is strictly read-only RLS):
+  1. `NEXT_PUBLIC_SITE_URL` *(e.g. `https://<your-project>.vercel.app`)*
+  2. `NEXT_PUBLIC_SUPABASE_URL` *(from Supabase Dashboard → Project Settings → API)*
+  3. `NEXT_PUBLIC_SUPABASE_ANON_KEY` *(from Supabase Dashboard → Project Settings → API)*
+- [ ] Click **Deploy**, wait for green build, then smoke-test: `/`, `/dashboard` (`805` rows, `R=90`, `S=711`, `I=4`), `/explorer`, `/trends`, `/map`, `/datasets` (`4`), `/organisms` (`7`), `/antibiotics` (`35`), `/api/health/database` (`"status":"connected"`), `/robots.txt`, `/sitemap.xml`.
+- [ ] Complete manual **NVDA / VoiceOver** checks per [MANUAL_SCREEN_READER_CHECKLIST.md](MANUAL_SCREEN_READER_CHECKLIST.md) and enable TOTP MFA (`D7`) on your Supabase admin account.
 
 ---
 
