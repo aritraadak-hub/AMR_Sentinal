@@ -1,7 +1,7 @@
 # AMR Sentinel — Build Status
 
 Last updated: 2026-12-31  
-Current Phase: **Phase 04 — All Authorized Offline Work & UI QA Complete (45/45 Unit/Data Tests, 26/26 Prod Browser QA, Lint/Typecheck/Build Green; Stopped at Human Gates `G2`–`G4`; Phase 05 NOT Started)**
+Current Phase: **Offline Development Phase Complete — All 12 Routes, Exports & Tests Green (Stopped at Human Gates `G2`–`G4`; `164` Pilot Rows Unpublished)**
 
 ## Phase Overview
 
@@ -42,6 +42,7 @@ Current Phase: **Phase 04 — All Authorized Offline Work & UI QA Complete (45/4
 | Phase 4 M1 (Gate G2) | Gate G2 Checklist, SQL Drafts (`2e8fca6`) & Reviewer Handoff | Static checks passed — stopped at Gate G2 for qualified human review; **NOT executed live** ([checklist](PHASE_04_M1_GATE_G2_CHECKLIST.md), [handoff](PHASE_04_M1_GATE_G2_HANDOFF.md)) |
 | Phase 4 M1 (Gate G3) | Gate G3 Readiness Package (Private Admin Bootstrap & M3–M5 Entry) | Ready — blocked on Gate G2 human approval, execution & `V1`–`V13` closure ([readiness](PHASE_04_M1_GATE_G3_READINESS.md)) |
 | Phase 4 (Live Auth) | Migration `0006` Draft, `D8`/`HD-3` UI Fixes, RBAC Lib & Prod QA | **Offline work complete** (`45/45` unit/data tests, `26/26` prod browser QA, lint/typecheck/build green); **live SQL/auth blocked on Gates `G2`–`G4`** ([status](PHASE_04_STATUS_REPORT.md)) |
+| Offline UI Phase | Explorer & Trends (`b696a08`), Exports (`991164a`), Datasets & Research (`defbe2a`), Map & Methodology (`9cef694`), Overview/About Polish & User Guide | **COMPLETE** — all 12 routes + offline user guide ([guide](OFFLINE_USER_GUIDE.md)); synthetic demo data only |
 | Phase 5 | Data Ingestion & Supabase Cron | Not started |
 | Phase 6 | Scientific Visualization & Dashboards | Not started |
 | Phase 7 | Research Paper Preparation & Exports | Not started |

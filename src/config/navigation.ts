@@ -54,7 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/dashboard",
         icon: "layout-dashboard",
         shortDescription:
-          "Summary surveillance indicators, trends, and geographic coverage.",
+          "Summary surveillance indicators, isolated R/S/I/NS modes, and demo distributions.",
         group: "Surveillance",
       },
       {
@@ -62,7 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/map",
         icon: "globe",
         shortDescription:
-          "Spatial distribution of verified antimicrobial resistance observations.",
+          "Geographic filters, colour legend, and empty-state map preview.",
         group: "Surveillance",
       },
       {
@@ -70,7 +70,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/explorer",
         icon: "table",
         shortDescription:
-          "Structured filtering and inspection of resistance surveillance records.",
+          "Searchable, sortable, and filterable offline observation table.",
         group: "Surveillance",
       },
       {
@@ -78,7 +78,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/trends",
         icon: "trending-up",
         shortDescription:
-          "Longitudinal resistance patterns and comparative time-series views.",
+          "Compare organism and antibiotic trajectories with missing-year gaps.",
         group: "Surveillance",
       },
     ],
@@ -92,7 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/datasets",
         icon: "database",
         shortDescription:
-          "Catalog of ingested datasets with provenance and version metadata.",
+          "Searchable catalog of dataset metadata, status, and provenance cards.",
         group: "Research",
       },
       {
@@ -100,7 +100,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/research",
         icon: "book-open",
         shortDescription:
-          "Curated academic references, guidelines, and surveillance literature.",
+          "Reference template slots and copyable APA/BibTeX/plain-text citations.",
         group: "Research",
       },
     ],
@@ -114,7 +114,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/methodology",
         icon: "file-check",
         shortDescription:
-          "Planned data provenance, harmonization, and reproducibility standards.",
+          "Implemented weighted math, R/S/I/NS isolation, quality gates, and provenance rules.",
         group: "Information",
       },
       {

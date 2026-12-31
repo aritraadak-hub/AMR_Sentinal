@@ -19,42 +19,42 @@ const CAPABILITIES = [
   {
     title: "Global Dashboard",
     description:
-      "Structured summary workspace for key surveillance indicators, coverage metrics, and high-level distributions once verified datasets are connected.",
+      "Multi-mode summary workspace for R, S, I, and NS indicators, weighted calculations, charts, and CSV/JSON exports using synthetic demo data.",
     href: "/dashboard",
     icon: LayoutDashboard,
   },
   {
     title: "Resistance Map",
     description:
-      "Spatial surveillance framework designed for geographic inspection of resistance observations with regional and taxonomic filtering.",
+      "Geographic filter workspace with R/S/I/NS colour legend, schematic regional preview, and honest empty state when verified data is unavailable.",
     href: "/map",
     icon: Globe,
   },
   {
     title: "Resistance Explorer",
     description:
-      "Tabular query environment for filtering, reviewing, and cross-checking structured organism–antibiotic observation records.",
+      "Searchable, sortable, filterable, and paginated table with null-safe sorting, small-sample tags, and CSV/JSON research export.",
     href: "/explorer",
     icon: Table2,
   },
   {
     title: "Trend Analysis",
     description:
-      "Comparative time-series workspace prepared for examining longitudinal resistance shifts across pathogens, drugs, and settings.",
+      "Compare organism and antibiotic trajectories over time with explicit missing-year gaps, year-by-year table, and CSV/JSON export.",
     href: "/trends",
     icon: TrendingUp,
   },
   {
     title: "Dataset Library",
     description:
-      "Central catalog structure for documenting source datasets, license terms, ingestion timestamps, and version history.",
+      "Searchable catalog of clearly labelled synthetic dataset fixtures demonstrating metadata, measure tags, validation state, and provenance cards.",
     href: "/datasets",
     icon: Database,
   },
   {
     title: "Research Library",
     description:
-      "Reference workspace intended for organizing peer-reviewed literature, surveillance standards, and supporting documentation.",
+      "Searchable reference template slots with copyable APA, BibTeX, and plain-text citations built strictly from available fields.",
     href: "/research",
     icon: BookOpen,
   },
@@ -125,22 +125,23 @@ export default function HomePage() {
               <span>Development Status</span>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-foreground/75">
-              This instance currently presents the Phase 2 user interface and
-              application shell. No external datasets, databases, or live
-              surveillance feeds are connected yet.
+              All interactive surveillance views run offline using clearly
+              labelled synthetic demonstration data. Staged database migrations
+              (0001–0005) hold 164 unpublished 2023 pilot observations; Migration
+              0006 remains pending at Gate G2.
             </p>
             <dl className="mt-4 space-y-2 border-t border-border pt-3 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-foreground/65">Datasets Integrated</dt>
-                <dd className="font-medium text-forest">None yet</dd>
+                <dt className="text-foreground/65">Published Datasets</dt>
+                <dd className="font-medium text-forest">0 (164 staged)</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-foreground/65">Current Milestone</dt>
-                <dd className="font-medium text-forest">Phase 2 Shell</dd>
+                <dt className="text-foreground/65">Current Status</dt>
+                <dd className="font-medium text-forest">Offline Complete</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-foreground/65">Data Policy</dt>
-                <dd className="font-medium text-forest">No fabricated data</dd>
+                <dt className="text-foreground/65">Live Auth Gate</dt>
+                <dd className="font-medium text-forest">Gate G2 Pending</dd>
               </div>
             </dl>
           </aside>
@@ -157,9 +158,9 @@ export default function HomePage() {
             Platform Capabilities
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-foreground/75">
-            Core modules planned across the AMR Sentinel surveillance and
-            research workflow. Each route currently provides an accessible page
-            foundation ready for future data integration.
+            Core modules across the AMR Sentinel offline research workflow.
+            Every surveillance screen runs on clearly labelled synthetic demo
+            data pending live database approval gates.
           </p>
         </div>
 
@@ -220,14 +221,17 @@ export default function HomePage() {
             </span>
             <div className="space-y-2 text-sm leading-relaxed text-foreground/80">
               <p>
-                Future surveillance analyses are planned around explicit schema
-                validation, standardized organism and antimicrobial naming, and
-                reproducible aggregation rules documented alongside every view.
+                Surveillance views enforce weighted percentages{" "}
+                <code className="font-mono text-xs text-forest">
+                  (Σ n / Σ N × 100)
+                </code>
+                , strict <code className="font-mono text-xs">R/S/I/NS</code>{" "}
+                isolation, small-sample warnings (<code className="font-mono text-xs">n &lt; 30</code>),
+                and explicit gaps for missing or zero denominators.
               </p>
               <p>
-                Analytical pipelines and automated ingestion services have not
-                yet been implemented and will be introduced in later approved
-                phases.
+                No resistance values are ever derived as{" "}
+                <code className="font-mono text-xs">100 − % S</code>.
               </p>
             </div>
           </div>
@@ -255,14 +259,15 @@ export default function HomePage() {
             </span>
             <div className="space-y-2 text-sm leading-relaxed text-foreground/80">
               <p>
-                AMR Sentinel does not display fabricated resistance rates,
-                synthetic counts, or placeholder citations. Unavailable metrics
-                are rendered as an em dash (—) rather than zero.
+                Interactive screens display clearly labelled{" "}
+                <strong>synthetic demonstration fixtures</strong> only — never
+                fabricated real-world findings, authors, journals, or DOIs.
+                Unavailable metrics display as an em dash (—), never zero.
               </p>
               <p>
-                Once datasets are integrated, each record will retain source
-                attribution, license details, ingestion timestamps, and version
-                metadata for academic verification.
+                All 164 staged 2023 pilot observations remain pending,
+                ineligible, and unpublished in Supabase until human approval
+                gates close.
               </p>
             </div>
           </div>

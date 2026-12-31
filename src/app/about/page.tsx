@@ -9,32 +9,46 @@ import { SITE_CONFIG } from "@/config/site";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Purpose, intended academic research use, technology foundation, and development roadmap for AMR Sentinel.",
+    "Purpose, intended academic research use, technology foundation, and accurate development roadmap for AMR Sentinel.",
 };
 
 const INTENDED_USES = [
   "Academic research exploring antimicrobial resistance patterns across organisms, drugs, and settings.",
-  "Transparent scientific visualization backed exclusively by traceable, validated datasets.",
-  "Preparation of reproducible summary tables, figures, and methodology notes for research manuscripts.",
-  "Educational demonstration of structured AMR surveillance data architecture.",
+  "Transparent scientific visualization backed by traceable, validated aggregate datasets (synthetic demo data only during offline preview).",
+  "Preparation of reproducible summary tables, exports, and honest citation snippets for research manuscripts.",
+  "Educational demonstration of structured AMR surveillance architecture with strict R/S/I/NS polarity isolation.",
 ] as const;
 
 const PHASE_ROADMAP = [
-  { phase: "Phase 1", title: "Project Foundation", status: "Complete" },
   {
-    phase: "Phase 2",
-    title: "UI/UX Design System & Application Shell",
-    status: "In Progress",
+    phase: "Phases 1–2",
+    title: "Project Foundation, Design System & Application Shell",
+    status: "Complete",
+    classes: "border-primary/30 bg-light-green text-forest",
   },
   {
-    phase: "Phase 3+",
-    title: "Database Schema, Auth, Storage & Scheduled Jobs",
-    status: "Planned",
+    phase: "Phase 3 & 04.2–04.10",
+    title: "Supabase Schema (0001–0005) & Staged 2023 Pilot Import (164 Rows Unpublished)",
+    status: "Complete (Unpublished)",
+    classes: "border-primary/30 bg-light-green text-forest",
   },
   {
-    phase: "Future",
-    title: "Verified Dataset Ingestion, Visualizations & Exports",
+    phase: "Offline UI & Exports",
+    title: "Dashboard, Explorer, Trends, Map, Datasets, Research, Methodology & CSV/JSON Exports",
+    status: "Complete (Synthetic Demo)",
+    classes: "border-primary/30 bg-light-green text-forest",
+  },
+  {
+    phase: "Phase 4 Gates G2–G4",
+    title: "Migration 0006 Execution, Live Auth/RBAC & Scientific Publication Sign-Off",
+    status: "Pending Gate G2",
+    classes: "border-amber-300 bg-amber-50 text-amber-900",
+  },
+  {
+    phase: "Phase 8",
+    title: "Mandatory Admin MFA, Manual Screen-Reader Pass & Vercel Production Hardening",
     status: "Planned",
+    classes: "border-border bg-background text-foreground/75",
   },
 ] as const;
 
@@ -45,7 +59,7 @@ export default function AboutPage() {
         eyebrow="Information"
         badge={SITE_CONFIG.phase.statusBadge}
         title="About AMR Sentinel"
-        description="Background, research purpose, and architectural roadmap for the Antimicrobial Resistance Surveillance and Intelligence Platform."
+        description="Background, research purpose, current offline preview status, and delivery roadmap for the Antimicrobial Resistance Surveillance and Intelligence Platform."
       />
 
       <SectionCard>
@@ -58,12 +72,12 @@ export default function AboutPage() {
               {SITE_CONFIG.fullName}
             </h2>
             <p className="max-w-3xl text-sm leading-relaxed text-foreground/80">
-              AMR Sentinel is a fresh, research-grade web platform built for
-              academic antimicrobial resistance (AMR) surveillance, scientific
-              visualization, and research paper preparation. The platform is
-              engineered incrementally in approved phases so that every interface
-              module, schema decision, and future analytical view maintains high
-              scientific and software-engineering rigor.
+              AMR Sentinel is a research-grade web platform built for academic
+              antimicrobial resistance (AMR) surveillance, scientific
+              visualization, and research paper preparation. Every interactive
+              surveillance view currently runs offline on clearly labelled{" "}
+              <strong>synthetic demonstration data</strong> while live
+              authentication and publishing gates remain pending.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
@@ -77,7 +91,7 @@ export default function AboutPage() {
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:text-primary"
               >
-                View Dashboard Shell
+                Open Dashboard (Demo)
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -105,13 +119,13 @@ export default function AboutPage() {
 
         <SectionCard
           title="Development Roadmap"
-          description="Incremental delivery plan for verified platform capabilities."
+          description="Current status separating completed offline work from pending human-gated database milestones."
         >
           <ol className="space-y-3">
             {PHASE_ROADMAP.map((item) => (
               <li
                 key={item.phase}
-                className="flex flex-col gap-1 rounded-lg border border-border bg-background/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-1.5 rounded-lg border border-border bg-background/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <span className="text-xs font-semibold uppercase tracking-[0.06em] text-primary">
@@ -119,7 +133,9 @@ export default function AboutPage() {
                   </span>
                   <p className="text-sm font-medium text-forest">{item.title}</p>
                 </div>
-                <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-border bg-light-green px-2.5 py-0.5 text-xs font-medium text-forest">
+                <span
+                  className={`inline-flex w-fit shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${item.classes}`}
+                >
                   {item.status}
                 </span>
               </li>
@@ -130,7 +146,7 @@ export default function AboutPage() {
 
       <SectionCard
         title="Current Technology Foundation"
-        description="Core stack established in Phase 1 and extended in Phase 2."
+        description="Core stack powering the offline application, validation suites, and staged PostgreSQL schema."
       >
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-lg border border-border bg-background/60 p-4">
@@ -138,7 +154,7 @@ export default function AboutPage() {
               Framework
             </dt>
             <dd className="mt-1 font-medium text-forest">
-              Next.js App Router
+              Next.js 16 (App Router)
             </dd>
           </div>
           <div className="rounded-lg border border-border bg-background/60 p-4">
@@ -151,18 +167,18 @@ export default function AboutPage() {
           </div>
           <div className="rounded-lg border border-border bg-background/60 p-4">
             <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-foreground/60">
-              Styling & Icons
+              UI & Visualization
             </dt>
             <dd className="mt-1 font-medium text-forest">
-              Tailwind CSS v4 & Lucide
+              Tailwind CSS v4, Lucide & SVG
             </dd>
           </div>
           <div className="rounded-lg border border-border bg-background/60 p-4">
             <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-foreground/60">
-              Planned Backend
+              Database (Staged)
             </dt>
             <dd className="mt-1 font-medium text-forest">
-              Supabase (future phase)
+              Supabase PostgreSQL (0001–0005)
             </dd>
           </div>
         </dl>

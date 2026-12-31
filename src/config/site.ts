@@ -6,9 +6,9 @@ export const SITE_CONFIG = {
   description:
     "A research-grade platform for antimicrobial resistance surveillance, scientific visualization, and academic research preparation.",
   phase: {
-    number: 2,
-    label: "Phase 2 — UI/UX & Application Shell",
-    statusBadge: "Under Development",
+    number: 4,
+    label: "Offline Phase Complete — Gate G2 Pending",
+    statusBadge: "Offline Preview",
   },
 } as const;
 
