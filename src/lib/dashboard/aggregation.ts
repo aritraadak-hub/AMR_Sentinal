@@ -298,9 +298,10 @@ export function aggregateByRegion(
   return aggregateByKey(rows, (row) => row.region);
 }
 
-export function aggregateTrendByOrganism(
+function aggregateTrendByKey(
   rows: SurveillanceRecord[],
-  measureType: MeasureType = "resistant"
+  measureType: MeasureType,
+  getKey: (row: SurveillanceRecord) => string
 ): TrendSeries[] {
   const scopedRows = rows.filter((r) => r.measureType === measureType);
   if (scopedRows.length === 0) return [];
@@ -316,14 +317,19 @@ export function aggregateTrendByOrganism(
   }
 
   const palette = MEASURE_MODE_META[measureType].seriesColors;
-  const organisms = Array.from(
-    new Set(scopedRows.map((r) => r.organism))
-  ).sort();
+  const fallbackColors = [
+    ...palette,
+    "#0F766E",
+    "#047857",
+    "#3F6212",
+    "#1E40AF",
+  ];
+  const keys = Array.from(new Set(scopedRows.map(getKey))).sort();
 
-  return organisms.map((org, index) => {
+  return keys.map((key, index) => {
     const points: TrendSeriesPoint[] = years.map((year) => {
       const subset = scopedRows.filter(
-        (r) => r.organism === org && r.year === year
+        (r) => getKey(r) === key && r.year === year
       );
       if (subset.length === 0) {
         return {
@@ -347,12 +353,122 @@ export function aggregateTrendByOrganism(
     });
 
     return {
-      id: org,
-      label: org,
-      color: palette[index % palette.length] ?? "#15803D",
+      id: key,
+      label: key,
+      color: fallbackColors[index % fallbackColors.length] ?? "#15803D",
       points,
     };
   });
+}
+
+export function aggregateTrendByOrganism(
+  rows: SurveillanceRecord[],
+  measureType: MeasureType = "resistant"
+): TrendSeries[] {
+  return aggregateTrendByKey(rows, measureType, (r) => r.organism);
+}
+
+export function aggregateTrendByAntibiotic(
+  rows: SurveillanceRecord[],
+  measureType: MeasureType = "resistant"
+): TrendSeries[] {
+  return aggregateTrendByKey(rows, measureType, (r) => r.antibiotic);
+}
+
+export type ObservationSortKey =
+  | "id"
+  | "year"
+  | "region"
+  | "organism"
+  | "antibiotic"
+  | "testedCount"
+  | "numeratorCount"
+  | "percentage";
+
+export type SortDirection = "asc" | "desc";
+
+/**
+ * Deterministic, non-mutating sort keeping null/non-finite numeric values last
+ * in BOTH ascending and descending orders (never coercing null to 0).
+ */
+export function sortObservations(
+  rows: SurveillanceRecord[],
+  sortKey: ObservationSortKey,
+  direction: SortDirection
+): SurveillanceRecord[] {
+  const dir = direction === "asc" ? 1 : -1;
+
+  return [...rows].sort((a, b) => {
+    const valA = a[sortKey];
+    const valB = b[sortKey];
+
+    const aMissing =
+      valA === null ||
+      valA === undefined ||
+      (typeof valA === "number" && !Number.isFinite(valA));
+    const bMissing =
+      valB === null ||
+      valB === undefined ||
+      (typeof valB === "number" && !Number.isFinite(valB));
+
+    if (aMissing && bMissing) return a.id.localeCompare(b.id);
+    if (aMissing) return 1;
+    if (bMissing) return -1;
+
+    if (typeof valA === "number" && typeof valB === "number") {
+      if (valA !== valB) return (valA - valB) * dir;
+      return a.id.localeCompare(b.id);
+    }
+
+    const cmp = String(valA).localeCompare(String(valB));
+    if (cmp !== 0) return cmp * dir;
+    return a.id.localeCompare(b.id);
+  });
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  startIndex: number;
+  endIndex: number;
+}
+
+export function paginateItems<T>(
+  rows: T[],
+  requestedPage: number,
+  pageSize: number
+): PaginatedResult<T> {
+  const safePageSize = Math.max(1, Math.floor(pageSize));
+  const totalItems = rows.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));
+  const page = Math.min(Math.max(1, Math.floor(requestedPage)), totalPages);
+
+  if (totalItems === 0) {
+    return {
+      items: [],
+      page: 1,
+      pageSize: safePageSize,
+      totalItems: 0,
+      totalPages: 1,
+      startIndex: 0,
+      endIndex: 0,
+    };
+  }
+
+  const startOffset = (page - 1) * safePageSize;
+  const items = rows.slice(startOffset, startOffset + safePageSize);
+  return {
+    items,
+    page,
+    pageSize: safePageSize,
+    totalItems,
+    totalPages,
+    startIndex: startOffset + 1,
+    endIndex: startOffset + items.length,
+  };
 }
 
 /**
