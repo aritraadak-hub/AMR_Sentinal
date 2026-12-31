@@ -25,6 +25,8 @@
     "data:test-step2a-sql": "node --test scripts/data/stage_narsnet_step2a_sql.test.mjs",
     "data:verify-step2c": "node scripts/data/verify_and_stage_step2c.mjs",
     "data:test-step2c": "node --test scripts/data/verify_and_stage_step2c.test.mjs",
+    "data:reconcile-step2d": "node scripts/data/reconcile_step2d.mjs",
+    "data:test-step2d": "node --test scripts/data/reconcile_step2d.test.mjs",
     "test:dashboard": "node --test src/lib/dashboard/aggregation.test.mjs src/lib/dashboard/adapter.test.mjs src/lib/dashboard/explorer-trends.test.mjs",
     "test:auth": "node --test src/lib/auth/auth.test.mjs",
     "test:export": "node --test src/lib/export/research-export.test.mjs",
