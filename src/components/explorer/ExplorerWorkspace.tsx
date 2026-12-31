@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { MeasurementModeSelector } from "@/components/dashboard/MeasurementModeSelector";
+import { ResearchExportPanel } from "@/components/export/ResearchExportPanel";
 import { MeasurePolarityBadge } from "@/components/review/MeasurePolarityBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MetricCard } from "@/components/ui/MetricCard";
@@ -42,6 +43,11 @@ import {
   type ObservationSortKey,
   type SortDirection,
 } from "@/lib/dashboard/aggregation";
+import {
+  formatObservationsCsv,
+  formatObservationsJson,
+  type ExportMetadata,
+} from "@/lib/export/research-export";
 import { cn } from "@/lib/cn";
 
 const MIN_YEAR = DEMO_YEARS[0];
@@ -134,6 +140,45 @@ export function ExplorerWorkspace() {
   const summary = useMemo(
     () => computeWeightedSummary(filteredRows),
     [filteredRows]
+  );
+
+  const exportMetadata = useMemo<ExportMetadata>(
+    () => ({
+      viewName: "Resistance Explorer",
+      syntheticDemo: true,
+      measureType: filters.measureType,
+      measureCode: modeMeta.shortCode,
+      measureLabel: modeMeta.label,
+      filters: {
+        region: filters.region || undefined,
+        organism: filters.organism || undefined,
+        antibiotic: filters.antibiotic || undefined,
+        yearStart: filters.yearStart,
+        yearEnd: filters.yearEnd,
+        searchQuery: searchQuery.trim() || undefined,
+        extraFilters: [
+          ...(onlySmallN ? ["smallNOnly=true"] : []),
+          ...(onlyInvalidDenom ? ["nullOrZeroDenomOnly=true"] : []),
+        ],
+      },
+      summary: {
+        observationCount: summary.observationCount,
+        astCount: summary.astCount,
+        numeratorCount: summary.numeratorCount,
+        weightedPct: summary.weightedPct,
+        smallSampleRows: summary.smallSampleRows,
+        nullOrInvalidRows: summary.nullOrInvalidRows,
+      },
+    }),
+    [
+      filters,
+      modeMeta.label,
+      modeMeta.shortCode,
+      onlyInvalidDenom,
+      onlySmallN,
+      searchQuery,
+      summary,
+    ]
   );
 
   function updateFilters(patch: Partial<DashboardFilters>) {
@@ -520,6 +565,15 @@ export function ExplorerWorkspace() {
           />
         </div>
       </section>
+
+      {/* Export & Citation Tools */}
+      <ResearchExportPanel
+        viewSlug="explorer"
+        metadata={exportMetadata}
+        disabled={sortedRows.length === 0}
+        onBuildCsv={(meta) => formatObservationsCsv(sortedRows, meta)}
+        onBuildJson={(meta) => formatObservationsJson(sortedRows, meta)}
+      />
 
       {/* Sortable, paginated table */}
       <section aria-labelledby="explorer-table-heading" className="space-y-3">

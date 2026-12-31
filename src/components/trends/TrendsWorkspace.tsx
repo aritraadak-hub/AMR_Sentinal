@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { MeasurementModeSelector } from "@/components/dashboard/MeasurementModeSelector";
 import { ResistanceTrendChart } from "@/components/dashboard/ResistanceTrendChart";
+import { ResearchExportPanel } from "@/components/export/ResearchExportPanel";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { SectionCard } from "@/components/ui/SectionCard";
@@ -32,6 +33,11 @@ import {
   type MeasureType,
 } from "@/lib/mock/dashboard-demo";
 import { aggregateTrendByAntibiotic } from "@/lib/dashboard/aggregation";
+import {
+  formatTrendSeriesCsv,
+  formatTrendSeriesJson,
+  type ExportMetadata,
+} from "@/lib/export/research-export";
 import { cn } from "@/lib/cn";
 
 type CompareByDimension = "organism" | "antibiotic";
@@ -96,6 +102,38 @@ export function TrendsWorkspace() {
         hiddenSeriesIds
       ),
     [hiddenSeriesIds, trendSeries]
+  );
+
+  const visibleSeries = useMemo(
+    () => trendSeries.filter((s) => !resolvedHiddenIds.includes(s.id)),
+    [resolvedHiddenIds, trendSeries]
+  );
+
+  const exportMetadata = useMemo<ExportMetadata>(
+    () => ({
+      viewName: "Trend Analysis",
+      syntheticDemo: true,
+      measureType: filters.measureType,
+      measureCode: modeMeta.shortCode,
+      measureLabel: modeMeta.label,
+      filters: {
+        compareBy,
+        region: filters.region || undefined,
+        organism: compareBy === "antibiotic" ? filters.organism || undefined : undefined,
+        antibiotic: compareBy === "organism" ? filters.antibiotic || undefined : undefined,
+        yearStart: filters.yearStart,
+        yearEnd: filters.yearEnd,
+      },
+      summary: {
+        observationCount: summary.observationCount,
+        astCount: summary.astCount,
+        numeratorCount: summary.numeratorCount,
+        weightedPct: summary.weightedPct,
+        smallSampleRows: summary.smallSampleRows,
+        nullOrInvalidRows: summary.nullOrInvalidRows,
+      },
+    }),
+    [compareBy, filters, modeMeta.label, modeMeta.shortCode, summary]
   );
 
   function handleToggleSeries(id: string) {
@@ -390,6 +428,15 @@ export function TrendsWorkspace() {
           />
         </div>
       </section>
+
+      {/* Export & Citation Tools */}
+      <ResearchExportPanel
+        viewSlug="trends"
+        metadata={exportMetadata}
+        disabled={visibleSeries.length === 0}
+        onBuildCsv={(meta) => formatTrendSeriesCsv(visibleSeries, meta)}
+        onBuildJson={(meta) => formatTrendSeriesJson(visibleSeries, meta)}
+      />
 
       {/* Main comparison chart */}
       <SectionCard

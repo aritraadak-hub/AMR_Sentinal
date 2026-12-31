@@ -16,6 +16,7 @@ import {
 } from "@/components/dashboard/DashboardFilterBar";
 import { HorizontalBarChart } from "@/components/dashboard/HorizontalBarChart";
 import { ResistanceTrendChart } from "@/components/dashboard/ResistanceTrendChart";
+import { ResearchExportPanel } from "@/components/export/ResearchExportPanel";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -39,6 +40,11 @@ import {
   type DashboardFilters,
   type MeasureType,
 } from "@/lib/mock/dashboard-demo";
+import {
+  formatObservationsCsv,
+  formatObservationsJson,
+  type ExportMetadata,
+} from "@/lib/export/research-export";
 
 const DEFAULT_FILTERS: DashboardFilters = resetDashboardFilters(
   DEMO_YEARS[0],
@@ -105,6 +111,32 @@ export function DashboardWorkspace() {
   );
 
   const showUnavailableMetrics = previewMode !== "demo" || filtered.length === 0;
+
+  const exportMetadata = useMemo<ExportMetadata>(
+    () => ({
+      viewName: "Global Dashboard",
+      syntheticDemo: true,
+      measureType: filters.measureType,
+      measureCode: modeMeta.shortCode,
+      measureLabel: modeMeta.label,
+      filters: {
+        region: filters.region || undefined,
+        organism: filters.organism || undefined,
+        antibiotic: filters.antibiotic || undefined,
+        yearStart: filters.yearStart,
+        yearEnd: filters.yearEnd,
+      },
+      summary: {
+        observationCount: summary.observationCount,
+        astCount: summary.astCount,
+        numeratorCount: summary.numeratorCount,
+        weightedPct: summary.weightedPct,
+        smallSampleRows: summary.smallSampleRows,
+        nullOrInvalidRows: summary.nullOrInvalidRows,
+      },
+    }),
+    [filters, modeMeta.label, modeMeta.shortCode, summary]
+  );
 
   function handleMeasureTypeChange(nextMode: MeasureType) {
     setFilters((prev) => ({ ...prev, measureType: nextMode }));
@@ -250,6 +282,15 @@ export function DashboardWorkspace() {
           />
         </div>
       </section>
+
+      {/* Export & Citation Tools */}
+      <ResearchExportPanel
+        viewSlug="dashboard"
+        metadata={exportMetadata}
+        disabled={showUnavailableMetrics}
+        onBuildCsv={(meta) => formatObservationsCsv(filtered, meta)}
+        onBuildJson={(meta) => formatObservationsJson(filtered, meta)}
+      />
 
       {/* Main state-driven visualization area */}
       {previewMode === "loading" ? (
