@@ -20,7 +20,8 @@
     "test:dashboard": "node --test src/lib/dashboard/aggregation.test.mjs src/lib/dashboard/adapter.test.mjs src/lib/dashboard/explorer-trends.test.mjs",
     "test:auth": "node --test src/lib/auth/auth.test.mjs",
     "test:export": "node --test src/lib/export/research-export.test.mjs",
-    "test:library": "node --test src/lib/mock/library-demo.test.mjs"
+    "test:library": "node --test src/lib/mock/library-demo.test.mjs",
+    "test:map": "node --test src/lib/map/map-scale.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
