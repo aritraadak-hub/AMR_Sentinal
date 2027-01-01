@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const INTENDED_USES = [
   "Academic research exploring antimicrobial resistance patterns across organisms, drugs, and settings.",
-  "Transparent scientific visualization backed by traceable, validated aggregate datasets (synthetic demo data only during offline preview).",
+  "Transparent scientific visualization backed exclusively by traceable, validated aggregate surveillance datasets.",
   "Preparation of reproducible summary tables, exports, and honest citation snippets for research manuscripts.",
   "Educational demonstration of structured AMR surveillance architecture with strict R/S/I/NS polarity isolation.",
 ] as const;
@@ -40,13 +40,19 @@ const PHASE_ROADMAP = [
   },
   {
     phase: "Gates G2–G4",
-    title: "Scientific Sign-Off, Migrations 0006–0007, Private Admin Setup & Publication",
-    status: "Pending Gate G2",
-    classes: "border-amber-300 bg-amber-50 text-amber-900",
+    title: "Migrations 0006–0008, Private Admin Bootstrap & Controlled Publication (805 Live Rows)",
+    status: "Complete",
+    classes: "border-primary/30 bg-light-green text-forest",
+  },
+  {
+    phase: "Portal & Auth Upgrade",
+    title: "Real-Data-Only UI, Supabase SSR Auth, Sign In / Sign Up & Staff Gate",
+    status: "Complete",
+    classes: "border-primary/30 bg-light-green text-forest",
   },
   {
     phase: "Deployment & Final QA",
-    title: "Vercel Preview/Production Hardening, Admin MFA & Manual Screen-Reader Pass",
+    title: "Vercel Deployment, Admin MFA & Manual Screen-Reader Verification",
     status: "Planned",
     classes: "border-border bg-background text-foreground/75",
   },
@@ -59,7 +65,7 @@ export default function AboutPage() {
         eyebrow="Information"
         badge={SITE_CONFIG.phase.statusBadge}
         title="About AMR Sentinel"
-        description="Background, research purpose, current offline preview status, and delivery roadmap for the Antimicrobial Resistance Surveillance and Intelligence Platform."
+        description="Background, research purpose, verified real-data status, and delivery roadmap for the Antimicrobial Resistance Surveillance and Intelligence Platform."
       />
 
       <SectionCard>
@@ -74,12 +80,12 @@ export default function AboutPage() {
             <p className="max-w-3xl text-sm leading-relaxed text-foreground/80">
               AMR Sentinel is a research-grade web platform built for academic
               antimicrobial resistance (AMR) surveillance, scientific
-              visualization, and research paper preparation. Data-backed routes
-              query Supabase read-only via RLS by default, showing honest empty
-              states while all <strong>805 staged observations</strong> remain
-              unpublished pending Gates G2–G4, with clearly labelled{" "}
-              <strong>synthetic demo mode</strong> kept separate behind a manual
-              toggle.
+              visualization, and research paper preparation. All user-facing
+              pages display <strong>verified real published data only</strong>{" "}
+              from Supabase via Row Level Security — currently{" "}
+              <strong>805 published observations</strong> (90 R, 711 S, 4 I)
+              across 4 datasets, 7 organisms, and 35 antibiotics. No synthetic
+              demonstration datasets are displayed in the portal.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
@@ -93,7 +99,7 @@ export default function AboutPage() {
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:text-primary"
               >
-                Open Dashboard (Demo)
+                Open Surveillance Dashboard
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -180,7 +186,7 @@ export default function AboutPage() {
               Database (Staged)
             </dt>
             <dd className="mt-1 font-medium text-forest">
-              Supabase PostgreSQL (0001–0005)
+              Supabase PostgreSQL (0001–0008 + RLS)
             </dd>
           </div>
         </dl>

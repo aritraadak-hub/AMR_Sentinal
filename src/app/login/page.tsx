@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -6,16 +7,15 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Sign In (UI Preview)",
+  title: "Sign In",
   description:
-    "Presentation-only sign-in interface preview for AMR Sentinel. No live authentication is active.",
+    "Sign in to AMR Sentinel to access verified antimicrobial resistance surveillance dashboards, tables, and research citations.",
 };
 
 export default function LoginPage() {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] w-full flex-col items-center justify-center px-4 py-10 sm:px-6">
-      <div className="w-full max-w-[432px] space-y-6">
-        {/* Brand header */}
+      <div className="w-full max-w-[448px] space-y-6">
         <div className="flex flex-col items-center text-center">
           <Link
             href="/"
@@ -37,28 +37,25 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Focused sign-in card */}
         <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_1px_2px_0_rgba(20,83,45,0.04)] sm:p-8">
-          <LoginForm />
+          <Suspense
+            fallback={
+              <div className="py-8 text-center text-xs text-foreground/60">
+                Loading sign-in form...
+              </div>
+            }
+          >
+            <LoginForm />
+          </Suspense>
         </div>
 
-        {/* Return navigation */}
-        <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-foreground/70">
+        <div className="flex items-center justify-center text-xs text-foreground/70">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 font-medium text-primary hover:text-forest"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Return to platform
-          </Link>
-          <span aria-hidden="true" className="hidden text-border sm:inline">
-            |
-          </span>
-          <Link href="/account" className="hover:text-forest">
-            Account preview
-          </Link>
-          <Link href="/review" className="hover:text-forest">
-            Review preview
+            Return to surveillance overview
           </Link>
         </div>
       </div>

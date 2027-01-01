@@ -23,24 +23,17 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import {
-  DEMO_ANTIBIOTICS,
-  DEMO_OBSERVATIONS,
-  DEMO_ORGANISMS,
-  DEMO_REGIONS,
-  DEMO_YEARS,
   MEASURE_MODE_META,
   SMALL_SAMPLE_THRESHOLD,
   computeWeightedSummary,
   countByMeasureType,
-  filterDemoObservations,
+  filterObservations,
   getFilterOptionCounts,
+  paginateItems,
   resetDashboardFilters,
+  sortObservations,
   type DashboardFilters,
   type MeasureType,
-} from "@/lib/mock/dashboard-demo";
-import {
-  paginateItems,
-  sortObservations,
   type ObservationSortKey,
   type SortDirection,
 } from "@/lib/dashboard/aggregation";
@@ -52,19 +45,11 @@ import {
 import {
   deriveFilterOptions,
   formatProvenanceLabel,
-  getInitialDataSourceMode,
   toSurveillanceRecords,
-  type ActiveDataSourceMode,
   type PublishedSurveillancePayload,
 } from "@/lib/surveillance/types";
 import { cn } from "@/lib/cn";
 
-const DEMO_OPTIONS = {
-  years: [...DEMO_YEARS],
-  regions: [...DEMO_REGIONS],
-  organisms: [...DEMO_ORGANISMS],
-  antibiotics: [...DEMO_ANTIBIOTICS],
-};
 const PAGE_SIZE_OPTIONS = [15, 25, 50] as const;
 
 interface ExplorerWorkspaceProps {
@@ -82,24 +67,21 @@ function defaultExplorerFilters(
   measureType: MeasureType = "resistant"
 ): DashboardFilters {
   if (years.length === 0) {
-    return resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4], measureType);
+    return resetDashboardFilters(0, 0, measureType);
   }
   return resetDashboardFilters(
-    years[0] ?? DEMO_YEARS[0],
-    years[years.length - 1] ?? DEMO_YEARS[4],
+    years[0] ?? 0,
+    years[years.length - 1] ?? 0,
     measureType
   );
 }
 
 export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
-  const [activeSource, setActiveSource] = useState<ActiveDataSourceMode>(() =>
-    getInitialDataSourceMode()
-  );
   const verifiedRecords = useMemo(
     () => toSurveillanceRecords(liveData.observations),
     [liveData.observations]
   );
-  const verifiedOptions = useMemo(
+  const activeOptions = useMemo(
     () => deriveFilterOptions(verifiedRecords),
     [verifiedRecords]
   );
@@ -108,18 +90,17 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
     [liveData.observations]
   );
 
-  const isDemo = activeSource === "demo";
-  const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
-  const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
+  const isDemo = false;
+  const activeRecords = verifiedRecords;
   const hasYears = activeOptions.years.length > 0;
   const yearList = activeOptions.years;
-  const minYear = yearList[0] ?? DEMO_YEARS[0];
-  const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
-  const sourceNoun = isDemo ? "synthetic" : "verified";
+  const minYear = yearList[0] ?? 0;
+  const maxYear = yearList[yearList.length - 1] ?? 0;
+  const sourceNoun = "verified";
 
   const explorerColumns: SortableColumn[] = useMemo(
     () => [
-      { key: "id", label: isDemo ? "Demo ID" : "Obs. ID" },
+      { key: "id", label: "Obs. ID" },
       { key: "region", label: "Region" },
       { key: "year", label: "Year", align: "right" },
       { key: "organism", label: "Organism" },
@@ -128,16 +109,11 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
       { key: "testedCount", label: "N (Tested ASTs)", align: "right" },
       { key: "percentage", label: "% Value", align: "right" },
     ],
-    [isDemo]
+    []
   );
 
   const [filters, setFilters] = useState<DashboardFilters>(() =>
-    defaultExplorerFilters(
-      getInitialDataSourceMode() === "demo"
-        ? DEMO_OPTIONS.years
-        : verifiedOptions.years,
-      "resistant"
-    )
+    defaultExplorerFilters(activeOptions.years, "resistant")
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [onlySmallN, setOnlySmallN] = useState(false);
@@ -158,7 +134,7 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
   );
 
   const filteredRows = useMemo(() => {
-    const base = filterDemoObservations(activeRecords, filters);
+    const base = filterObservations(activeRecords, filters);
     const q = searchQuery.trim().toLowerCase();
 
     return base.filter((row) => {
@@ -252,16 +228,6 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
     ]
   );
 
-  function handleSourceChange(next: ActiveDataSourceMode) {
-    setActiveSource(next);
-    const nextYears = next === "demo" ? DEMO_OPTIONS.years : verifiedOptions.years;
-    setFilters(defaultExplorerFilters(nextYears, filters.measureType));
-    setSearchQuery("");
-    setOnlySmallN(false);
-    setOnlyInvalidDenom(false);
-    setPage(1);
-  }
-
   function updateFilters(patch: Partial<DashboardFilters>) {
     setFilters((prev) => ({ ...prev, ...patch }));
     setPage(1);
@@ -334,7 +300,7 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
       onRemove: () => updateFilters({ antibiotic: "" }),
     });
   }
-  if (filters.yearStart !== minYear || filters.yearEnd !== maxYear) {
+  if (hasYears && (filters.yearStart !== minYear || filters.yearEnd !== maxYear)) {
     activeChips.push({
       id: "years",
       label: `Years: ${filters.yearStart}–${filters.yearEnd}`,
@@ -362,13 +328,11 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
     });
   }
 
-  const verifiedNotReady = !isDemo && liveData.status !== "ready";
+  const verifiedNotReady = liveData.status !== "ready";
 
   return (
     <div className="space-y-6">
       <DataSourceBanner
-        activeSource={activeSource}
-        onSourceChange={handleSourceChange}
         liveData={liveData}
         routeLabel="Resistance Explorer"
       />
@@ -664,28 +628,17 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
       />
 
       {/* Sortable, paginated table */}
-      {!isDemo && liveData.status === "unavailable" ? (
+      {liveData.status === "unavailable" ? (
         <ErrorState
           title="Verified published observations are unavailable"
           description={liveData.message}
-          retryLabel="Switch to Synthetic Demo"
-          onRetry={() => handleSourceChange("demo")}
         />
-      ) : !isDemo && liveData.status === "empty" ? (
+      ) : liveData.status === "empty" ? (
         <EmptyState
           icon={<Database className="h-6 w-6" />}
           statusLabel="0 Published Observations"
           title="No verified published observations exist yet"
           description={liveData.message}
-          action={
-            <button
-              type="button"
-              onClick={() => handleSourceChange("demo")}
-              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-forest"
-            >
-              Switch to Synthetic Demo
-            </button>
-          }
         />
       ) : (
       <section aria-labelledby="explorer-table-heading" className="space-y-3">
@@ -694,7 +647,7 @@ export function ExplorerWorkspace({ liveData }: ExplorerWorkspaceProps) {
             id="explorer-table-heading"
             className="text-sm font-semibold uppercase tracking-[0.06em] text-foreground/65"
           >
-            {isDemo ? "Synthetic Observation Table" : "Verified Observation Table"} ({modeMeta.label})
+            Verified Observation Table ({modeMeta.label})
           </h2>
           <div className="flex items-center gap-2 text-xs text-foreground/70">
             <label htmlFor="explorer-page-size">Rows per page</label>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Database } from "lucide-react";
 import { DashboardWorkspace } from "@/components/dashboard/DashboardWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { requireSession } from "@/lib/supabase/auth-server";
 import { loadPublishedSurveillance } from "@/lib/surveillance/published-loader";
 
 export const dynamic = "force-dynamic";
@@ -10,10 +11,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Global Dashboard",
   description:
-    "Scientific AMR surveillance dashboard reading verified published observations via RLS, with an isolated synthetic demonstration preview mode.",
+    "Scientific AMR surveillance dashboard reading verified published observations from Supabase via RLS.",
 };
 
 export default async function DashboardPage() {
+  await requireSession("/dashboard");
   const liveData = await loadPublishedSurveillance();
 
   return (
@@ -23,7 +25,7 @@ export default async function DashboardPage() {
         badge={
           liveData.status === "ready"
             ? "Verified Published Data"
-            : "Verified Empty · Demo Available"
+            : "Verified Empty"
         }
         title="Global Dashboard"
         description="Interactive scientific dashboard supporting strictly isolated Resistant (R), Susceptible (S), Intermediate (I), and Non-susceptible (NS) measurement modes."

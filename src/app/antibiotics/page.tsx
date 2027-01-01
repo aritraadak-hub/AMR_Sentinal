@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink, Pill } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
+import { requireSession } from "@/lib/supabase/auth-server";
 import { loadPublishedAntibioticsStatus } from "@/lib/surveillance/published-loader";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ function formatAwareLabel(category: string | null): string {
 }
 
 export default async function AntibioticsPage() {
+  await requireSession("/antibiotics");
   const status = await loadPublishedAntibioticsStatus();
 
   return (

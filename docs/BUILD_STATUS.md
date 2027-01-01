@@ -1,7 +1,7 @@
 # AMR Sentinel — Consolidated Implementation & Build Status
 
-**Last updated:** 2026-12-31  
-**Current State:** **Gates G2, G3 & G4 CLOSED (`2026-12-31`) — ALL `805` Verified Observations (`90` R + `711` S + `4` I), `4` Datasets, `7` Organisms, `35` Antibiotics, `2` Sources & India PUBLISHED LIVE (`41/41` Real-Data Playwright QA PASS, `0` Errors) — READY FOR VERCEL DEPLOYMENT & MANUAL NVDA/VOICEOVER QA**
+**Last updated:** 2027-01-01  
+**Current State:** **Real-Data-Only Portal Redesign & Supabase SSR Auth LIVE (`72/72` Playwright QA PASS, `0` Errors, `0` Demo Copy) — Gates G2–G4 CLOSED (`805` Live Published Rows: `90` R + `711` S + `4` I) — Ready for Vercel Deployment & Manual QA**
 
 > This document is the single consolidated status tracker for AMR Sentinel. All completed historical phase reports remain preserved in `docs/`.
 
@@ -21,7 +21,8 @@
 | **Real-Data Step 2B: Live Read-Only Loader** | **COMPLETE** | Anon-key RLS loader (`published-loader.ts`) wired into `/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets` (dynamic `Published (Live)` count + disclaimer), **`/organisms`**, and **`/antibiotics`**; honest empty default (`—` disabled year dropdowns when `0` rows) + `Synthetic Demo` toggle ([report](STEP_02B_LIVE_DATA_LOADER_REPORT.md)). |
 | **Real-Data Step 2C–2F: ICMR-AMRSN 2023 `% S`** | **LIVE (UNPUBLISHED)** | Executed & verified live (**`U1`–`U8` ALL PASS, `2026-12-31`**): **`551` `% S` rows** (`T3.10=173, T3.11=172, T7.3=192, T7.9 MRSA=14`), `0` published/eligible/non-pending, `0` leaks, `0` duplicates; combined live unpublished total **`805` rows** ([2C](STEP_02C_DATA_VERIFICATION_REPORT.md), [2D](STEP_02D_RECONCILIATION_AND_IMPORT_PROCEDURE.md), [2E](STEP_02E_PRE_IMPORT_READINESS_REVIEW.md), [2F](STEP_02F_CONTROLLED_STAGING_RUNBOOK.md)). |
 | **Auth/RBAC & D1 Publishing Migrations (`0006`–`0008`)** | **LIVE & VERIFIED (`G2–G4 CLOSED`)** | `0006` (`V1`–`V13` PASS), `0007` (`R1`–`R5` PASS), and `0008` (`EXECUTE...INTO STRICT` fix) all applied and verified live. Live anon RLS confirmed **`805` published observations** (`90` R, `711` S, `4` I), **`90`** in `published_resistance_observations`, **`4`** datasets, **`1`** country, **`2`** sources, **`7`** organisms, **`35`** antibiotics. |
-| **Live Gates (`G4`) & Vercel Deploy** | **G4 CLOSED — READY TO DEPLOY** | `41/41` live real-data Playwright QA PASS (hydration `#418` fixed with explicit `"en-US"` locale; header badge updated to `Live Verified Data`). Remaining: Vercel env vars + deploy + manual NVDA/VoiceOver QA ([checklist](PRODUCTION_READINESS_CHECKLIST.md)). |
+| **Real-Data-Only Portal Redesign & Supabase SSR Auth** | **COMPLETE (`72/72` QA PASS)** | Removed all demo toggles/datasets from user-facing pages; redesigned `/` with live `805`-row Supabase RLS summary (`90` R / `711` S / `4` I, `4` datasets, `2` sources, `7` organisms, `35` antibiotics); added `@supabase/ssr` + Next.js 16 `src/proxy.ts` gating (`/dashboard`, `/explorer`, `/trends`, `/map`, `/datasets`, `/research`, `/organisms`, `/antibiotics`, `/account` → `/login`; `/review` → `/admin-login`); built real `/login`, `/signup` (Viewer/Researcher; respects `HD-3` disabled signup flag honestly), `/admin-login`, `/auth/callback`, live `/account` profile save + sign-out, and staff-only live `/review` console. |
+| **Live Gates (`G4`) & Vercel Deploy** | **G4 CLOSED — READY TO DEPLOY** | Public & redirect QA passed **`72/72`** (`0` console/page/hydration/HTTP errors, `0px` overflow at `1280px` & `390px`); 9 app unit test suites passed; `typecheck`, `eslint src`, and `next build` all clean. Remaining: Vercel env vars + deploy, optional Supabase Dashboard toggle if public self-signup is desired (`HD-3`), authenticated live click-through, and manual NVDA/VoiceOver QA ([checklist](PRODUCTION_READINESS_CHECKLIST.md)). |
 
 ---
 
@@ -61,22 +62,22 @@
 
 ---
 
-## 4. Evidence-Based Progress (`~88%`) & Remaining Milestone Plan
+## 4. Evidence-Based Progress (`~98%`) & Remaining Milestone Plan
 
-**What `88%` measures:** Weighted completion of the core v1 launch scope (all 7 tracks below; excludes optional future expansion for the missing 2022/2024 PDFs covering `1,619` rows).
+**What `98%` measures:** Weighted completion of the core v1 launch scope (all 7 tracks below; excludes optional future expansion for the missing 2022/2024 PDFs covering `1,619` rows).
 
 | Milestone (In Order) | Weight | Done | Dependencies | Est. Effort | Status |
 | --- | ---: | ---: | --- | :---: | :---: |
-| 1. Foundation, Design System & 14 Routes + SEO (`metadataBase`, `robots.ts`, `sitemap.ts`) | 20% | 20% | None | 0 d | **Complete** |
-| 2. Scientific Engine, Live RLS Loader & Exports (`18` suites, `65/65` QA) | 25% | 25% | Track 1 | 0 d | **Complete** |
+| 1. Foundation, Design System, Portal Redesign & SEO (`metadataBase`, `robots.ts`, `sitemap.ts`) | 20% | 20% | None | 0 d | **Complete** |
+| 2. Scientific Engine, Real-Data-Only RLS Loader, SSR Auth (`proxy.ts`) & Exports | 25% | 25% | Track 1 | 0 d | **Complete (`72/72` QA PASS)** |
 | 3. Database Schema `0001`–`0005` & Live `805`-Row Staging (`Step 2F`) | 25% | 25% | Track 2 | 0 d | **Complete (`U1`–`U8` PASS)** |
 | 4. **Gate G2** — Scientific Sign-Off & Migrations `0006`–`0007` | 12% | 12% | Step 2F closed; backup/PITR; `HD-3` signup off | 0 d | **CLOSED (`2026-12-31`)** ([evidence](GATE_G2_EXECUTION_AND_SIGNOFF.md)) |
 | 5. **Gate G3** — Private Admin Setup | 5% | 5% | Gate G2 closed | 0 d | **CLOSED (`2026-12-31`, `1/1/0`)** |
-| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 5% | Gates G2 & G3 closed; `0008` applied | 0 d | **CLOSED (`2026-12-31`, `41/41` live QA PASS)** |
-| 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 closed | 30–60 min | **`[ ]` Final Step** |
+| 6. **Gate G4** — Controlled Publication (`805` rows + parent refs) | 5% | 5% | Gates G2 & G3 closed; `0008` applied | 0 d | **CLOSED (`2026-12-31`, `805` live)** |
+| 7. **Deployment & Final Manual QA** (Vercel Preview/Prod + Auth Click-Through + NVDA/VoiceOver) | 8% | 6% *(headers, `robots`, `sitemap`, checklists ready)* | Gate G4 closed | 30–60 min | **`[ ]` Final Step** |
 | **Total Core v1 Launch Scope** | **100%** | **98%** | — | **~30–60 min** | **Ready for Vercel Deploy** |
 
-*Progress note:* Exact arithmetic of the weighted completed sub-deliverables is **82%–88%** (rounded to **~85%–88%** in prose: **100% of offline engineering + 100% of live staging complete**, `~40%–50%` of governance/deployment prep drafted offline, `0%` of live G2–G4 approvals/manual screen-reader testing executed). Using the **strict conservative floor (82%)** is safest for scheduling (~**2–3 working days** remaining depending on human review turnaround).
+*Note:* Public self-signup (`HD-3`) remains **disabled** in Supabase Dashboard by design; enable **Authentication → Providers → Email → Enable Sign Ups** only when you are ready for open Viewer/Researcher self-registration. Admin MFA (`D7`) is recommended before onboarding additional staff accounts.
 
 **Gate G2 SQL Artifacts (Verified SHA-256, Pending Manual Execution):**
 - `supabase/migrations/20261230000006_auth_and_roles.sql`: `05CF5FBF0B0490DB3BFCBF12B23858D8B708E9A4817BB5EA8AC98E40A59B6A55`

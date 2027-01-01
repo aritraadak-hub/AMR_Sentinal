@@ -1,42 +1,48 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Info, RotateCcw, Save } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, CheckCircle2, RotateCcw, Save } from "lucide-react";
 import {
   MAX_DISPLAY_NAME_LENGTH,
   MAX_INSTITUTION_LENGTH,
   validateDisplayName,
   validateInstitution,
 } from "@/lib/auth/review-validation";
-import type { MockUserProfile } from "@/lib/mock/auth-preview";
+import type { SessionSummary } from "@/lib/auth/session-types";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/cn";
 
 interface AccountProfileFormProps {
-  initialProfile: MockUserProfile;
+  initialSession: SessionSummary;
 }
 
 export function AccountProfileForm({
-  initialProfile,
+  initialSession,
 }: AccountProfileFormProps) {
-  const [displayName, setDisplayName] = useState(initialProfile.displayName);
-  const [institution, setInstitution] = useState(initialProfile.institution);
+  const router = useRouter();
+  const [savedName, setSavedName] = useState(initialSession.displayName);
+  const [savedInstitution, setSavedInstitution] = useState(
+    initialSession.institution
+  );
+  const [displayName, setDisplayName] = useState(initialSession.displayName);
+  const [institution, setInstitution] = useState(initialSession.institution);
+  const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [displayNameInvalid, setDisplayNameInvalid] = useState(false);
 
-  const isDirty =
-    displayName !== initialProfile.displayName ||
-    institution !== initialProfile.institution;
+  const isDirty = displayName !== savedName || institution !== savedInstitution;
 
   function handleDiscard() {
-    setDisplayName(initialProfile.displayName);
-    setInstitution(initialProfile.institution);
+    setDisplayName(savedName);
+    setInstitution(savedInstitution);
     setDisplayNameInvalid(false);
     setErrorMessage(null);
     setStatusMessage(null);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatusMessage(null);
     setErrorMessage(null);
@@ -56,9 +62,45 @@ export function AccountProfileForm({
     }
 
     setDisplayNameInvalid(false);
-    setStatusMessage(
-      "UI preview only: profile changes are validated locally and not saved to Supabase until Gates G2–G3 close."
-    );
+    const trimmedName = displayName.trim();
+    const trimmedInstitution = institution.trim();
+
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      setErrorMessage(
+        "Supabase authentication is not configured in this environment."
+      );
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from("user_profiles")
+        .update({
+          display_name: trimmedName,
+          institution: trimmedInstitution || null,
+        })
+        .eq("user_id", initialSession.userId);
+
+      if (error) {
+        setErrorMessage(
+          error.message || "Could not update your profile. Please try again."
+        );
+        return;
+      }
+
+      setSavedName(trimmedName);
+      setSavedInstitution(trimmedInstitution);
+      setDisplayName(trimmedName);
+      setInstitution(trimmedInstitution);
+      setStatusMessage("Profile changes saved to your AMR Sentinel account.");
+      router.refresh();
+    } catch {
+      setErrorMessage("Unexpected error while saving profile changes.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -68,7 +110,7 @@ export function AccountProfileForm({
           role="alert"
           className="flex items-start gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-900"
         >
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>
         </div>
       ) : null}
@@ -78,7 +120,7 @@ export function AccountProfileForm({
           role="status"
           className="flex items-start gap-2 rounded-lg border border-primary/30 bg-light-green/70 px-3 py-2.5 text-xs font-medium text-forest"
         >
-          <Info
+          <CheckCircle2
             className="mt-0.5 h-4 w-4 shrink-0 text-primary"
             aria-hidden="true"
           />
@@ -94,23 +136,27 @@ export function AccountProfileForm({
           >
             Email address (read-only)
           </label>
-          {initialProfile.emailVerified ? (
+          {initialSession.emailVerified ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-border bg-light-green px-2 py-0.5 text-[11px] font-medium text-forest">
               <CheckCircle2 className="h-3 w-3 text-primary" aria-hidden="true" />
-              Verified (mock)
+              Verified
             </span>
-          ) : null}
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-900">
+              Pending verification
+            </span>
+          )}
         </div>
         <input
           id="account-email"
           type="email"
-          value={initialProfile.email}
+          value={initialSession.email}
           readOnly
           aria-readonly="true"
           className="h-10 w-full cursor-default rounded-lg border border-border bg-background/70 px-3 text-sm text-foreground/75"
         />
         <p className="mt-1 text-xs text-foreground/60">
-          Email changes will be managed through verified administrator workflows.
+          Email changes are managed through verified administrator workflows.
         </p>
       </div>
 
@@ -178,16 +224,19 @@ export function AccountProfileForm({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <p className="text-xs text-foreground/65">
-          {isDirty
-            ? "Unsaved preview edits (no backend write)."
-            : "Showing mock profile defaults."}
+          {saving
+            ? "Saving changes…"
+            : isDirty
+              ? "You have unsaved profile changes."
+              : "Your profile is up to date."}
         </p>
         <div className="flex items-center gap-2">
           {isDirty ? (
             <button
               type="button"
               onClick={handleDiscard}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-forest transition-colors hover:bg-background"
+              disabled={saving}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-forest transition-colors hover:bg-background disabled:opacity-55"
             >
               <RotateCcw className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               Discard edits
@@ -195,11 +244,11 @@ export function AccountProfileForm({
           ) : null}
           <button
             type="submit"
-            disabled={!isDirty}
+            disabled={!isDirty || saving}
             className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-white transition-colors hover:bg-forest disabled:cursor-not-allowed disabled:opacity-55"
           >
             <Save className="h-3.5 w-3.5" aria-hidden="true" />
-            Save changes (preview)
+            {saving ? "Saving…" : "Save changes"}
           </button>
         </div>
       </div>

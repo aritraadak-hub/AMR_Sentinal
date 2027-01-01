@@ -1,17 +1,54 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  Shield,
+  UserPlus,
+} from "lucide-react";
+import { getSafeRedirectPath } from "@/lib/auth/redirects";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/cn";
 
 type FormMode = "signin" | "reset";
 
+function mapAuthError(raw: string): string {
+  const lower = raw.toLowerCase();
+  if (lower.includes("invalid login credentials")) {
+    return "Invalid email or password. Check your credentials and try again.";
+  }
+  if (lower.includes("email not confirmed")) {
+    return "Your email address has not been confirmed yet. Check your inbox for the verification link.";
+  }
+  if (lower.includes("too many requests") || lower.includes("rate limit")) {
+    return "Too many attempts. Please wait a moment and try again.";
+  }
+  return raw || "Unable to complete sign-in. Please try again.";
+}
+
 export function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
+  const callbackError = searchParams.get("error");
+
   const [mode, setMode] = useState<FormMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    callbackError === "callback_failed"
+      ? "Email verification or reset link could not be validated. Please request a new link."
+      : null
+  );
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [emailInvalid, setEmailInvalid] = useState(false);
   const [passwordInvalid, setPasswordInvalid] = useState(false);
@@ -24,37 +61,72 @@ export function LoginForm() {
     setPasswordInvalid(false);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
     setStatusMessage(null);
 
     const trimmedEmail = email.trim();
-    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
-
-    if (!isValidEmail) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setEmailInvalid(true);
       setErrorMessage("Please enter a valid email address.");
       return;
     }
     setEmailInvalid(false);
 
-    if (mode === "signin") {
-      if (password.length < 12) {
-        setPasswordInvalid(true);
-        setErrorMessage("Password must be at least 12 characters long.");
-        return;
-      }
-      setPasswordInvalid(false);
-      setStatusMessage(
-        "UI preview only: live authentication is pending Gates G2–G3. No credentials were transmitted or stored."
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      setErrorMessage(
+        "Authentication service is not configured in this environment."
       );
       return;
     }
 
-    setStatusMessage(
-      "UI preview only: password reset requests are disabled until Supabase Auth is configured."
-    );
+    if (mode === "reset") {
+      setSubmitting(true);
+      try {
+        const redirectTo = `${window.location.origin}/auth/callback?next=/account`;
+        const { error } = await supabase.auth.resetPasswordForEmail(
+          trimmedEmail,
+          { redirectTo }
+        );
+        if (error) {
+          setErrorMessage(mapAuthError(error.message));
+          return;
+        }
+        setStatusMessage(
+          "If an account exists for that email, a password reset link has been sent."
+        );
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    if (!password) {
+      setPasswordInvalid(true);
+      setErrorMessage("Please enter your password.");
+      return;
+    }
+    setPasswordInvalid(false);
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password,
+      });
+      if (error) {
+        setErrorMessage(mapAuthError(error.message));
+        return;
+      }
+
+      setStatusMessage("Sign-in successful. Loading workspace...");
+      router.push(nextPath);
+      router.refresh();
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -65,24 +137,9 @@ export function LoginForm() {
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-foreground/75">
           {mode === "signin"
-            ? "Access curator review workflows and account settings. Accounts are provisioned by invitation."
-            : "Enter the email address associated with your invited account to preview the reset flow."}
+            ? "Access verified surveillance dashboards, observation tables, trend charts, and research citations."
+            : "Enter your account email to receive a secure password reset link."}
         </p>
-      </div>
-
-      {/* Inline preview-mode disclaimer */}
-      <div
-        className="flex items-start gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 text-xs leading-relaxed text-foreground/80"
-        role="note"
-      >
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>
-          <strong className="font-semibold text-forest">
-            Presentation preview only.
-          </strong>{" "}
-          Do not enter real passwords. Live Supabase authentication is not active
-          yet (pending Gates G2–G3).
-        </span>
       </div>
 
       {errorMessage ? (
@@ -102,7 +159,7 @@ export function LoginForm() {
           aria-live="polite"
           className="flex items-start gap-2.5 rounded-lg border border-primary/30 bg-light-green/70 px-3 py-2.5 text-xs font-medium text-forest"
         >
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>{statusMessage}</span>
         </div>
       ) : null}
@@ -121,6 +178,7 @@ export function LoginForm() {
             type="email"
             autoComplete="email"
             required
+            disabled={submitting}
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -131,9 +189,9 @@ export function LoginForm() {
             }}
             aria-invalid={emailInvalid ? "true" : undefined}
             aria-describedby={emailInvalid ? "login-email-error" : undefined}
-            placeholder="researcher@example.org"
+            placeholder="name@institution.org"
             className={cn(
-              "h-10 w-full rounded-lg border bg-surface px-3 text-sm text-foreground placeholder:text-foreground/45 transition-colors",
+              "h-10 w-full rounded-lg border bg-surface px-3 text-sm text-foreground placeholder:text-foreground/45 transition-colors disabled:opacity-60",
               emailInvalid ? "border-rose-400" : "border-border hover:border-primary/50"
             )}
           />
@@ -168,6 +226,7 @@ export function LoginForm() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
+                disabled={submitting}
                 value={password}
                 onChange={(event) => {
                   setPassword(event.target.value);
@@ -177,12 +236,9 @@ export function LoginForm() {
                   }
                 }}
                 aria-invalid={passwordInvalid ? "true" : undefined}
-                aria-describedby={
-                  passwordInvalid ? "login-password-error" : undefined
-                }
-                placeholder="Enter mock placeholder (12+ chars)"
+                placeholder="Enter your password"
                 className={cn(
-                  "h-10 w-full rounded-lg border bg-surface pl-3 pr-10 text-sm text-foreground placeholder:text-foreground/45 transition-colors",
+                  "h-10 w-full rounded-lg border bg-surface pl-3 pr-10 text-sm text-foreground placeholder:text-foreground/45 transition-colors disabled:opacity-60",
                   passwordInvalid
                     ? "border-rose-400"
                     : "border-border hover:border-primary/50"
@@ -202,21 +258,23 @@ export function LoginForm() {
                 )}
               </button>
             </div>
-            {passwordInvalid ? (
-              <p id="login-password-error" className="mt-1 text-xs text-rose-800">
-                Password must be at least 12 characters long (HD-3 policy).
-              </p>
-            ) : null}
           </div>
         ) : null}
 
         <button
           type="submit"
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-forest"
+          disabled={submitting}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-forest disabled:cursor-not-allowed disabled:opacity-65"
         >
           <Lock className="h-4 w-4" aria-hidden="true" />
           <span>
-            {mode === "signin" ? "Preview sign in" : "Preview reset request"}
+            {submitting
+              ? mode === "signin"
+                ? "Signing in..."
+                : "Sending link..."
+              : mode === "signin"
+                ? "Sign In"
+                : "Send Reset Link"}
           </span>
         </button>
       </form>
@@ -230,13 +288,27 @@ export function LoginForm() {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to sign in
         </button>
-      ) : null}
-
-      <div className="rounded-lg border border-border bg-background/70 px-3.5 py-3 text-xs leading-relaxed text-foreground/75">
-        Public viewing of published surveillance data does not require an
-        account. Curator access is invite-only and provisioned by project
-        administrators.
-      </div>
+      ) : (
+        <div className="space-y-2.5 border-t border-border pt-4 text-xs">
+          <div className="flex items-center justify-between gap-2 text-foreground/75">
+            <span>Need a Viewer or Researcher account?</span>
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-1 font-semibold text-primary hover:text-forest"
+            >
+              <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              Sign Up
+            </Link>
+          </div>
+          <Link
+            href="/admin-login"
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background/60 px-3 py-2 font-medium text-forest transition-colors hover:bg-light-green/50"
+          >
+            <Shield className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            Administrator &amp; Curator Sign In
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

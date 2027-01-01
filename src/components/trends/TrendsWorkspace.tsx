@@ -17,23 +17,18 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { SectionCard } from "@/components/ui/SectionCard";
 import {
-  DEMO_ANTIBIOTICS,
-  DEMO_OBSERVATIONS,
-  DEMO_ORGANISMS,
-  DEMO_REGIONS,
-  DEMO_YEARS,
   MEASURE_MODE_META,
+  aggregateTrendByAntibiotic,
   aggregateTrendByOrganism,
   computeWeightedSummary,
   countByMeasureType,
-  filterDemoObservations,
+  filterObservations,
   getFilterOptionCounts,
   resetDashboardFilters,
   resolveHiddenSeriesIds,
   type DashboardFilters,
   type MeasureType,
-} from "@/lib/mock/dashboard-demo";
-import { aggregateTrendByAntibiotic } from "@/lib/dashboard/aggregation";
+} from "@/lib/dashboard/aggregation";
 import {
   formatTrendSeriesCsv,
   formatTrendSeriesJson,
@@ -41,21 +36,12 @@ import {
 } from "@/lib/export/research-export";
 import {
   deriveFilterOptions,
-  getInitialDataSourceMode,
   toSurveillanceRecords,
-  type ActiveDataSourceMode,
   type PublishedSurveillancePayload,
 } from "@/lib/surveillance/types";
 import { cn } from "@/lib/cn";
 
 type CompareByDimension = "organism" | "antibiotic";
-
-const DEMO_OPTIONS = {
-  years: [...DEMO_YEARS],
-  regions: [...DEMO_REGIONS],
-  organisms: [...DEMO_ORGANISMS],
-  antibiotics: [...DEMO_ANTIBIOTICS],
-};
 
 interface TrendsWorkspaceProps {
   liveData: PublishedSurveillancePayload;
@@ -66,46 +52,37 @@ function defaultTrendFilters(
   measureType: MeasureType = "resistant"
 ): DashboardFilters {
   if (years.length === 0) {
-    return resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4], measureType);
+    return resetDashboardFilters(0, 0, measureType);
   }
   return resetDashboardFilters(
-    years[0] ?? DEMO_YEARS[0],
-    years[years.length - 1] ?? DEMO_YEARS[4],
+    years[0] ?? 0,
+    years[years.length - 1] ?? 0,
     measureType
   );
 }
 
 export function TrendsWorkspace({ liveData }: TrendsWorkspaceProps) {
-  const [activeSource, setActiveSource] = useState<ActiveDataSourceMode>(() =>
-    getInitialDataSourceMode()
-  );
   const verifiedRecords = useMemo(
     () => toSurveillanceRecords(liveData.observations),
     [liveData.observations]
   );
-  const verifiedOptions = useMemo(
+  const activeOptions = useMemo(
     () => deriveFilterOptions(verifiedRecords),
     [verifiedRecords]
   );
 
-  const isDemo = activeSource === "demo";
-  const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
-  const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
+  const isDemo = false;
+  const activeRecords = verifiedRecords;
   const hasYears = activeOptions.years.length > 0;
   const yearList = activeOptions.years;
-  const minYear = yearList[0] ?? DEMO_YEARS[0];
-  const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
-  const sourceNoun = isDemo ? "synthetic" : "verified";
-  const verifiedNotReady = !isDemo && liveData.status !== "ready";
+  const minYear = yearList[0] ?? 0;
+  const maxYear = yearList[yearList.length - 1] ?? 0;
+  const sourceNoun = "verified";
+  const verifiedNotReady = liveData.status !== "ready";
 
   const [compareBy, setCompareBy] = useState<CompareByDimension>("organism");
   const [filters, setFilters] = useState<DashboardFilters>(() =>
-    defaultTrendFilters(
-      getInitialDataSourceMode() === "demo"
-        ? DEMO_OPTIONS.years
-        : verifiedOptions.years,
-      "resistant"
-    )
+    defaultTrendFilters(activeOptions.years, "resistant")
   );
   const [hiddenSeriesIds, setHiddenSeriesIds] = useState<string[]>([]);
 
@@ -130,7 +107,7 @@ export function TrendsWorkspace({ liveData }: TrendsWorkspaceProps) {
   );
 
   const filteredRows = useMemo(
-    () => filterDemoObservations(activeRecords, scopedFilters),
+    () => filterObservations(activeRecords, scopedFilters),
     [activeRecords, scopedFilters]
   );
 
@@ -196,13 +173,6 @@ export function TrendsWorkspace({ liveData }: TrendsWorkspaceProps) {
     [compareBy, filters, isDemo, modeMeta.label, modeMeta.shortCode, summary]
   );
 
-  function handleSourceChange(next: ActiveDataSourceMode) {
-    setActiveSource(next);
-    const nextYears = next === "demo" ? DEMO_OPTIONS.years : verifiedOptions.years;
-    setFilters(defaultTrendFilters(nextYears, filters.measureType));
-    setHiddenSeriesIds([]);
-  }
-
   function handleToggleSeries(id: string) {
     setHiddenSeriesIds((prev) => {
       const next = prev.includes(id)
@@ -239,13 +209,11 @@ export function TrendsWorkspace({ liveData }: TrendsWorkspaceProps) {
       filters.yearEnd !== maxYear
   );
 
-  const chartCaption = `${isDemo ? "Synthetic" : "Verified published"} longitudinal ${modeMeta.label} comparison by ${compareBy} (${filters.yearStart}–${filters.yearEnd}). Missing or zero-denominator years appear as broken line gaps rather than 0%.`;
+  const chartCaption = `Verified published longitudinal ${modeMeta.label} comparison by ${compareBy} (${filters.yearStart}–${filters.yearEnd}). Missing or zero-denominator years appear as broken line gaps rather than 0%.`;
 
   return (
     <div className="space-y-6">
       <DataSourceBanner
-        activeSource={activeSource}
-        onSourceChange={handleSourceChange}
         liveData={liveData}
         routeLabel="Trend Analysis"
       />
@@ -510,28 +478,17 @@ export function TrendsWorkspace({ liveData }: TrendsWorkspaceProps) {
       />
 
       {/* Main comparison chart */}
-      {!isDemo && liveData.status === "unavailable" ? (
+      {liveData.status === "unavailable" ? (
         <ErrorState
           title="Verified published trend data is unavailable"
           description={liveData.message}
-          retryLabel="Switch to Synthetic Demo"
-          onRetry={() => handleSourceChange("demo")}
         />
-      ) : !isDemo && liveData.status === "empty" ? (
+      ) : liveData.status === "empty" ? (
         <EmptyState
           icon={<Database className="h-6 w-6" />}
           statusLabel="0 Published Observations"
           title="No verified published observations exist yet"
           description={liveData.message}
-          action={
-            <button
-              type="button"
-              onClick={() => handleSourceChange("demo")}
-              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-forest"
-            >
-              Switch to Synthetic Demo
-            </button>
-          }
         />
       ) : (
       <SectionCard

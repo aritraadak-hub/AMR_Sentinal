@@ -38,6 +38,7 @@
     "test:a11y": "node --test src/lib/a11y/a11y-static.test.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",

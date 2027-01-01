@@ -12,7 +12,8 @@ export type NavIconKey =
   | "info"
   | "clipboard-check"
   | "user"
-  | "log-in";
+  | "log-in"
+  | "shield";
 
 export interface NavItem {
   label: string;
@@ -20,6 +21,8 @@ export interface NavItem {
   icon: NavIconKey;
   shortDescription: string;
   group: string;
+  requiresAuth?: boolean;
+  requiresRole?: "curator" | "admin";
 }
 
 export interface NavGroup {
@@ -42,7 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Overview",
         href: "/",
         icon: "home",
-        shortDescription: "Platform introduction, capabilities, and status.",
+        shortDescription: "Live surveillance portal summary, sources, and access.",
         group: "Overview",
       },
     ],
@@ -55,33 +58,33 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Global Dashboard",
         href: "/dashboard",
         icon: "layout-dashboard",
-        shortDescription:
-          "Summary surveillance indicators, isolated R/S/I/NS modes, and demo distributions.",
+        shortDescription: "Real published surveillance KPIs, charts, and exports.",
         group: "Surveillance",
+        requiresAuth: true,
       },
       {
         label: "Resistance Map",
         href: "/map",
         icon: "globe",
-        shortDescription:
-          "Geographic filters, colour legend, and empty-state map preview.",
+        shortDescription: "Regional surveillance summaries across isolated R/S/I/NS modes.",
         group: "Surveillance",
+        requiresAuth: true,
       },
       {
         label: "Resistance Explorer",
         href: "/explorer",
         icon: "table",
-        shortDescription:
-          "Searchable, sortable, and filterable offline observation table.",
+        shortDescription: "Searchable, sortable, filterable verified observation table.",
         group: "Surveillance",
+        requiresAuth: true,
       },
       {
         label: "Trend Analysis",
         href: "/trends",
         icon: "trending-up",
-        shortDescription:
-          "Compare organism and antibiotic trajectories with missing-year gaps.",
+        shortDescription: "Longitudinal organism and antibiotic trajectories.",
         group: "Surveillance",
+        requiresAuth: true,
       },
     ],
   },
@@ -93,33 +96,33 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Dataset Library",
         href: "/datasets",
         icon: "database",
-        shortDescription:
-          "Searchable catalog of dataset metadata, status, and provenance cards.",
+        shortDescription: "Published datasets, versions, coverage, and SHA-256 provenance.",
         group: "Research",
+        requiresAuth: true,
       },
       {
         label: "Research Library",
         href: "/research",
         icon: "book-open",
-        shortDescription:
-          "Reference template slots and copyable APA/BibTeX/plain-text citations.",
+        shortDescription: "Primary surveillance sources and copyable citations.",
         group: "Research",
+        requiresAuth: true,
       },
       {
         label: "Organisms",
         href: "/organisms",
         icon: "microscope",
-        shortDescription:
-          "Published organism taxonomy, NCBI taxon links, and phenotype subset hierarchy.",
+        shortDescription: "Published bacterial taxonomy, NCBI links, and subsets.",
         group: "Research",
+        requiresAuth: true,
       },
       {
         label: "Antibiotics",
         href: "/antibiotics",
         icon: "pill",
-        shortDescription:
-          "Published antimicrobial agents, WHOCC ATC codes, and WHO AWaRe categories.",
+        shortDescription: "Published antimicrobial agents, ATC codes, and AWaRe status.",
         group: "Research",
+        requiresAuth: true,
       },
     ],
   },
@@ -131,31 +134,30 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Methodology",
         href: "/methodology",
         icon: "file-check",
-        shortDescription:
-          "Implemented weighted math, R/S/I/NS isolation, quality gates, and provenance rules.",
+        shortDescription: "Weighted math, polarity isolation, quality gates, and provenance.",
         group: "Information",
       },
       {
         label: "About",
         href: "/about",
         icon: "info",
-        shortDescription:
-          "Platform purpose, research scope, and development status.",
+        shortDescription: "Platform purpose, governance, and surveillance scope.",
         group: "Information",
       },
     ],
   },
   {
     id: "curation",
-    label: "Curation (Preview)",
+    label: "Administration",
     items: [
       {
         label: "Review Workspace",
         href: "/review",
         icon: "clipboard-check",
-        shortDescription:
-          "Presentation-only staging review layout using mock preview records.",
-        group: "Curation",
+        shortDescription: "Restricted staging & scientific review workspace (curator/admin).",
+        group: "Administration",
+        requiresAuth: true,
+        requiresRole: "curator",
       },
     ],
   },
@@ -166,15 +168,30 @@ const SECONDARY_ROUTE_ITEMS: NavItem[] = [
     label: "Account Profile",
     href: "/account",
     icon: "user",
-    shortDescription: "Mock account profile and read-only role preview.",
+    shortDescription: "Profile settings, assigned roles, and session status.",
     group: "Account",
+    requiresAuth: true,
   },
   {
     label: "Sign In",
     href: "/login",
     icon: "log-in",
-    shortDescription: "Presentation-only sign-in preview.",
+    shortDescription: "Sign in to access detailed surveillance views.",
     group: "Account",
+  },
+  {
+    label: "Create Account",
+    href: "/signup",
+    icon: "user",
+    shortDescription: "Register a Viewer or Researcher account.",
+    group: "Account",
+  },
+  {
+    label: "Admin Sign In",
+    href: "/admin-login",
+    icon: "shield",
+    shortDescription: "Restricted administrator & curator sign-in portal.",
+    group: "Administration",
   },
 ];
 
@@ -185,9 +202,6 @@ export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(
 const ALL_KNOWN_ITEMS: NavItem[] = [...ALL_NAV_ITEMS, ...SECONDARY_ROUTE_ITEMS];
 
 export function getNavItemByPathname(pathname: string): NavItem {
-  const exact = ALL_KNOWN_ITEMS.find((item) => item.href === pathname);
-  if (exact) return exact;
-
   const normalized =
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)

@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink, Microscope } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
+import { requireSession } from "@/lib/supabase/auth-server";
 import { loadPublishedOrganismsStatus } from "@/lib/surveillance/published-loader";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ function formatEnumLabel(value: string | null): string {
 }
 
 export default async function OrganismsPage() {
+  await requireSession("/organisms");
   const status = await loadPublishedOrganismsStatus();
   const byId = new Map(status.organisms.map((org) => [org.id, org]));
 

@@ -10,6 +10,7 @@ import {
   LogIn,
   Microscope,
   Pill,
+  Shield,
   Table2,
   TrendingUp,
   User,
@@ -51,5 +52,7 @@ export function NavIcon({ name, className }: NavIconProps) {
       return <User className={className} aria-hidden="true" />;
     case "log-in":
       return <LogIn className={className} aria-hidden="true" />;
+    case "shield":
+      return <Shield className={className} aria-hidden="true" />;
   }
 }

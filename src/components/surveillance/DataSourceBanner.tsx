@@ -1,143 +1,86 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Database, FlaskConical, Info } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Database } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type {
-  ActiveDataSourceMode,
-  PublishedSurveillancePayload,
-} from "@/lib/surveillance/types";
+import type { PublishedSurveillancePayload } from "@/lib/surveillance/types";
 
 interface DataSourceBannerProps {
-  activeSource: ActiveDataSourceMode;
-  onSourceChange: (next: ActiveDataSourceMode) => void;
   liveData: PublishedSurveillancePayload;
   routeLabel: string;
 }
 
+/**
+ * Clean read-only provenance banner showing verified live Supabase RLS status.
+ * Contains zero synthetic demo toggles or fallback data controls.
+ */
 export function DataSourceBanner({
-  activeSource,
-  onSourceChange,
   liveData,
   routeLabel,
 }: DataSourceBannerProps) {
-  const isVerified = activeSource === "verified";
   const isReady = liveData.status === "ready";
   const isUnavailable = liveData.status === "unavailable";
 
   return (
     <div
-      role="region"
-      aria-label={`${routeLabel} data source selection`}
+      role="status"
+      aria-label={`${routeLabel} verified data status`}
       className={cn(
-        "flex flex-col gap-3 rounded-xl border p-4 shadow-[0_1px_2px_0_rgba(20,83,45,0.04)] lg:flex-row lg:items-center lg:justify-between",
-        isVerified
-          ? isReady
-            ? "border-primary/40 bg-light-green/35"
-            : isUnavailable
-              ? "border-amber-300 bg-amber-50/70"
-              : "border-border bg-surface"
-          : "border-border bg-surface"
+        "flex flex-col gap-2 rounded-xl border px-4 py-3 text-xs leading-relaxed shadow-[0_1px_2px_0_rgba(20,83,45,0.04)] sm:flex-row sm:items-center sm:justify-between",
+        isReady
+          ? "border-primary/35 bg-light-green/35 text-foreground/85"
+          : isUnavailable
+            ? "border-amber-300 bg-amber-50/70 text-amber-950"
+            : "border-border bg-surface text-foreground/80"
       )}
     >
-      <div className="flex items-start gap-2.5 text-xs leading-relaxed text-foreground/85">
-        {isVerified ? (
-          isReady ? (
-            <CheckCircle2
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-          ) : isUnavailable ? (
-            <AlertTriangle
-              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
-              aria-hidden="true"
-            />
-          ) : (
-            <Database
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-          )
+      <div className="flex items-start gap-2.5">
+        {isReady ? (
+          <CheckCircle2
+            className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+        ) : isUnavailable ? (
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+            aria-hidden="true"
+          />
         ) : (
-          <Info
+          <Database
             className="mt-0.5 h-4 w-4 shrink-0 text-primary"
             aria-hidden="true"
           />
         )}
 
         <div className="space-y-0.5">
-          {isVerified ? (
-            <>
-              <p className="font-semibold text-forest">
-                {isReady
-                  ? `Verified Published Data — ${liveData.observations.length.toLocaleString("en-US")} Observation${liveData.observations.length === 1 ? "" : "s"}`
-                  : isUnavailable
-                    ? "Verified Published Data — Database Unavailable"
-                    : "Verified Published Data — No Published Observations Yet"}
-              </p>
-              <p>{liveData.message}</p>
-            </>
-          ) : (
-            <>
-              <p className="font-semibold text-forest">
-                Synthetic Demonstration Data Only — Not Real Scientific Findings.
-              </p>
-              <p>
-                Displaying independent placeholder fixtures for R, S, I, and NS
-                modes.{" "}
-                {isReady
-                  ? `${liveData.observations.length.toLocaleString("en-US")} verified published row(s) are available when you switch to Verified Published.`
-                  : "Unpublished records in Supabase remain strictly hidden."}
-              </p>
-            </>
-          )}
+          <p className="font-semibold text-forest">
+            {isReady
+              ? `Verified Published Data — ${liveData.observations.length.toLocaleString("en-US")} Observation${liveData.observations.length === 1 ? "" : "s"}`
+              : isUnavailable
+                ? "Verified Surveillance Data Temporarily Unavailable"
+                : "No Verified Observations Published"}
+          </p>
+          <p>{liveData.message}</p>
         </div>
       </div>
 
-      <div
-        role="group"
-        aria-label="Active surveillance data source"
-        className="inline-flex shrink-0 flex-wrap items-center gap-1 rounded-lg border border-border bg-background p-0.5"
-      >
-        <button
-          type="button"
-          aria-pressed={isVerified}
-          onClick={() => onSourceChange("verified")}
+      <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-surface px-2.5 py-1 text-[11px] font-medium text-forest">
+        <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-            isVerified
-              ? "bg-forest text-white shadow-sm"
-              : "text-foreground/75 hover:bg-surface hover:text-forest"
+            "h-1.5 w-1.5 rounded-full",
+            isReady
+              ? "bg-emerald"
+              : isUnavailable
+                ? "bg-amber-500"
+                : "bg-foreground/40"
           )}
-        >
-          <Database className="h-3.5 w-3.5" aria-hidden="true" />
-          Verified Published
-          <span
-            className={cn(
-              "rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
-              isVerified
-                ? "bg-white/20 text-white"
-                : "bg-light-green text-forest"
-            )}
-          >
-            {liveData.observations.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={!isVerified}
-          onClick={() => onSourceChange("demo")}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-            !isVerified
-              ? "bg-surface text-forest shadow-sm ring-1 ring-border"
-              : "text-foreground/75 hover:bg-surface hover:text-forest"
-          )}
-        >
-          <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-          Synthetic Demo
-        </button>
-      </div>
+          aria-hidden="true"
+        />
+        {isReady
+          ? "Read-Only RLS · Live"
+          : isUnavailable
+            ? "Connection Issue"
+            : "Empty"}
+      </span>
     </div>
   );
 }

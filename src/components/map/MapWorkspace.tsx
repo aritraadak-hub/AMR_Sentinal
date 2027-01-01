@@ -17,21 +17,16 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { SectionCard } from "@/components/ui/SectionCard";
 import {
-  DEMO_ANTIBIOTICS,
-  DEMO_OBSERVATIONS,
-  DEMO_ORGANISMS,
-  DEMO_REGIONS,
-  DEMO_YEARS,
   MEASURE_MODE_META,
   aggregateByRegion,
   computeWeightedSummary,
   countByMeasureType,
-  filterDemoObservations,
+  filterObservations,
   getFilterOptionCounts,
   resetDashboardFilters,
   type DashboardFilters,
   type MeasureType,
-} from "@/lib/mock/dashboard-demo";
+} from "@/lib/dashboard/aggregation";
 import {
   filterMapRegions,
   getMapBandForPercentage,
@@ -39,19 +34,10 @@ import {
 } from "@/lib/map/map-scale";
 import {
   deriveFilterOptions,
-  getInitialDataSourceMode,
   toSurveillanceRecords,
-  type ActiveDataSourceMode,
   type PublishedSurveillancePayload,
 } from "@/lib/surveillance/types";
 import { cn } from "@/lib/cn";
-
-const DEMO_OPTIONS = {
-  years: [...DEMO_YEARS],
-  regions: [...DEMO_REGIONS],
-  organisms: [...DEMO_ORGANISMS],
-  antibiotics: [...DEMO_ANTIBIOTICS],
-};
 
 interface MapWorkspaceProps {
   liveData: PublishedSurveillancePayload;
@@ -62,44 +48,35 @@ function defaultMapFilters(
   measureType: MeasureType = "resistant"
 ): DashboardFilters {
   if (years.length === 0) {
-    return resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4], measureType);
+    return resetDashboardFilters(0, 0, measureType);
   }
   return resetDashboardFilters(
-    years[0] ?? DEMO_YEARS[0],
-    years[years.length - 1] ?? DEMO_YEARS[4],
+    years[0] ?? 0,
+    years[years.length - 1] ?? 0,
     measureType
   );
 }
 
 export function MapWorkspace({ liveData }: MapWorkspaceProps) {
-  const [activeSource, setActiveSource] = useState<ActiveDataSourceMode>(() =>
-    getInitialDataSourceMode()
-  );
   const verifiedRecords = useMemo(
     () => toSurveillanceRecords(liveData.observations),
     [liveData.observations]
   );
-  const verifiedOptions = useMemo(
+  const activeOptions = useMemo(
     () => deriveFilterOptions(verifiedRecords),
     [verifiedRecords]
   );
 
-  const isDemo = activeSource === "demo";
-  const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
-  const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
+  const isDemo = false;
+  const activeRecords = verifiedRecords;
   const hasYears = activeOptions.years.length > 0;
   const yearList = activeOptions.years;
-  const minYear = yearList[0] ?? DEMO_YEARS[0];
-  const maxYear = yearList[yearList.length - 1] ?? DEMO_YEARS[4];
-  const sourceNoun = isDemo ? "synthetic" : "verified";
+  const minYear = yearList[0] ?? 0;
+  const maxYear = yearList[yearList.length - 1] ?? 0;
+  const sourceNoun = "verified";
 
   const [filters, setFilters] = useState<DashboardFilters>(() =>
-    defaultMapFilters(
-      getInitialDataSourceMode() === "demo"
-        ? DEMO_OPTIONS.years
-        : verifiedOptions.years,
-      "resistant"
-    )
+    defaultMapFilters(activeOptions.years, "resistant")
   );
   const [selectedTileRegion, setSelectedTileRegion] = useState<string>("");
 
@@ -119,7 +96,7 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
   );
 
   const filteredRows = useMemo(
-    () => filterDemoObservations(activeRecords, filters),
+    () => filterObservations(activeRecords, filters),
     [activeRecords, filters]
   );
 
@@ -162,13 +139,6 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
       filters.yearEnd !== maxYear
   );
 
-  function handleSourceChange(next: ActiveDataSourceMode) {
-    setActiveSource(next);
-    const nextYears = next === "demo" ? DEMO_OPTIONS.years : verifiedOptions.years;
-    setFilters(defaultMapFilters(nextYears, filters.measureType));
-    setSelectedTileRegion("");
-  }
-
   function handleReset() {
     setFilters((prev) =>
       defaultMapFilters(activeOptions.years, prev.measureType)
@@ -181,8 +151,8 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
     setSelectedTileRegion("");
   }
 
-  const showVerifiedUnavailable = !isDemo && liveData.status === "unavailable";
-  const showEmptyVerified = !isDemo && liveData.status === "empty";
+  const showVerifiedUnavailable = liveData.status === "unavailable";
+  const showEmptyVerified = liveData.status === "empty";
   const showEmptyMode =
     !showVerifiedUnavailable &&
     !showEmptyVerified &&
@@ -197,8 +167,6 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
   return (
     <div className="space-y-6">
       <DataSourceBanner
-        activeSource={activeSource}
-        onSourceChange={handleSourceChange}
         liveData={liveData}
         routeLabel="Resistance Map"
       />
@@ -459,7 +427,7 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
         title={
           hideStats
             ? "Verified Geographic Surveillance Map"
-            : `Schematic Regional Grid — ${modeMeta.label} (${isDemo ? "Synthetic Demo" : "Verified Published"})`
+            : `Schematic Regional Grid — ${modeMeta.label} (Verified Published)`
         }
         description={
           hideStats
@@ -471,8 +439,6 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
           <ErrorState
             title="Verified published geographic data is unavailable"
             description={liveData.message}
-            retryLabel="Switch to Synthetic Demo"
-            onRetry={() => handleSourceChange("demo")}
           />
         ) : showEmptyVerified ? (
           <EmptyState
@@ -481,21 +447,12 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
             title="No verified published geographic data exists yet"
             description={liveData.message}
             action={
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSourceChange("demo")}
-                  className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-forest"
-                >
-                  Switch to Synthetic Demo
-                </button>
-                <Link
-                  href="/methodology"
-                  className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-background"
-                >
-                  Review Methodology
-                </Link>
-              </div>
+              <Link
+                href="/methodology"
+                className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-background"
+              >
+                Review Methodology
+              </Link>
             }
           />
         ) : showEmptyMode ? (
@@ -597,7 +554,7 @@ export function MapWorkspace({ liveData }: MapWorkspaceProps) {
             {activeRegionDetail ? (
               <div className="rounded-lg border border-border bg-background/50 p-4 text-xs">
                 <p className="font-semibold text-forest">
-                  Selected Region Detail: {activeRegionDetail.label} ({isDemo ? "Synthetic Demo" : "Verified Published"})
+                  Selected Region Detail: {activeRegionDetail.label} (Verified Published)
                 </p>
                 <p className="mt-1 text-foreground/80 tabular-nums">
                   {activeRegionDetail.observationCount} aggregate rows ·{" "}

@@ -92,21 +92,17 @@ export default function MethodologyPage() {
         description="Clear separation between implemented offline rules, staged database records, and pending approval gates."
       >
         <p className="text-sm leading-relaxed text-foreground/80">
-          Database migrations <strong>0001–0005</strong> are live in Supabase
-          with <strong>164 verified 2023 pilot observations</strong> confirmed
-          staged in a pending, unpublished state (<code>0</code> rows exposed in
-          public views; <strong>641 additional PDF-verified rows</strong> —{" "}
-          <code>90</code> NARS-Net <code>% R</code> and <code>551</code>{" "}
-          ICMR-AMRSN 2023 <code>% S</code> — are prepared offline for controlled
-          staging). Migrations <strong>0006</strong> (auth, roles, audit RPCs)
-          and <strong>0007</strong> (<code>D1</code> reference/dataset publish
-          RPCs) are drafted and pending at <strong>Gate G2</strong>. The{" "}
-          <code>/dashboard</code>, <code>/explorer</code>, <code>/trends</code>,{" "}
-          <code>/map</code>, <code>/datasets</code>, <code>/organisms</code>,
-          and <code>/antibiotics</code> routes query Supabase read-only via RLS
-          by default, displaying honest empty states when <code>0</code> rows are
-          published while keeping <strong>Synthetic Demo</strong> mode strictly
-          separated behind a manual toggle.
+          Database migrations <strong>0001–0008</strong> are live in Supabase
+          with <strong>805 verified aggregate observations</strong> published
+          via audited RPCs (<code>90</code> resistant, <code>711</code>{" "}
+          susceptible, and <code>4</code> intermediate) across{" "}
+          <strong>4 datasets</strong>, <strong>2 primary sources</strong> (
+          <code>ICMR-AMRSN</code> and <code>NARS-Net</code>),{" "}
+          <strong>1 country</strong> (<code>India</code>),{" "}
+          <strong>7 organisms</strong>, and <strong>35 antibiotics</strong>. All
+          quarantined rows remain strictly excluded. Every user-facing route
+          reads verified Supabase data only via Row Level Security — synthetic
+          demo datasets are never displayed in the portal.
         </p>
       </SectionCard>
 
@@ -292,19 +288,19 @@ export default function MethodologyPage() {
           href="/explorer"
           className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-4 font-medium text-forest transition-colors hover:bg-light-green/50"
         >
-          Open Explorer (Demo)
+          Open Explorer
         </Link>
         <Link
           href="/trends"
           className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-4 font-medium text-forest transition-colors hover:bg-light-green/50"
         >
-          Open Trends (Demo)
+          Open Trends
         </Link>
         <Link
           href="/map"
           className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-4 font-medium text-forest transition-colors hover:bg-light-green/50"
         >
-          Open Map (Demo)
+          Open Map
         </Link>
       </div>
     </div>

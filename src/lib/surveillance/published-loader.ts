@@ -205,20 +205,47 @@ export async function loadPublishedSurveillance(
 
 export interface PublishedDatasetEntry {
   id: string;
+  data_source_id: string;
   slug: string;
   title: string;
   version: string;
+  description: string | null;
+  source_url: string | null;
+  license_name: string | null;
+  citation_text: string | null;
   coverage_start_year: number | null;
   coverage_end_year: number | null;
+  validation_status: string;
+  checksum_sha256: string | null;
   record_count: number | null;
   published_at: string | null;
-  source_url: string | null;
 }
 
 export interface PublishedDatasetsStatus {
   status: "ready" | "empty" | "unavailable";
   message: string;
   datasets: PublishedDatasetEntry[];
+  sourcesById: Record<string, PublishedDataSourceEntry>;
+}
+
+export interface PublishedDataSourceEntry {
+  id: string;
+  code: string;
+  name: string;
+  acronym: string | null;
+  source_type: string;
+  official_url: string | null;
+  license_name: string | null;
+  license_url: string | null;
+  citation_template: string | null;
+  description: string | null;
+}
+
+export interface PublishedDataSourcesStatus {
+  status: "ready" | "empty" | "unavailable";
+  message: string;
+  sources: PublishedDataSourceEntry[];
+  datasetsBySourceId: Record<string, PublishedDatasetEntry[]>;
 }
 
 /**
@@ -228,23 +255,39 @@ export interface PublishedDatasetsStatus {
 export async function loadPublishedDatasetsStatus(): Promise<PublishedDatasetsStatus> {
   try {
     const client = createSupabaseServerClient();
-    const { data, error } = await client
-      .from("datasets")
-      .select(
-        "id, slug, title, version, coverage_start_year, coverage_end_year, record_count, published_at, source_url"
-      )
-      .eq("is_published", true)
-      .eq("status", "published")
-      .order("published_at", { ascending: false })
-      .limit(100);
+    const [{ data, error }, { data: sourceData }] = await Promise.all([
+      client
+        .from("datasets")
+        .select(
+          "id, data_source_id, slug, title, version, description, source_url, license_name, citation_text, coverage_start_year, coverage_end_year, validation_status, checksum_sha256, record_count, published_at"
+        )
+        .eq("is_published", true)
+        .eq("status", "published")
+        .order("coverage_end_year", { ascending: false })
+        .limit(100),
+      client
+        .from("data_sources")
+        .select(
+          "id, code, name, acronym, source_type, official_url, license_name, license_url, citation_template, description"
+        )
+        .eq("is_published", true)
+        .order("name", { ascending: true })
+        .limit(100),
+    ]);
 
     if (error) {
       const safe = formatSupabaseError(error);
       return {
         status: "unavailable",
-        message: `Published dataset catalog check unavailable (${safe.code}). Showing synthetic demo catalog only.`,
+        message: `Published dataset catalog check unavailable (${safe.code}). Showing no unpublished datasets.`,
         datasets: [],
+        sourcesById: {},
       };
+    }
+
+    const sourcesById: Record<string, PublishedDataSourceEntry> = {};
+    for (const src of (sourceData ?? []) as PublishedDataSourceEntry[]) {
+      sourcesById[src.id] = src;
     }
 
     const rows = (data ?? []) as PublishedDatasetEntry[];
@@ -252,8 +295,9 @@ export async function loadPublishedDatasetsStatus(): Promise<PublishedDatasetsSt
       return {
         status: "empty",
         message:
-          "0 datasets are currently published in Supabase. Draft and pending datasets remain private until scientific approval (Gate G4).",
+          "No datasets are currently published in Supabase. Draft and pending datasets remain private until scientific approval.",
         datasets: [],
+        sourcesById,
       };
     }
 
@@ -261,6 +305,7 @@ export async function loadPublishedDatasetsStatus(): Promise<PublishedDatasetsSt
       status: "ready",
       message: `${rows.length} verified dataset${rows.length === 1 ? "" : "s"} published in Supabase (read-only via RLS).`,
       datasets: rows,
+      sourcesById,
     };
   } catch (err) {
     const safe = formatSupabaseError(err);
@@ -268,10 +313,231 @@ export async function loadPublishedDatasetsStatus(): Promise<PublishedDatasetsSt
       status: "unavailable",
       message:
         safe.code === "CONFIG_ERROR"
-          ? "Database connection is not configured for this environment. Showing synthetic demo catalog only."
-          : "Unable to check published datasets right now. Showing synthetic demo catalog only.",
+          ? "Database connection is not configured for this environment. No live datasets were loaded."
+          : "Unable to load published datasets right now.",
       datasets: [],
+      sourcesById: {},
     };
+  }
+}
+
+/**
+ * Read-only RLS loader for published primary surveillance sources and their
+ * linked datasets on `/research`. Never fabricates papers, DOIs, or citations.
+ */
+export async function loadPublishedDataSourcesStatus(): Promise<PublishedDataSourcesStatus> {
+  try {
+    const client = createSupabaseServerClient();
+    const [{ data, error }, { data: datasetData }] = await Promise.all([
+      client
+        .from("data_sources")
+        .select(
+          "id, code, name, acronym, source_type, official_url, license_name, license_url, citation_template, description"
+        )
+        .eq("is_published", true)
+        .order("name", { ascending: true })
+        .limit(100),
+      client
+        .from("datasets")
+        .select(
+          "id, data_source_id, slug, title, version, description, source_url, license_name, citation_text, coverage_start_year, coverage_end_year, validation_status, checksum_sha256, record_count, published_at"
+        )
+        .eq("is_published", true)
+        .eq("status", "published")
+        .order("coverage_end_year", { ascending: false })
+        .limit(200),
+    ]);
+
+    if (error) {
+      const safe = formatSupabaseError(error);
+      return {
+        status: "unavailable",
+        message: `Published source library unavailable (${safe.code}). Showing no unpublished references.`,
+        sources: [],
+        datasetsBySourceId: {},
+      };
+    }
+
+    const datasetsBySourceId: Record<string, PublishedDatasetEntry[]> = {};
+    for (const ds of (datasetData ?? []) as PublishedDatasetEntry[]) {
+      if (!datasetsBySourceId[ds.data_source_id]) {
+        datasetsBySourceId[ds.data_source_id] = [];
+      }
+      datasetsBySourceId[ds.data_source_id]?.push(ds);
+    }
+
+    const sources = (data ?? []) as PublishedDataSourceEntry[];
+    if (sources.length === 0) {
+      return {
+        status: "empty",
+        message:
+          "No primary surveillance sources are currently published in Supabase.",
+        sources: [],
+        datasetsBySourceId,
+      };
+    }
+
+    return {
+      status: "ready",
+      message: `${sources.length} verified primary surveillance source${sources.length === 1 ? "" : "s"} published (read-only via RLS).`,
+      sources,
+      datasetsBySourceId,
+    };
+  } catch (err) {
+    const safe = formatSupabaseError(err);
+    return {
+      status: "unavailable",
+      message:
+        safe.code === "CONFIG_ERROR"
+          ? "Database connection is not configured for this environment."
+          : "Unable to load published sources right now.",
+      sources: [],
+      datasetsBySourceId: {},
+    };
+  }
+}
+
+export interface PortalOverviewSummary {
+  status: "ready" | "empty" | "unavailable";
+  observationCount: number | null;
+  resistantCount: number | null;
+  susceptibleCount: number | null;
+  intermediateCount: number | null;
+  nonSusceptibleCount: number | null;
+  datasetCount: number | null;
+  sourceCount: number | null;
+  organismCount: number | null;
+  antibioticCount: number | null;
+  countryCount: number | null;
+  yearMin: number | null;
+  yearMax: number | null;
+  sources: PublishedDataSourceEntry[];
+  datasets: PublishedDatasetEntry[];
+}
+
+/**
+ * Lightweight live summary loader for the public `/` Scientific Surveillance
+ * Portal. Uses anon-key RLS ONLY; never leaks unpublished records and never
+ * substitutes synthetic numbers when unavailable.
+ */
+export async function loadPortalOverviewSummary(): Promise<PortalOverviewSummary> {
+  const empty: PortalOverviewSummary = {
+    status: "unavailable",
+    observationCount: null,
+    resistantCount: null,
+    susceptibleCount: null,
+    intermediateCount: null,
+    nonSusceptibleCount: null,
+    datasetCount: null,
+    sourceCount: null,
+    organismCount: null,
+    antibioticCount: null,
+    countryCount: null,
+    yearMin: null,
+    yearMax: null,
+    sources: [],
+    datasets: [],
+  };
+
+  try {
+    const client = createSupabaseServerClient();
+    const [
+      obsRes,
+      dsRes,
+      srcRes,
+      orgRes,
+      abxRes,
+      ctyRes,
+    ] = await Promise.all([
+      client
+        .from("published_surveillance_observations")
+        .select("reported_measure_type, surveillance_year")
+        .limit(5000),
+      client
+        .from("datasets")
+        .select(
+          "id, data_source_id, slug, title, version, description, source_url, license_name, citation_text, coverage_start_year, coverage_end_year, validation_status, checksum_sha256, record_count, published_at"
+        )
+        .eq("is_published", true)
+        .eq("status", "published")
+        .order("coverage_end_year", { ascending: false })
+        .limit(50),
+      client
+        .from("data_sources")
+        .select(
+          "id, code, name, acronym, source_type, official_url, license_name, license_url, citation_template, description"
+        )
+        .eq("is_published", true)
+        .order("name", { ascending: true })
+        .limit(50),
+      client
+        .from("organisms")
+        .select("id", { count: "exact", head: true })
+        .eq("is_published", true),
+      client
+        .from("antibiotics")
+        .select("id", { count: "exact", head: true })
+        .eq("is_published", true),
+      client
+        .from("countries")
+        .select("id", { count: "exact", head: true })
+        .eq("is_published", true),
+    ]);
+
+    if (obsRes.error || dsRes.error || srcRes.error) {
+      return empty;
+    }
+
+    const obsRows = (obsRes.data ?? []) as Array<{
+      reported_measure_type: string | null;
+      surveillance_year: number | null;
+    }>;
+
+    let resistantCount = 0;
+    let susceptibleCount = 0;
+    let intermediateCount = 0;
+    let nonSusceptibleCount = 0;
+    let yearMin: number | null = null;
+    let yearMax: number | null = null;
+
+    for (const row of obsRows) {
+      if (row.reported_measure_type === "resistant") resistantCount += 1;
+      else if (row.reported_measure_type === "susceptible") susceptibleCount += 1;
+      else if (row.reported_measure_type === "intermediate") intermediateCount += 1;
+      else if (row.reported_measure_type === "non_susceptible") nonSusceptibleCount += 1;
+
+      if (typeof row.surveillance_year === "number") {
+        if (yearMin === null || row.surveillance_year < yearMin) {
+          yearMin = row.surveillance_year;
+        }
+        if (yearMax === null || row.surveillance_year > yearMax) {
+          yearMax = row.surveillance_year;
+        }
+      }
+    }
+
+    const datasets = (dsRes.data ?? []) as PublishedDatasetEntry[];
+    const sources = (srcRes.data ?? []) as PublishedDataSourceEntry[];
+
+    return {
+      status: obsRows.length > 0 ? "ready" : "empty",
+      observationCount: obsRows.length,
+      resistantCount,
+      susceptibleCount,
+      intermediateCount,
+      nonSusceptibleCount,
+      datasetCount: datasets.length,
+      sourceCount: sources.length,
+      organismCount: orgRes.count ?? null,
+      antibioticCount: abxRes.count ?? null,
+      countryCount: ctyRes.count ?? null,
+      yearMin,
+      yearMax,
+      sources,
+      datasets,
+    };
+  } catch {
+    return empty;
   }
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import { SITE_CONFIG } from "@/config/site";
+import { getSessionSummary } from "@/lib/supabase/auth-server";
 import "./globals.css";
 
 const inter = Inter({
@@ -29,15 +30,17 @@ export const metadata: Metadata = {
   description: SITE_CONFIG.description,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await getSessionSummary();
+
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <AppShell>{children}</AppShell>
+        <AppShell initialSession={session}>{children}</AppShell>
       </body>
     </html>
   );

@@ -10,10 +10,7 @@ import {
   FlaskConical,
   Microscope,
 } from "lucide-react";
-import {
-  DashboardFilterBar,
-  type DashboardPreviewMode,
-} from "@/components/dashboard/DashboardFilterBar";
+import { DashboardFilterBar } from "@/components/dashboard/DashboardFilterBar";
 import { HorizontalBarChart } from "@/components/dashboard/HorizontalBarChart";
 import { ResistanceTrendChart } from "@/components/dashboard/ResistanceTrendChart";
 import { ResearchExportPanel } from "@/components/export/ResearchExportPanel";
@@ -21,15 +18,9 @@ import { DataSourceBanner } from "@/components/surveillance/DataSourceBanner";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { LoadingState } from "@/components/ui/LoadingState";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { SectionCard } from "@/components/ui/SectionCard";
 import {
-  DEMO_ANTIBIOTICS,
-  DEMO_OBSERVATIONS,
-  DEMO_ORGANISMS,
-  DEMO_REGIONS,
-  DEMO_YEARS,
   MEASURE_MODE_META,
   aggregateByAntibiotic,
   aggregateByOrganism,
@@ -37,13 +28,13 @@ import {
   aggregateTrendByOrganism,
   computeWeightedSummary,
   countByMeasureType,
-  filterDemoObservations,
+  filterObservations,
   getFilterOptionCounts,
   resetDashboardFilters,
   resolveHiddenSeriesIds,
   type DashboardFilters,
   type MeasureType,
-} from "@/lib/mock/dashboard-demo";
+} from "@/lib/dashboard/aggregation";
 import {
   formatObservationsCsv,
   formatObservationsJson,
@@ -51,9 +42,7 @@ import {
 } from "@/lib/export/research-export";
 import {
   deriveFilterOptions,
-  getInitialDataSourceMode,
   toSurveillanceRecords,
-  type ActiveDataSourceMode,
   type PublishedSurveillancePayload,
 } from "@/lib/surveillance/types";
 
@@ -61,31 +50,21 @@ interface DashboardWorkspaceProps {
   liveData: PublishedSurveillancePayload;
 }
 
-const DEMO_OPTIONS = {
-  years: [...DEMO_YEARS],
-  regions: [...DEMO_REGIONS],
-  organisms: [...DEMO_ORGANISMS],
-  antibiotics: [...DEMO_ANTIBIOTICS],
-};
-
 function defaultFiltersForYears(
   years: number[],
   measureType: MeasureType = "resistant"
 ): DashboardFilters {
   if (years.length === 0) {
-    return resetDashboardFilters(DEMO_YEARS[0], DEMO_YEARS[4], measureType);
+    return resetDashboardFilters(0, 0, measureType);
   }
   return resetDashboardFilters(
-    years[0] ?? DEMO_YEARS[0],
-    years[years.length - 1] ?? DEMO_YEARS[4],
+    years[0] ?? 0,
+    years[years.length - 1] ?? 0,
     measureType
   );
 }
 
 export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
-  const [activeSource, setActiveSource] = useState<ActiveDataSourceMode>(() =>
-    getInitialDataSourceMode()
-  );
   const verifiedRecords = useMemo(
     () => toSurveillanceRecords(liveData.observations),
     [liveData.observations]
@@ -95,37 +74,25 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
     [verifiedRecords]
   );
 
-  const isDemo = activeSource === "demo";
-  const activeRecords = isDemo ? DEMO_OBSERVATIONS : verifiedRecords;
-  const activeOptions = isDemo ? DEMO_OPTIONS : verifiedOptions;
-  const sourceSuffix = isDemo ? " (Demo)" : "";
-  const sourceNoun = isDemo ? "synthetic" : "verified";
-
   const [filters, setFilters] = useState<DashboardFilters>(() =>
-    defaultFiltersForYears(
-      getInitialDataSourceMode() === "demo"
-        ? DEMO_OPTIONS.years
-        : verifiedOptions.years,
-      "resistant"
-    )
+    defaultFiltersForYears(verifiedOptions.years, "resistant")
   );
-  const [previewMode, setPreviewMode] = useState<DashboardPreviewMode>("demo");
   const [hiddenSeriesIds, setHiddenSeriesIds] = useState<string[]>([]);
 
   const modeMeta = MEASURE_MODE_META[filters.measureType];
   const modeCounts = useMemo(
-    () => countByMeasureType(activeRecords),
-    [activeRecords]
+    () => countByMeasureType(verifiedRecords),
+    [verifiedRecords]
   );
   const modeTotalCount = modeCounts[filters.measureType];
   const optionCounts = useMemo(
-    () => getFilterOptionCounts(activeRecords, filters.measureType),
-    [activeRecords, filters.measureType]
+    () => getFilterOptionCounts(verifiedRecords, filters.measureType),
+    [verifiedRecords, filters.measureType]
   );
 
   const filtered = useMemo(
-    () => filterDemoObservations(activeRecords, filters),
-    [activeRecords, filters]
+    () => filterObservations(verifiedRecords, filters),
+    [verifiedRecords, filters]
   );
 
   const summary = useMemo(() => computeWeightedSummary(filtered), [filtered]);
@@ -151,31 +118,23 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
 
   const regionColumns: DataTableColumn[] = useMemo(
     () => [
-      { key: "region", label: isDemo ? "Demo Region" : "Region" },
-      { key: "observations", label: isDemo ? "Demo Obs." : "Observations", align: "right" },
-      { key: "asts", label: isDemo ? "ASTs (Demo)" : "ASTs Tested", align: "right" },
-      {
-        key: "numerator",
-        label: `${modeMeta.numeratorLabel}${sourceSuffix}`,
-        align: "right",
-      },
-      {
-        key: "weightedPct",
-        label: `${modeMeta.weightedLabel}${sourceSuffix}`,
-        align: "right",
-      },
+      { key: "region", label: "Region / Centre" },
+      { key: "observations", label: "Observations", align: "right" },
+      { key: "asts", label: "ASTs Tested", align: "right" },
+      { key: "numerator", label: modeMeta.numeratorLabel, align: "right" },
+      { key: "weightedPct", label: modeMeta.weightedLabel, align: "right" },
     ],
-    [isDemo, modeMeta, sourceSuffix]
+    [modeMeta]
   );
 
-  const verifiedNotReady = !isDemo && liveData.status !== "ready";
-  const showUnavailableMetrics =
-    verifiedNotReady || previewMode !== "demo" || filtered.length === 0;
+  const verifiedNotReady = liveData.status !== "ready";
+  const showUnavailableMetrics = verifiedNotReady || filtered.length === 0;
 
   const exportMetadata = useMemo<ExportMetadata>(
     () => ({
       viewName: "Global Dashboard",
-      syntheticDemo: isDemo,
+      syntheticDemo: false,
+      sourceLabel: "AMR Sentinel Verified Published Surveillance (Supabase RLS)",
       measureType: filters.measureType,
       measureCode: modeMeta.shortCode,
       measureLabel: modeMeta.label,
@@ -183,8 +142,8 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
         region: filters.region || undefined,
         organism: filters.organism || undefined,
         antibiotic: filters.antibiotic || undefined,
-        yearStart: filters.yearStart,
-        yearEnd: filters.yearEnd,
+        yearStart: verifiedOptions.years.length > 0 ? filters.yearStart : undefined,
+        yearEnd: verifiedOptions.years.length > 0 ? filters.yearEnd : undefined,
       },
       summary: {
         observationCount: summary.observationCount,
@@ -195,26 +154,16 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
         nullOrInvalidRows: summary.nullOrInvalidRows,
       },
     }),
-    [filters, isDemo, modeMeta.label, modeMeta.shortCode, summary]
+    [filters, modeMeta.label, modeMeta.shortCode, summary, verifiedOptions.years.length]
   );
-
-  function handleSourceChange(next: ActiveDataSourceMode) {
-    setActiveSource(next);
-    const nextYears = next === "demo" ? DEMO_OPTIONS.years : verifiedOptions.years;
-    setFilters(defaultFiltersForYears(nextYears, filters.measureType));
-    setHiddenSeriesIds([]);
-    setPreviewMode("demo");
-  }
 
   function handleMeasureTypeChange(nextMode: MeasureType) {
     setFilters((prev) => ({ ...prev, measureType: nextMode }));
     setHiddenSeriesIds([]);
-    if (previewMode === "empty") setPreviewMode("demo");
   }
 
   function handleFiltersChange(next: DashboardFilters) {
     setFilters(next);
-    if (previewMode === "empty") setPreviewMode("demo");
     if (next.organism !== filters.organism) {
       setHiddenSeriesIds([]);
     }
@@ -227,21 +176,14 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
   }
 
   function resetAll() {
-    setFilters(defaultFiltersForYears(activeOptions.years, filters.measureType));
+    setFilters(defaultFiltersForYears(verifiedOptions.years, filters.measureType));
     setHiddenSeriesIds([]);
-    setPreviewMode("demo");
   }
 
   return (
     <div className="space-y-6">
-      <DataSourceBanner
-        activeSource={activeSource}
-        onSourceChange={handleSourceChange}
-        liveData={liveData}
-        routeLabel="Global Dashboard"
-      />
+      <DataSourceBanner liveData={liveData} routeLabel="Global Dashboard" />
 
-      {/* Mode selector + Filters */}
       <DashboardFilterBar
         filters={filters}
         onChange={handleFiltersChange}
@@ -249,12 +191,9 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
         modeCounts={modeCounts}
         optionCounts={optionCounts}
         onReset={resetAll}
-        previewMode={previewMode}
-        onPreviewModeChange={setPreviewMode}
         matchCount={filtered.length}
         modeTotalCount={modeTotalCount}
-        options={activeOptions}
-        isSyntheticDemo={isDemo}
+        options={verifiedOptions}
       />
 
       {/* Mode-aware KPI strip */}
@@ -264,7 +203,7 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
             id="kpi-heading"
             className="text-sm font-semibold uppercase tracking-[0.06em] text-foreground/65"
           >
-            {modeMeta.label} Summary ({isDemo ? "Synthetic Demo" : "Verified Published"})
+            {modeMeta.label} Summary — Verified Published
           </h2>
           {!showUnavailableMetrics &&
           (summary.smallSampleRows > 0 || summary.nullOrInvalidRows > 0) ? (
@@ -297,24 +236,26 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
             icon={<Activity className="h-4 w-4" />}
             note={
               showUnavailableMetrics
-                ? "Unavailable in current view state"
-                : `${filters.yearStart}–${filters.yearEnd} ${sourceNoun} ${modeMeta.shortCode} rows`
+                ? "Unavailable for current selection"
+                : `${filters.yearStart}–${filters.yearEnd} verified ${modeMeta.shortCode} rows`
             }
           />
           <MetricCard
-            label={`ASTs Tested${sourceSuffix}`}
+            label="ASTs Tested"
             value={
-              showUnavailableMetrics ? null : summary.astCount.toLocaleString("en-US")
+              showUnavailableMetrics
+                ? null
+                : summary.astCount.toLocaleString("en-US")
             }
             icon={<FlaskConical className="h-4 w-4" />}
             note={
               showUnavailableMetrics
-                ? "Unavailable in current view state"
+                ? "Unavailable for current selection"
                 : "Valid susceptibility tests — not unique isolates"
             }
           />
           <MetricCard
-            label={`${modeMeta.weightedLabel}${sourceSuffix}`}
+            label={modeMeta.weightedLabel}
             value={
               showUnavailableMetrics || summary.weightedPct === null
                 ? null
@@ -323,7 +264,7 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
             icon={<BarChart3 className="h-4 w-4" />}
             note={
               showUnavailableMetrics
-                ? "Unavailable in current view state"
+                ? "Unavailable for current selection"
                 : summary.weightedPct === null
                 ? "Zero/missing denominator — shown as —"
                 : `Pooled Σ ${modeMeta.shortCode} / Σ ASTs × 100`
@@ -333,12 +274,11 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
             label="Unique Isolates"
             value={null}
             icon={<Microscope className="h-4 w-4" />}
-            note="Unavailable — aggregate data is not deduplicated"
+            note="Unavailable — aggregate reports are not deduplicated"
           />
         </div>
       </section>
 
-      {/* Export & Citation Tools */}
       <ResearchExportPanel
         viewSlug="dashboard"
         metadata={exportMetadata}
@@ -347,69 +287,31 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
         onBuildJson={(meta) => formatObservationsJson(filtered, meta)}
       />
 
-      {/* Main state-driven visualization area */}
-      {!isDemo && liveData.status === "unavailable" && previewMode === "demo" ? (
+      {liveData.status === "unavailable" ? (
         <ErrorState
           title="Verified published observations are unavailable"
           description={liveData.message}
-          retryLabel="Switch to Synthetic Demo"
-          onRetry={() => handleSourceChange("demo")}
         />
-      ) : !isDemo && liveData.status === "empty" && previewMode === "demo" ? (
+      ) : liveData.status === "empty" ? (
         <EmptyState
           icon={<Database className="h-6 w-6" />}
           statusLabel="0 Published Observations"
           title="No verified published observations exist yet"
           description={liveData.message}
-          action={
-            <button
-              type="button"
-              onClick={() => handleSourceChange("demo")}
-              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-forest"
-            >
-              Switch to Synthetic Demo
-            </button>
-          }
         />
-      ) : previewMode === "loading" ? (
-        <div className="grid grid-cols-1 gap-6">
-          <LoadingState
-            label={`Loading ${sourceNoun} ${modeMeta.label} preview...`}
-            rows={5}
-          />
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            <LoadingState label="Preparing organism summary..." rows={4} />
-            <LoadingState label="Preparing antibiotic summary..." rows={4} />
-          </div>
-        </div>
-      ) : previewMode === "error" ? (
-        <ErrorState
-          title="Dashboard preview error state"
-          description="Demonstrates how failed surveillance queries will surface gracefully to researchers without altering underlying data."
-          retryLabel="Return to Active Data"
-          onRetry={() => setPreviewMode("demo")}
-        />
-      ) : previewMode === "empty" || filtered.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <EmptyState
           icon={<BarChart3 className="h-6 w-6" />}
-          statusLabel={
-            modeTotalCount === 0
-              ? `No ${modeMeta.label} Data`
-              : "Empty State Preview"
-          }
+          statusLabel={`No ${modeMeta.shortCode} Matches`}
           title={
             modeTotalCount === 0
-              ? `No ${modeMeta.label} observations available`
-              : previewMode === "empty"
-              ? "No surveillance data connected"
-              : `No ${sourceNoun} ${modeMeta.shortCode} records match your filters`
+              ? `No ${modeMeta.label} observations published`
+              : `No verified ${modeMeta.shortCode} records match your filters`
           }
           description={
             modeTotalCount === 0
-              ? `This ${sourceNoun} mode currently contains zero observations. AMR Sentinel never substitutes or derives ${modeMeta.shortCode} values from other measurement modes.`
-              : previewMode === "empty"
-              ? "This empty state previews how the dashboard appears before verified datasets are published. Staged observations remain unpublished until approved under Gate G4."
-              : `Adjust the region, year range, organism, or antibiotic filters to inspect ${sourceNoun} observations.`
+              ? `This measurement mode currently contains zero published observations. AMR Sentinel never substitutes or derives ${modeMeta.shortCode} values from other measurement modes.`
+              : "Adjust the region, year range, organism, or antibiotic filters to inspect verified observations."
           }
           action={
             modeTotalCount === 0 ? (
@@ -434,40 +336,40 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
       ) : (
         <>
           <SectionCard
-            title={`${isDemo ? "Synthetic " : "Verified "}${modeMeta.label} Trend Over Time (${modeMeta.shortLabel}${sourceSuffix})`}
-            description={modeMeta.description}
+            title={`Verified ${modeMeta.label} Trend Over Time (${modeMeta.shortLabel})`}
+            description={`Strictly isolated ${modeMeta.label} observations from published primary reports.`}
           >
             <ResistanceTrendChart
               measureType={filters.measureType}
               series={trendSeries}
               hiddenSeriesIds={effectiveHiddenIds}
               onToggleSeries={handleToggleSeries}
-              caption={`Figure 1 (${isDemo ? "Synthetic Demo" : "Verified Published"}). Pooled weighted ${modeMeta.label} percentage (Σ numerator / Σ ASTs × 100) by organism, ${filters.yearStart}–${filters.yearEnd}. Missing years and zero denominators render as gaps (—).${isDemo ? " Not real surveillance data." : ""}`}
+              caption={`Figure 1 (Verified Published). Pooled weighted ${modeMeta.label} percentage (Σ numerator / Σ ASTs × 100) by organism, ${filters.yearStart}–${filters.yearEnd}. Missing years and zero denominators render as gaps (—).`}
             />
           </SectionCard>
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <SectionCard
-              title={`Organism Distribution — ${modeMeta.label}${sourceSuffix}`}
+              title={`Organism Distribution — ${modeMeta.label}`}
               description={`Pooled weighted ${modeMeta.shortLabel} grouped by organism.`}
             >
               <HorizontalBarChart
                 items={organismAgg}
                 barColorClass={modeMeta.barColorClass}
-                unitLabel={isDemo ? modeMeta.unitLabel : modeMeta.shortLabel}
-                caption={`Figure 2 (${isDemo ? "Synthetic Demo" : "Verified Published"}). ${modeMeta.weightedLabel} = Σ ${modeMeta.numeratorLabel.toLowerCase()} / Σ ASTs × 100. Denominators reflect susceptibility tests, not unique isolates.`}
+                unitLabel={modeMeta.shortLabel}
+                caption={`Figure 2 (Verified Published). ${modeMeta.weightedLabel} = Σ ${modeMeta.numeratorLabel.toLowerCase()} / Σ ASTs × 100. Denominators reflect susceptibility tests, not unique isolates.`}
               />
             </SectionCard>
 
             <SectionCard
-              title={`Antibiotic Distribution — ${modeMeta.label}${sourceSuffix}`}
+              title={`Antibiotic Distribution — ${modeMeta.label}`}
               description={`Pooled weighted ${modeMeta.shortLabel} grouped by antimicrobial agent.`}
             >
               <HorizontalBarChart
                 items={antibioticAgg}
                 barColorClass={modeMeta.barColorClass}
-                unitLabel={isDemo ? modeMeta.unitLabel : modeMeta.shortLabel}
-                caption={`Figure 3 (${isDemo ? "Synthetic Demo" : "Verified Published"}). ${modeMeta.weightedLabel} across selected regions and years. Zero/missing denominators render as —, never 0.0%.`}
+                unitLabel={modeMeta.shortLabel}
+                caption={`Figure 3 (Verified Published). ${modeMeta.weightedLabel} across selected regions and years. Zero/missing denominators render as —, never 0.0%.`}
               />
             </SectionCard>
           </div>
@@ -478,14 +380,15 @@ export function DashboardWorkspace({ liveData }: DashboardWorkspaceProps) {
                 id="region-table-heading"
                 className="text-sm font-semibold uppercase tracking-[0.06em] text-foreground/65"
               >
-                Geographic Coverage — {modeMeta.label} ({isDemo ? "Synthetic Demo" : "Verified Published"})
+                Geographic Coverage — {modeMeta.label} (Verified Published)
               </h2>
               <p className="text-xs text-foreground/65 tabular-nums">
-                {regionAgg.length} {isDemo ? "demo " : ""}region{regionAgg.length === 1 ? "" : "s"} shown
+                {regionAgg.length} region{regionAgg.length === 1 ? "" : "s"} /
+                centre{regionAgg.length === 1 ? "" : "s"} shown
               </p>
             </div>
             <DataTable
-              caption={`${isDemo ? "Synthetic" : "Verified published"} regional summary of ${modeMeta.label} observations`}
+              caption={`Verified published regional summary of ${modeMeta.label} observations`}
               columns={regionColumns}
             >
               {regionAgg.map((row) => (

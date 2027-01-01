@@ -7,7 +7,12 @@
 
 const DEFAULT_REDIRECT = "/dashboard";
 
-const DISALLOWED_AUTH_LOOP_PREFIXES = ["/login", "/auth/callback"] as const;
+const DISALLOWED_AUTH_LOOP_PREFIXES = [
+  "/login",
+  "/signup",
+  "/admin-login",
+  "/auth/callback",
+] as const;
 
 /**
  * Returns a safe same-origin relative path or `fallback` (default "/dashboard").
