@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
-  BarChart3,
   BookOpen,
   Database,
   ExternalLink,
@@ -20,21 +19,16 @@ import {
   UserPlus,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { EvidenceTypeBadge } from "@/components/research/EvidenceTypeBadge";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { SITE_CONFIG } from "@/config/site";
+import { RESEARCH_SECTIONS_CATALOG } from "@/lib/research/scientific-readiness";
 import { getSessionSummary } from "@/lib/supabase/auth-server";
 import { loadPortalOverviewSummary } from "@/lib/surveillance/published-loader";
 
 export const dynamic = "force-dynamic";
 
 const PORTAL_MODULES = [
-  {
-    title: "Global Dashboard",
-    description:
-      "Weighted KPIs, organism/antibiotic distributions, and longitudinal trajectories across isolated R, S, I, and NS modes.",
-    href: "/dashboard",
-    icon: BarChart3,
-  },
   {
     title: "Resistance Explorer",
     description:
@@ -50,21 +44,7 @@ const PORTAL_MODULES = [
     icon: TrendingUp,
   },
   {
-    title: "Regional Overview",
-    description:
-      "Geographic and regional-centre summaries with choropleth scale legends scoped strictly to each measurement polarity.",
-    href: "/map",
-    icon: Globe,
-  },
-  {
-    title: "Dataset Library",
-    description:
-      "Published dataset catalog with versions, coverage spans, SHA-256 checksums, and official source report links.",
-    href: "/datasets",
-    icon: Database,
-  },
-  {
-    title: "Research Library",
+    title: "Primary Sources",
     description:
       "Primary surveillance networks, linked annual reports, and copyable APA, BibTeX, and plain-text citations.",
     href: "/research",
@@ -441,6 +421,59 @@ export default async function HomePage() {
         </section>
       ) : null}
 
+      {/* 9 Research Sections Grid (Explicit Evidence Layers) */}
+      <section aria-labelledby="research-sections-heading" className="space-y-4">
+        <div>
+          <h2
+            id="research-sections-heading"
+            className="text-lg font-semibold tracking-tight text-forest"
+          >
+            Nine-Section Research Architecture
+          </h2>
+          <p className="mt-1 text-sm text-foreground/75">
+            Every module explicitly separates{" "}
+            <strong className="text-forest">observed surveillance data</strong>,{" "}
+            <strong className="text-teal-900">raw assembly metadata</strong>, and{" "}
+            <strong className="text-foreground/80">unexecuted evaluations</strong>{" "}
+            so no placeholder results are mistaken for scientific findings.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {RESEARCH_SECTIONS_CATALOG.map((sec) => (
+            <Link
+              key={sec.href}
+              href={sec.href}
+              className="group flex flex-col rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_0_rgba(20,83,45,0.04)] transition-colors hover:border-primary/50"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-primary">
+                  {sec.number}
+                </span>
+                <EvidenceTypeBadge type={sec.evidenceType} />
+              </div>
+              <h3 className="mt-3 text-sm font-semibold tracking-tight text-forest">
+                {sec.title}
+              </h3>
+              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-foreground/75">
+                {sec.description}
+              </p>
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/70 pt-2.5 text-[11px] font-medium text-foreground/65">
+                <span>{sec.status}</span>
+                {sec.requiresAuth && !session ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    Account
+                  </span>
+                ) : (
+                  <ArrowRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Portal Modules Grid */}
       <section aria-labelledby="modules-heading" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -449,17 +482,17 @@ export default async function HomePage() {
               id="modules-heading"
               className="text-lg font-semibold tracking-tight text-forest"
             >
-              Surveillance &amp; Research Workspace
+              Supporting Surveillance &amp; Reference Tools
             </h2>
             <p className="mt-1 text-sm text-foreground/75">
               {session
-                ? "Your account is active — open any module below to explore real published observations."
-                : "Detailed exploration tables, trend charts, directories, and exports require a free signed-in account."}
+                ? "Open any supporting observation table, trend view, source citation, or taxonomy directory."
+                : "Detailed exploration tables, trend charts, directories, and citations require a free signed-in account."}
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {PORTAL_MODULES.map((mod) => {
             const Icon = mod.icon;
             return (

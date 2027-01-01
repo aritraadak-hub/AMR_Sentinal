@@ -12,6 +12,11 @@ const PROTECTED_PREFIXES = [
   "/research",
   "/organisms",
   "/antibiotics",
+  "/arg-analysis",
+  "/model-evaluation",
+  "/uncertainty",
+  "/sampling",
+  "/reports",
   "/account",
   "/review",
 ] as const;

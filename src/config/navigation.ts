@@ -13,7 +13,12 @@ export type NavIconKey =
   | "clipboard-check"
   | "user"
   | "log-in"
-  | "shield";
+  | "shield"
+  | "dna"
+  | "gauge"
+  | "scale"
+  | "compass"
+  | "file-text";
 
 export interface NavItem {
   label: string;
@@ -45,37 +50,91 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Overview",
         href: "/",
         icon: "home",
-        shortDescription: "Live surveillance portal summary, sources, and access.",
+        shortDescription: "Research portal summary, live counts, and evidence boundaries.",
         group: "Overview",
       },
     ],
   },
   {
-    id: "surveillance",
-    label: "Surveillance",
+    id: "research_modules",
+    label: "Research Sections",
     items: [
       {
-        label: "Global Dashboard",
+        label: "Research Dashboard",
         href: "/dashboard",
         icon: "layout-dashboard",
         shortDescription: "Real published surveillance KPIs, charts, and exports.",
-        group: "Surveillance",
+        group: "Research Sections",
         requiresAuth: true,
       },
       {
-        label: "Resistance Map",
+        label: "Dataset Management",
+        href: "/datasets",
+        icon: "database",
+        shortDescription: "Published datasets, versions, coverage, and SHA-256 provenance.",
+        group: "Research Sections",
+        requiresAuth: true,
+      },
+      {
+        label: "ARG Analysis",
+        href: "/arg-analysis",
+        icon: "dna",
+        shortDescription: "PRJEB107017 assembly metadata (ARG gene matrix pending).",
+        group: "Research Sections",
+        requiresAuth: true,
+      },
+      {
+        label: "Model Evaluation",
+        href: "/model-evaluation",
+        icon: "gauge",
+        shortDescription: "Protocol & reserved output view (not yet evaluated).",
+        group: "Research Sections",
+        requiresAuth: true,
+      },
+      {
+        label: "Uncertainty Analysis",
+        href: "/uncertainty",
+        icon: "scale",
+        shortDescription: "Observational uncertainty live; model calibration pending.",
+        group: "Research Sections",
+        requiresAuth: true,
+      },
+      {
+        label: "Sampling Evaluation",
+        href: "/sampling",
+        icon: "compass",
+        shortDescription: "Sampling strategies & budget curves (not yet evaluated).",
+        group: "Research Sections",
+        requiresAuth: true,
+      },
+      {
+        label: "Geographic View",
         href: "/map",
         icon: "globe",
         shortDescription: "Regional surveillance summaries across isolated R/S/I/NS modes.",
-        group: "Surveillance",
+        group: "Research Sections",
         requiresAuth: true,
       },
+      {
+        label: "Research Reports",
+        href: "/reports",
+        icon: "file-text",
+        shortDescription: "Reproducible manifests, baseline report & pending experiments.",
+        group: "Research Sections",
+        requiresAuth: true,
+      },
+    ],
+  },
+  {
+    id: "supporting_data",
+    label: "Surveillance Tools",
+    items: [
       {
         label: "Resistance Explorer",
         href: "/explorer",
         icon: "table",
         shortDescription: "Searchable, sortable, filterable verified observation table.",
-        group: "Surveillance",
+        group: "Surveillance Tools",
         requiresAuth: true,
       },
       {
@@ -83,29 +142,15 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/trends",
         icon: "trending-up",
         shortDescription: "Longitudinal organism and antibiotic trajectories.",
-        group: "Surveillance",
-        requiresAuth: true,
-      },
-    ],
-  },
-  {
-    id: "research",
-    label: "Research",
-    items: [
-      {
-        label: "Dataset Library",
-        href: "/datasets",
-        icon: "database",
-        shortDescription: "Published datasets, versions, coverage, and SHA-256 provenance.",
-        group: "Research",
+        group: "Surveillance Tools",
         requiresAuth: true,
       },
       {
-        label: "Research Library",
+        label: "Primary Sources",
         href: "/research",
         icon: "book-open",
         shortDescription: "Primary surveillance sources and copyable citations.",
-        group: "Research",
+        group: "Surveillance Tools",
         requiresAuth: true,
       },
       {
@@ -113,7 +158,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/organisms",
         icon: "microscope",
         shortDescription: "Published bacterial taxonomy, NCBI links, and subsets.",
-        group: "Research",
+        group: "Surveillance Tools",
         requiresAuth: true,
       },
       {
@@ -121,28 +166,28 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/antibiotics",
         icon: "pill",
         shortDescription: "Published antimicrobial agents, ATC codes, and AWaRe status.",
-        group: "Research",
+        group: "Surveillance Tools",
         requiresAuth: true,
       },
     ],
   },
   {
     id: "information",
-    label: "Information",
+    label: "Methodology & Info",
     items: [
       {
-        label: "Methodology",
+        label: "Methodology & Limits",
         href: "/methodology",
         icon: "file-check",
-        shortDescription: "Weighted math, polarity isolation, quality gates, and provenance.",
-        group: "Information",
+        shortDescription: "Variable audit, bias, metrics, quality gates & reproducibility.",
+        group: "Methodology & Info",
       },
       {
         label: "About",
         href: "/about",
         icon: "info",
         shortDescription: "Platform purpose, governance, and surveillance scope.",
-        group: "Information",
+        group: "Methodology & Info",
       },
     ],
   },

@@ -3,13 +3,22 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Calculator,
+  CheckCircle2,
   FileCheck2,
   GitBranch,
   Layers,
+  MinusCircle,
   ShieldCheck,
 } from "lucide-react";
+import { EvidenceTypeBadge } from "@/components/research/EvidenceTypeBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
+import {
+  BIAS_AND_LIMITATIONS,
+  REPRODUCIBILITY_REQUIREMENTS,
+  SUITABLE_EVALUATION_METRICS,
+  VARIABLE_AUDIT,
+} from "@/lib/research/scientific-readiness";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -208,12 +217,14 @@ export default function MethodologyPage() {
             </div>
           ))}
         </div>
-        <p className="mt-3 flex items-center gap-2 text-xs text-foreground/70">
-          <Layers className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-          Cross-polarity pooling is programmatically blocked in{" "}
-          <code className="font-mono">computeWeightedSummary()</code> and{" "}
-          <code className="font-mono">obs_measure_polarity_isolation</code>.
-        </p>
+        <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-foreground/70">
+          <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="min-w-0 break-words">
+            Cross-polarity pooling is programmatically blocked in{" "}
+            <code className="break-all font-mono">computeWeightedSummary()</code> and{" "}
+            <code className="break-all font-mono">obs_measure_polarity_isolation</code>.
+          </p>
+        </div>
       </SectionCard>
 
       {/* Data quality & provenance */}
@@ -281,6 +292,170 @@ export default function MethodologyPage() {
           </div>
         </SectionCard>
       </div>
+
+      {/* Phase 4 Scientific Readiness: Available vs Missing Variables */}
+      <SectionCard
+        title="6. Dataset Fitness &amp; Variable Audit (Clinical vs. Environmental AMR)"
+        description="Honest inventory of variables currently available in verified live tables versus missing variables needed for environmental AMR, ARG modeling, and sampling optimization."
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-[0.06em] text-foreground/60">
+                <th className="pb-2.5 pr-4">Domain</th>
+                <th className="pb-2.5 pr-4">Variable</th>
+                <th className="pb-2.5 pr-4">Status</th>
+                <th className="pb-2.5 pr-4">Source</th>
+                <th className="pb-2.5">Research Impact</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {VARIABLE_AUDIT.map((row) => (
+                <tr key={row.variable} className="align-top">
+                  <td className="py-2.5 pr-4 font-medium text-forest whitespace-nowrap">
+                    {row.domain}
+                  </td>
+                  <td className="py-2.5 pr-4 font-medium text-forest">
+                    {row.variable}
+                  </td>
+                  <td className="py-2.5 pr-4 whitespace-nowrap">
+                    <span
+                      className={
+                        row.status === "available"
+                          ? "inline-flex rounded-full border border-primary/30 bg-light-green px-2 py-0.5 text-[11px] font-semibold text-forest"
+                          : row.status === "partial"
+                            ? "inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900"
+                            : "inline-flex rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-900"
+                      }
+                    >
+                      {row.status === "available"
+                        ? "Available"
+                        : row.status === "partial"
+                          ? "Partial"
+                          : "Missing"}
+                    </span>
+                  </td>
+                  <td className="py-2.5 pr-4 font-mono text-[11px] text-foreground/75">
+                    {row.source}
+                  </td>
+                  <td className="py-2.5 leading-relaxed text-foreground/75">
+                    {row.note}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+
+      {/* Potential Sources of Bias & Limitations */}
+      <SectionCard
+        title="7. Potential Sources of Bias &amp; Key Limitations"
+        description="Structural threats to external validity, comparability, and causal interpretation."
+      >
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {BIAS_AND_LIMITATIONS.map((bias) => (
+            <div
+              key={bias.id}
+              className="rounded-lg border border-border bg-background/50 p-4 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-semibold text-forest">{bias.title}</h3>
+                <span
+                  className={
+                    bias.severity === "High"
+                      ? "shrink-0 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-900"
+                      : "shrink-0 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900"
+                  }
+                >
+                  {bias.severity}
+                </span>
+              </div>
+              <p className="mt-2 leading-relaxed text-foreground/75">
+                <strong>Evidence:</strong> {bias.evidence}
+              </p>
+              <p className="mt-1.5 leading-relaxed text-foreground/75">
+                <strong>Mitigation:</strong> {bias.mitigation}
+              </p>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      {/* Suitable Evaluation Metrics */}
+      <SectionCard
+        title="8. Prespecified Evaluation Metrics (Not Yet Evaluated)"
+        description="Metrics reserved for future completed, reproducible modeling, uncertainty, and sampling experiments."
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-[0.06em] text-foreground/60">
+                <th className="pb-2.5 pr-4">Category</th>
+                <th className="pb-2.5 pr-4">Metric</th>
+                <th className="pb-2.5 pr-4">Prerequisite</th>
+                <th className="pb-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {SUITABLE_EVALUATION_METRICS.map((m) => (
+                <tr key={m.id} className="align-top">
+                  <td className="py-2.5 pr-4 font-semibold text-forest whitespace-nowrap">
+                    {m.category}
+                  </td>
+                  <td className="py-2.5 pr-4 text-forest">{m.metric}</td>
+                  <td className="py-2.5 pr-4 leading-relaxed text-foreground/75">
+                    {m.prerequisite}
+                  </td>
+                  <td className="py-2.5 whitespace-nowrap">
+                    <EvidenceTypeBadge type="not_evaluated" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+
+      {/* Reproducibility Requirements */}
+      <SectionCard
+        title="9. Reproducibility Requirements"
+        description="Controls currently implemented versus prerequisites pending before manuscript submission."
+      >
+        <ul className="space-y-2.5 text-xs">
+          {REPRODUCIBILITY_REQUIREMENTS.map((req) => (
+            <li
+              key={req.id}
+              className="flex items-start gap-2.5 rounded-lg border border-border bg-background/50 p-3"
+            >
+              {req.currentState === "implemented" ? (
+                <CheckCircle2
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+              ) : (
+                <MinusCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                  aria-hidden="true"
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-forest">
+                    {req.requirement}
+                  </span>
+                  <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-foreground/75">
+                    {req.currentState}
+                  </span>
+                </div>
+                <p className="mt-1 leading-relaxed text-foreground/75">
+                  {req.detail}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </SectionCard>
 
       {/* Navigation links */}
       <div className="flex flex-wrap items-center gap-3 text-xs">

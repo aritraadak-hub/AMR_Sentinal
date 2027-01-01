@@ -1,8 +1,12 @@
 import {
   BookOpen,
   ClipboardCheck,
+  Compass,
   Database,
+  Dna,
   FileCheck2,
+  FileText,
+  Gauge,
   Globe,
   Home,
   Info,
@@ -10,6 +14,7 @@ import {
   LogIn,
   Microscope,
   Pill,
+  Scale,
   Shield,
   Table2,
   TrendingUp,
@@ -54,5 +59,15 @@ export function NavIcon({ name, className }: NavIconProps) {
       return <LogIn className={className} aria-hidden="true" />;
     case "shield":
       return <Shield className={className} aria-hidden="true" />;
+    case "dna":
+      return <Dna className={className} aria-hidden="true" />;
+    case "gauge":
+      return <Gauge className={className} aria-hidden="true" />;
+    case "scale":
+      return <Scale className={className} aria-hidden="true" />;
+    case "compass":
+      return <Compass className={className} aria-hidden="true" />;
+    case "file-text":
+      return <FileText className={className} aria-hidden="true" />;
   }
 }
